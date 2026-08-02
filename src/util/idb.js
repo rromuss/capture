@@ -8,6 +8,14 @@
 //   chunks     : autoIncrement key; { sourceId, segment, data: Blob }
 //                index "bySource" on sourceId  (insertion order = capture order)
 //   recordings : keyPath sourceId; metadata for export + crash recovery
+//
+// NOTE ON KEYS: the `sourceId` slot holds a TAKE key ("vid-abc#3"), not a bare
+// source id. Each Start allocates a new take, so a take's data is isolated from
+// every earlier take of the same source. That is what lets Start begin capturing
+// instantly (the old take is purged lazily in the background) and makes it
+// impossible for a straggling write from the previous take to land inside the
+// new one. Keys are opaque strings, so rows written by older versions (bare
+// source ids) still read back fine — no migration needed.
 
 const DB_NAME = 'capture-db';
 const DB_VERSION = 2;
@@ -135,25 +143,78 @@ export async function getSegmentsBlobs(sourceId) {
   return { segments, skipped };
 }
 
-export async function deleteRecording(sourceId) {
+/**
+ * Flag a take as abandoned so recovery ignores it and a later session knows to
+ * finish purging it. Must land BEFORE the purge starts: if the tab dies
+ * mid-purge, the surviving half must not look like recoverable footage.
+ */
+export async function markDiscarded(sourceId) {
   const db = await openDB();
-  const t = tx(db, ['chunks', 'recordings'], 'readwrite');
-  t.objectStore('recordings').delete(sourceId);
+  const t = tx(db, 'recordings', 'readwrite');
+  const store = t.objectStore('recordings');
+  const existing = await reqDone(store.get(sourceId));
+  store.put({ ...(existing || { sourceId }), discarded: true, updatedAt: Date.now() });
+  await txDone(t);
+}
+
+/** Delete one batch of a take's chunks. Returns how many rows it removed. */
+async function purgeBatch(sourceId, batch) {
+  const db = await openDB();
+  const t = tx(db, 'chunks', 'readwrite');
   const index = t.objectStore('chunks').index('bySource');
+  let removed = 0;
   await new Promise((resolve, reject) => {
     const cursorReq = index.openCursor(IDBKeyRange.only(sourceId));
     cursorReq.onsuccess = () => {
       const cursor = cursorReq.result;
-      if (!cursor) {
+      if (!cursor || removed >= batch) {
         resolve();
         return;
       }
       cursor.delete();
+      removed += 1;
       cursor.continue();
     };
     cursorReq.onerror = () => reject(cursorReq.error);
   });
   await txDone(t);
+  return removed;
+}
+
+/**
+ * Delete a take's chunks in committed batches, yielding to the event loop
+ * between them. A multi-hour take is tens of thousands of rows holding gigabytes
+ * of blobs; deleting them in one transaction blocks every other IDB user
+ * (including the chunk writes of a recording that is already running) for as
+ * long as it takes. Batching keeps each transaction short so capture never
+ * stalls behind housekeeping.
+ */
+export async function purgeRecording(sourceId, { batch = 250 } = {}) {
+  for (;;) {
+    const removed = await purgeBatch(sourceId, batch);
+    if (removed < batch) break;
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  const db = await openDB();
+  const t = tx(db, 'recordings', 'readwrite');
+  t.objectStore('recordings').delete(sourceId);
+  await txDone(t);
+}
+
+/**
+ * Finish purging takes abandoned by this or an earlier session (a Start whose
+ * background purge never completed, e.g. because the tab was closed).
+ */
+export async function purgeOrphans() {
+  const all = await listRecordings();
+  for (const m of all) {
+    if (!m || !m.discarded) continue;
+    try {
+      await purgeRecording(m.sourceId);
+    } catch {
+      /* try again next session */
+    }
+  }
 }
 
 /* Generic key-value (used for the chosen download directory handle). */

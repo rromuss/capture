@@ -4,7 +4,7 @@ import { state, update, notify } from './state.js';
 import { uid } from './util/dom.js';
 import { freshRec, stopRecording, continueRecording } from './recorder.js';
 import { attachMeter, detachMeter, getAudioContext } from './audioMeter.js';
-import { deleteRecording } from './util/idb.js';
+import { purgeRecording } from './util/idb.js';
 import { getSourcePrefs, sourceKey, clearStoredHotkey } from './settings.js';
 import { sameBinding } from './util/hotkey.js';
 
@@ -326,7 +326,9 @@ export function removeSource(id) {
         src.streamEnded = true;
         s.removed.push(src);
       } else {
-        deleteRecording(src.id).catch(() => {}); // no footage — drop durable data
+        // No footage worth keeping — drop this take's durable data. Earlier
+        // takes of the same source carry different keys and are already purged.
+        if (src._recKey) purgeRecording(src._recKey).catch(() => {});
       }
     }
     if (s.selectedId === id) {

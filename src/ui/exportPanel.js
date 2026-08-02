@@ -9,7 +9,7 @@ import {
   singleExport,
   mergeExport,
   audioToMp3OrOriginal,
-  exportableVideo,
+  renderTakeFiles,
   hasRecording,
   getRecordingBlob,
   exportRecovered,
@@ -74,22 +74,42 @@ export function createExportPanel(root) {
   }
 
   async function downloadOne(src, btn) {
+    const setFF = (patch) => update((s) => Object.assign(s.ffmpeg, patch));
     try {
       if (btn) { btn.disabled = true; btn.textContent = 'Preparing…'; }
-      const res = await getRecordingBlob(src); // reassembles all segments from storage
-      if (!res || !res.blob.size) throw new Error('No readable data for this track.');
+      setFF({ status: 'running', progress: 0, message: `Preparing ${src.label}…` });
       if (src.mediaKind === 'audio') {
+        const res = await getRecordingBlob(src, (p) => setFF({ progress: p }));
+        if (!res || !res.blob.size) throw new Error('No readable data for this track.');
         if (btn) btn.textContent = 'Converting…';
-        const a = await audioToMp3OrOriginal(res.blob, res.ext);
+        setFF({ progress: 0, message: `Converting ${src.label}…` });
+        const a = await audioToMp3OrOriginal(res.blob, res.ext, (p) => setFF({ progress: p }));
         await saveFile(a.blob, `${safeName(src.label)}.${a.ext}`);
-      } else {
-        if (btn) btn.textContent = 'Repackaging…';
-        const v = await exportableVideo(res);
-        await saveFile(v.blob, `${safeName(src.label)}.${v.ext}`);
+        setFF({ status: 'ready', progress: 1, message: `Saved ${src.label}.` });
+        if (res.partialReason) notify(`${src.label}: ${res.partialReason}.`, 'warn', { sound: true });
+        return;
       }
-      if (res.partial) notify(`${src.label}: some footage was unreadable and skipped.`, 'warn');
+
+      // Video: may come back as several parts if the take is too large to
+      // assemble into one file.
+      if (btn) btn.textContent = 'Rendering…';
+      const res = await renderTakeFiles(src, {
+        onProgress: (p) => setFF({ progress: p }),
+        onStatus: (m) => setFF({ progress: 0, message: m }),
+      });
+      for (const f of res.files) await saveFile(f.blob, f.name);
+      const problems = [res.partialReason, ...res.degraded].filter(Boolean);
+      setFF({
+        status: problems.length ? 'error' : 'ready',
+        progress: 1,
+        message: problems.length
+          ? `Saved ${res.files.length} file(s) with problems: ${problems.join('; ')}`
+          : `Saved ${res.files.length} file${res.files.length === 1 ? '' : 's'}.`,
+      });
+      if (problems.length) notify(`${src.label}: ${problems.join('; ')}`, 'warn', { sound: true });
     } catch (e) {
-      notify(e.message || 'Download failed.', 'error');
+      setFF({ status: 'error', message: e.message || String(e) });
+      notify(e.message || 'Download failed.', 'error', { sound: true });
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = 'Download'; }
     }
@@ -226,7 +246,7 @@ export function createExportPanel(root) {
                   confirmText: 'Delete',
                 });
                 if (!ok) return;
-                await discardRecovered(src.id); // drop durable data for this id
+                await discardRecovered(src._recKey || src.id); // drop this take's durable data
                 update((st) => { st.removed = st.removed.filter((r) => r.id !== src.id); });
               },
             }),

@@ -2,6 +2,41 @@
 // compressed, so storing them is fast and keeps the file playable. Pure JS, no
 // dependency. Produces a single Blob so "export all" is one download (avoids the
 // browser's multiple-download permission prompt).
+//
+// This writer is deliberately NOT ZIP64: sizes and offsets are uint32, so it
+// cannot represent an archive at or past 4 GiB. Callers must consult
+// zipCapacity() first and save the files individually when it says no —
+// otherwise the arithmetic wraps and produces an archive that looks fine and
+// unpacks to garbage. Silent corruption of a multi-hour recording is the worst
+// outcome this code can have, so the limit is checked, not assumed.
+
+const UINT32_MAX = 0xffffffff;
+const MAX_ENTRIES = 0xffff; // uint16 entry count in the end-of-central-directory
+const LOCAL_HEADER = 30;
+const CENTRAL_HEADER = 46;
+
+/**
+ * Can these files be represented by this writer?
+ * @returns {{ ok: boolean, reason: string, total: number }}
+ */
+export function zipCapacity(files) {
+  const enc = new TextEncoder();
+  let total = 0;
+  for (const f of files) {
+    const nameLen = enc.encode(f.name).length;
+    if (f.blob.size > UINT32_MAX) {
+      return { ok: false, reason: `“${f.name}” is larger than 4 GiB`, total };
+    }
+    total += LOCAL_HEADER + nameLen + f.blob.size + CENTRAL_HEADER + nameLen;
+  }
+  if (files.length > MAX_ENTRIES) {
+    return { ok: false, reason: `${files.length} files exceeds the 65535-entry limit`, total };
+  }
+  if (total > UINT32_MAX) {
+    return { ok: false, reason: 'the archive would exceed 4 GiB', total };
+  }
+  return { ok: true, reason: '', total };
+}
 
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
@@ -15,10 +50,30 @@ const CRC_TABLE = (() => {
   return t;
 })();
 
-function crc32(bytes) {
-  let c = 0xffffffff;
+function crc32Update(c, bytes) {
+  let acc = c;
   for (let i = 0; i < bytes.length; i += 1) {
-    c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    acc = CRC_TABLE[(acc ^ bytes[i]) & 0xff] ^ (acc >>> 8);
+  }
+  return acc;
+}
+
+/**
+ * CRC a blob by streaming it. Reading a multi-gigabyte export into one
+ * ArrayBuffer just to checksum it is the difference between an export that
+ * completes and a tab that runs out of memory.
+ */
+async function crc32Blob(blob) {
+  let c = 0xffffffff;
+  if (typeof blob.stream === 'function') {
+    const reader = blob.stream().getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      c = crc32Update(c, value);
+    }
+  } else {
+    c = crc32Update(c, new Uint8Array(await blob.arrayBuffer()));
   }
   return (c ^ 0xffffffff) >>> 0;
 }
@@ -34,9 +89,11 @@ export async function makeZip(files) {
   let offset = 0;
 
   for (const f of files) {
-    const data = new Uint8Array(await f.blob.arrayBuffer());
+    // Keep the payload as a Blob reference — the Blob constructor stitches them
+    // together without ever holding the bytes in the JS heap.
+    const data = { length: f.blob.size, blob: f.blob };
     const nameBytes = enc.encode(f.name);
-    const crc = crc32(data);
+    const crc = await crc32Blob(f.blob);
 
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true); // local file header signature
@@ -52,7 +109,7 @@ export async function makeZip(files) {
     local.setUint16(28, 0, true); // extra length
     const localHeader = new Uint8Array(local.buffer);
 
-    parts.push(localHeader, nameBytes, data);
+    parts.push(localHeader, nameBytes, data.blob);
     const localOffset = offset;
     offset += localHeader.length + nameBytes.length + data.length;
 

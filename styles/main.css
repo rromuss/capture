@@ -466,6 +466,15 @@ html, body {
 .is-stalled .rec-dot, .is-muted .rec-dot { background: var(--warn); }
 .tile.stream-ended { outline: 1px dashed var(--rec-dim); }
 
+/* "Recording" but nothing is arriving. Loud on purpose: this state used to be
+   invisible, because the elapsed clock keeps running regardless. */
+.tile.is-nodata, .aud-tile.is-nodata { border-color: var(--rec); }
+.is-nodata .rec-dot { background: var(--rec); animation: nodata-blink .7s steps(1, end) infinite; }
+.is-nodata .tile-time, .is-nodata .aud-time { color: var(--rec); font-weight: 700; }
+.tile.is-nodata .tile-overlay { display: flex; background: rgba(229, 72, 77, .22); }
+.tile.is-nodata .overlay-text { color: #fff; }
+@keyframes nodata-blink { 50% { opacity: .15; } }
+
 /* ---------------- Toast ---------------- */
 .toast {
   position: fixed; bottom: calc(var(--bottom-h) + 24px); left: 50%; transform: translateX(-50%) translateY(10px);

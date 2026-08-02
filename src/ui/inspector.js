@@ -22,6 +22,7 @@ import { confirmAction, confirmRemoveSource } from './confirm.js';
 export function statusText(source) {
   if (source.streamEnded) return 'ended';
   if (source.rec.errored) return 'error';
+  if (source.captureDead) return 'not capturing';
   if (source.stalled) return 'stalled';
   if (source.muted) return 'muted';
   if (source.rec.status === 'recording' && source.timelapse?.mode !== 'off') return 'time lapse';
@@ -144,7 +145,10 @@ export function createInspector(root) {
     root.appendChild(el('h3', { class: 'sub-title', text: 'Live stats' }));
     root.appendChild(stats);
 
-    if (source.streamEnded) {
+    // captureDead: the track still reports "live" but the recorder gets nothing,
+    // and re-running getDisplayMedia needs a user gesture — so this button is
+    // the only way out for a screen capture that has quietly died.
+    if (source.streamEnded || source.captureDead) {
       root.appendChild(
         el('button', {
           class: 'btn primary block',

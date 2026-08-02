@@ -1,13 +1,27 @@
 // Export logic. Recordings are reassembled from IndexedDB (durable) with an
-// in-memory fallback, multi-segment takes are concatenated losslessly with
-// ffmpeg, and every export degrades gracefully: an unreadable track is skipped
-// (with a precise warning) instead of failing the whole export.
+// in-memory fallback, then rendered losslessly with ffmpeg.
+//
+// Two invariants drive the design:
+//
+//  1. Footage is never dropped silently. Everything that can fail — an
+//     unreadable chunk, a segment that won't load, an ffmpeg run that exits
+//     non-zero — produces a named error that reaches the user, and where a
+//     fallback exists it preserves the bytes (raw segments) rather than
+//     discarding them.
+//  2. A take can be far larger than one ffmpeg run can comfortably handle. The
+//     inputs sit in the worker's MEMFS, the output is materialized there too,
+//     and readFile() hands the whole result back as a single ArrayBuffer — so
+//     peak memory is roughly (inputs + output) and grows without bound with
+//     session length. Oversized takes are therefore split into parts on segment
+//     boundaries (see partBudget / planParts), and WORKERFS removes the input
+//     half of that cost where it is available.
 
 import { state, update, notify } from '../state.js';
-import { safeName, extFromMime } from '../util/format.js';
-import { makeZip } from '../util/zip.js';
-import { getSegmentsBlobs, idbAvailable, deleteRecording } from '../util/idb.js';
-import { getFFmpeg, runExec } from './ffmpeg.js';
+import { safeName, extFromMime, formatBytes, formatDuration } from '../util/format.js';
+import { makeZip, zipCapacity } from '../util/zip.js';
+import { getSegmentsBlobs, idbAvailable, purgeRecording } from '../util/idb.js';
+import { getFFmpeg, runExec, mountBlobs, unmountBlobs, workerFsAvailable } from './ffmpeg.js';
+import { recKey } from '../recorder.js';
 import { saveFile } from '../download.js';
 
 // Read a blob's bytes, retrying once on NotReadableError. Large in-memory blobs
@@ -51,14 +65,19 @@ const TIMELAPSE_FPS = 30;
 async function assembleSegments(source, override) {
   const map = new Map(); // seg -> Blob[]
   let partial = false;
+  let partialReason = '';
 
   if (idbAvailable()) {
     try {
-      const { segments, skipped } = await getSegmentsBlobs(source.id);
+      const { segments, skipped } = await getSegmentsBlobs(recKey(source));
       for (const g of segments) map.set(g.seg, g.blobs);
-      if (skipped) partial = true;
-    } catch {
+      if (skipped) {
+        partial = true;
+        partialReason = `${skipped} stored chunk${skipped === 1 ? '' : 's'} could not be read`;
+      }
+    } catch (e) {
       partial = true;
+      partialReason = `stored footage could not be read (${e.message || e})`;
     }
   }
   // Finalized segments held in memory (IDB unavailable / write failed) win.
@@ -70,49 +89,382 @@ async function assembleSegments(source, override) {
   }
   if (override) for (const [seg, blobs] of override) map.set(seg, blobs);
 
-  return { map, partial };
+  return { map, partial, partialReason };
 }
 
 /**
- * Concatenate per-segment blobs into one file (stream copy, lossless). A segment
- * whose bytes can't be read is skipped (and flagged partial) rather than failing
- * the whole track — mirroring the per-chunk skip in getSegmentsBlobs. Throws only
- * if every segment is unreadable.
- * @returns {Promise<{ blob: Blob, partial: boolean }>}
+ * The segments of a take that fall in (sinceSeg, maxSeg], each as one Blob.
+ * Sizes come free — no bytes are read here, so callers can plan around total
+ * size without touching the data.
+ * @returns {Promise<{ segs: {seg:number, blob:Blob}[], ext:string, partial:boolean, partialReason:string }>}
  */
-async function concatSegments(segBlobs, ext, onProgress) {
+export async function segmentList(source, sinceSeg = 0, opts = {}) {
+  const { override, maxSeg = Infinity } = opts;
+  const mime = source.rec.mimeType || '';
+  const ext = source.rec.ext || extFromMime(mime);
+  const { map, partial, partialReason } = await assembleSegments(source, override);
+
+  const segs = [...map.keys()]
+    .filter((k) => k > sinceSeg && k <= maxSeg)
+    .sort((a, b) => a - b)
+    .map((seg) => ({ seg, blob: new Blob(map.get(seg), { type: mime }) }))
+    .filter((s) => s.blob.size > 0);
+
+  return { segs, ext, partial, partialReason };
+}
+
+/**
+ * Track handler types ('vide' / 'soun') in MP4 track order, read from the init
+ * segment. Parses only the first 64 KB and never touches ffmpeg, so calling it
+ * on every segment costs effectively nothing.
+ * @returns {Promise<string[]>} e.g. ['vide','soun']; empty if it can't be read
+ */
+async function mp4TrackOrder(blob) {
+  try {
+    const buf = new Uint8Array(await blob.slice(0, 65536).arrayBuffer());
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const kinds = [];
+    const walk = (start, end) => {
+      let p = start;
+      while (p + 8 <= end) {
+        const size = dv.getUint32(p);
+        const type = String.fromCharCode(buf[p + 4], buf[p + 5], buf[p + 6], buf[p + 7]);
+        if (size < 8) return;
+        if (type === 'moov' || type === 'trak' || type === 'mdia') walk(p + 8, Math.min(p + size, end));
+        else if (type === 'hdlr' && p + 20 <= end) {
+          kinds.push(String.fromCharCode(buf[p + 16], buf[p + 17], buf[p + 18], buf[p + 19]));
+        }
+        p += size;
+      }
+    };
+    walk(0, buf.length);
+    return kinds;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Make every segment present its streams in the same order before concatenating.
+ *
+ * Chrome's MP4 muxer does NOT emit a stable track order across MediaRecorder
+ * instances — measured on the same stream, one segment comes out [video, audio]
+ * and the next [audio, video]. The concat demuxer matches streams by INDEX, so a
+ * reordered segment feeds its audio packets into the output's video track: the
+ * result is a file whose duration is wildly wrong and whose picture stops after
+ * the first segment, with ffmpeg still exiting 0.
+ *
+ * Sources in this app are single-track by construction, so this normally finds
+ * nothing to do and costs one 64 KB read per segment. It exists because the
+ * failure it prevents is silent corruption, which is exactly what must never
+ * happen quietly.
+ */
+async function alignTrackOrder(ff, segBlobs, ext, job) {
+  if (ext !== 'mp4' || segBlobs.length < 2) return segBlobs;
+  const orders = await Promise.all(segBlobs.map(mp4TrackOrder));
+  const key = (o) => o.join(',');
+  const first = key(orders[0]);
+  if (orders.every((o) => key(o) === first)) return segBlobs; // already consistent
+  // Only segments that are both A/V and out of canonical order need rewriting.
+  const canonical = ['vide', 'soun'];
+  const out = segBlobs.slice();
+  for (let i = 0; i < segBlobs.length; i += 1) {
+    const o = orders[i];
+    if (key(o) === key(canonical) || !o.includes('vide') || !o.includes('soun')) continue;
+    const inName = `${job}_fix${i}.${ext}`;
+    const outName = `${job}_fixed${i}.${ext}`;
+    try {
+      await ff.writeFile(inName, await blobBytes(segBlobs[i]));
+      await runExec(ff, ['-y', '-i', inName, '-map', '0:v:0', '-map', '0:a:0', '-c', 'copy', outName]);
+      const data = await ff.readFile(outName);
+      if (data && data.length) out[i] = new Blob([data], { type: 'video/mp4' });
+    } catch {
+      // Leave it as-is; concat may still cope, and a bad render falls back to
+      // shipping raw segments rather than losing anything.
+    } finally {
+      await cleanupFiles(ff, [inName, outName]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Render segments into ONE editor-friendly file, losslessly (stream copy).
+ *
+ * This replaces what used to be two passes — a concat followed by a separate
+ * "normalize" remux — with a single invocation. Two passes rewrote every byte
+ * twice and doubled peak memory for no benefit.
+ *
+ * Flags:
+ *   probesize/analyzeduration
+ *                       MediaRecorder emits a fragmented MP4 whose moov carries
+ *                       no sample table, so stream detection has to read into
+ *                       the fragments; the defaults can give up too early.
+ *   +genpts / avoid_negative_ts
+ *                       belt-and-braces against inputs that report no duration,
+ *                       so concat offsets are derived from real packet times.
+ *   +faststart          moves moov to the front; MediaRecorder's native output
+ *                       is a fragmented MP4 that DaVinci Resolve and many other
+ *                       NLEs refuse to import.
+ *
+ * @param {Blob[]} segBlobs one blob per segment, in capture order
+ * @returns {Promise<Blob>}
+ */
+async function renderSegments(segBlobs, ext, onProgress, opts = {}) {
+  if (!segBlobs.length) throw new Error('no footage to render');
+  // Output bound for a re-mux (muxVideoWithAudios) rather than for the user: the
+  // mux applies faststart itself, so a single segment needs no pass at all here.
+  const { forMux = false, noMount = false } = opts;
+  if (forMux && segBlobs.length === 1) return segBlobs[0];
   const ff = await getFFmpeg(onProgress);
   const job = `c${jobSeq++}`;
-  const names = [];
-  let skipped = 0;
-  for (let i = 0; i < segBlobs.length; i += 1) {
-    const n = `${job}_${i}.${ext}`;
+  const mime = ext === 'mp4' ? 'video/mp4' : ext === 'webm' ? 'video/webm' : segBlobs[0].type || '';
+  const out = `${job}_out.${ext}`;
+  const listName = `${job}_list.txt`;
+  const mountPoint = `/${job}_in`;
+  const names = segBlobs.map((_, i) => `${String(i).padStart(3, '0')}.${ext}`);
+
+  // Concat matches streams by index, so every input must agree on track order.
+  const blobs = await alignTrackOrder(ff, segBlobs, ext, job);
+
+  // Prefer the zero-copy mount; fall back to copying into MEMFS if it isn't
+  // available (or fails), so this path is never worse than a plain writeFile.
+  let mounted = false;
+  if (!noMount) {
     try {
-      await ff.writeFile(n, await blobBytes(segBlobs[i]));
-      names.push(n);
+      mounted = await mountBlobs(ff, mountPoint, names.map((name, i) => ({ name, blob: blobs[i] })));
     } catch {
-      skipped += 1; // unreadable segment — drop it, keep the rest of the take
+      mounted = false;
     }
   }
-  if (!names.length) throw new Error('no readable footage');
 
-  const listName = `${job}_list.txt`;
-  await ff.writeFile(listName, new TextEncoder().encode(names.map((n) => `file '${n}'`).join('\n')));
-  const out = `${job}_out.${ext}`;
+  const paths = names.map((n) => (mounted ? `${mountPoint}/${n}` : `${job}_${n}`));
+  const written = [];
+
+  const cleanup = async () => {
+    if (mounted) await unmountBlobs(ff, mountPoint);
+    await cleanupFiles(ff, written);
+    written.length = 0;
+  };
+
+  if (!mounted) {
+    // An unreadable segment is data loss, not a nuisance: fail loudly and let
+    // the caller decide (renderTakeFiles ships the raw segments instead).
+    for (let i = 0; i < blobs.length; i += 1) {
+      try {
+        await ff.writeFile(paths[i], await blobBytes(blobs[i]));
+      } catch (e) {
+        await cleanup();
+        throw new Error(
+          `segment ${i + 1}/${blobs.length} (${formatBytes(blobs[i].size)}) could not be loaded: ${e.message || e}`
+        );
+      }
+      written.push(paths[i]);
+    }
+  }
+
+  const args = ['-y', '-analyzeduration', '200M', '-probesize', '200M'];
+  if (paths.length > 1) {
+    // Absolute paths so the list file's own location never matters.
+    const list = paths.map((p) => `file '${p.startsWith('/') ? p : `/${p}`}'`).join('\n');
+    await ff.writeFile(listName, new TextEncoder().encode(list));
+    written.push(listName);
+    args.push('-fflags', '+genpts', '-f', 'concat', '-safe', '0', '-i', listName);
+  } else {
+    // Single input: keep the simplest possible command. This is the auto-export
+    // path, which has always worked — don't perturb it with concat machinery.
+    args.push('-i', paths[0]);
+  }
+  args.push('-map', '0', '-c', 'copy');
+  if (paths.length > 1) args.push('-avoid_negative_ts', 'make_zero');
+  if (ext === 'mp4' && !forMux) args.push('-movflags', '+faststart');
+  args.push(out);
+
   let data;
   try {
-    await runExec(ff, ['-y', '-f', 'concat', '-safe', '0', '-i', listName, '-c', 'copy', out]);
+    await runExec(ff, args);
+    // Release the inputs BEFORE reading the output back: on the MEMFS path both
+    // the whole input set and the whole output sit in the same 2 GB heap.
+    await cleanup();
     data = await ff.readFile(out);
   } finally {
-    for (const f of [...names, listName, out]) {
-      try {
-        await ff.deleteFile(f);
-      } catch {
-        /* ignore */
-      }
+    await cleanup();
+    await cleanupFiles(ff, [out]);
+  }
+  if (!data || !data.length) throw new Error('ffmpeg produced no output');
+  return new Blob([data], { type: mime });
+}
+
+/**
+ * renderSegments, but never let the zero-copy input path be the reason an export
+ * fails: if a mounted render errors, retry it once copying through MEMFS. That
+ * makes WORKERFS a pure optimization — strictly no worse than not having it.
+ */
+async function renderWithFallback(segBlobs, ext, onProgress, opts = {}) {
+  try {
+    return await renderSegments(segBlobs, ext, onProgress, opts);
+  } catch (e) {
+    if (opts.noMount || workerFsAvailable() !== true) throw e;
+    return renderSegments(segBlobs, ext, onProgress, { ...opts, noMount: true });
+  }
+}
+
+async function cleanupFiles(ff, names) {
+  for (const f of names) {
+    try {
+      await ff.deleteFile(f);
+    } catch {
+      /* already gone */
     }
   }
-  return { blob: new Blob([data], { type: segBlobs[0].type || '' }), partial: skipped > 0 };
+}
+
+/* ------------------------------------------------------------------ */
+/* Splitting oversized takes into parts                                */
+/* ------------------------------------------------------------------ */
+
+// How many bytes of source footage one ffmpeg render may consume.
+//
+// MEMFS keeps file data in the worker's JS heap (measured: 2.5 GB of inputs
+// writes fine), so this is not a hard wasm limit — it is a budget. Peak cost of
+// one render is inputs + output + the single ArrayBuffer readFile() hands back,
+// and a multi-hour take would push that past what a browser tab can be relied on
+// to allocate. Splitting keeps every render bounded regardless of session
+// length, and a part that still fails falls back to raw segments, so erring
+// slightly large costs speed, never footage.
+const PART_BUDGET_MEMFS = 1024 * 1024 * 1024;
+// WORKERFS reads inputs straight out of the Blobs, so only the output has to be
+// held — the input half of the peak disappears.
+const PART_BUDGET_WORKERFS = 1536 * 1024 * 1024;
+
+/**
+ * The per-part budget. Loads ffmpeg (which every caller needs anyway) so the
+ * zero-copy capability is known before deciding how to split.
+ */
+async function partBudget() {
+  if (workerFsAvailable() === null) {
+    try {
+      await getFFmpeg();
+      await probeWorkerFs();
+    } catch {
+      /* fall through to the conservative budget */
+    }
+  }
+  return workerFsAvailable() === true ? PART_BUDGET_WORKERFS : PART_BUDGET_MEMFS;
+}
+
+/** One-shot mount of an empty set, purely to learn whether WORKERFS works. */
+async function probeWorkerFs() {
+  const ff = await getFFmpeg();
+  const mp = `/probe${jobSeq++}`;
+  const ok = await mountBlobs(ff, mp, [{ name: 'p', blob: new Blob([new Uint8Array(1)]) }]);
+  if (ok) await unmountBlobs(ff, mp);
+}
+
+/**
+ * Group segments into renderable parts, never splitting a segment. Segment
+ * boundaries are the only points where a clean container break exists: each
+ * segment is a complete, independently-playable MediaRecorder file, so a part
+ * built from whole segments is always valid — and, if rendering fails, its
+ * segments can still be shipped raw.
+ */
+function planParts(segs, budget) {
+  const parts = [];
+  let current = [];
+  let size = 0;
+  for (const s of segs) {
+    if (current.length && size + s.blob.size > budget) {
+      parts.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(s);
+    size += s.blob.size;
+  }
+  if (current.length) parts.push(current);
+  return parts;
+}
+
+const totalBytes = (segs) => segs.reduce((n, s) => n + s.blob.size, 0);
+
+/** Rough wall-clock span of some segments, from their share of the take. */
+function approxDuration(segs, allSegs, durationMs) {
+  const all = totalBytes(allSegs);
+  if (!all || !durationMs) return '';
+  return formatDuration((totalBytes(segs) / all) * durationMs);
+}
+
+/**
+ * Render a whole take into one or more output files.
+ *
+ * Under the budget this produces exactly one file named `<label>.<ext>` — the
+ * unchanged behaviour for every ordinary recording. Over it, the take is split
+ * into `<label>-partNN.<ext>` plus a `<label>-parts.txt` ffmpeg concat list so
+ * the parts can be rejoined losslessly offline.
+ *
+ * If a part fails to render, its segments are emitted raw instead of dropped:
+ * each is a self-contained MediaRecorder file and plays as-is, it simply isn't
+ * faststart-flattened. Every such degradation is reported, never swallowed.
+ *
+ * @returns {Promise<{ files: {name,blob}[], degraded: string[], partial: boolean, partialReason: string }>}
+ */
+export async function renderTakeFiles(source, opts = {}) {
+  const { onProgress, onStatus } = opts;
+  const { segs, ext, partial, partialReason } = await segmentList(source, 0, opts);
+  if (!segs.length) throw new Error(`${source.label}: no readable data`);
+
+  const base = safeName(source.label);
+  const degraded = [];
+  const files = [];
+  const budget = await partBudget();
+  const parts = totalBytes(segs) <= budget ? [segs] : planParts(segs, budget);
+  const multi = parts.length > 1;
+
+  if (multi) {
+    notify(
+      `${source.label} is ${formatBytes(totalBytes(segs))} — exporting it as ${parts.length} parts ` +
+        `(a single file that size cannot be assembled in the browser).`,
+      'info'
+    );
+  }
+
+  for (let i = 0; i < parts.length; i += 1) {
+    const part = parts[i];
+    const tag = multi ? `-part${String(i + 1).padStart(2, '0')}` : '';
+    if (onStatus) {
+      onStatus(multi ? `Rendering ${source.label} part ${i + 1}/${parts.length}…` : `Rendering ${source.label}…`);
+    }
+    try {
+      const blob = await renderWithFallback(part.map((s) => s.blob), ext, onProgress);
+      files.push({ name: `${base}${tag}.${ext}`, blob });
+    } catch (e) {
+      // Preserve the footage even though we can't repackage it.
+      const span = approxDuration(part, segs, source.rec.durationMs);
+      degraded.push(
+        `${source.label}${tag ? ` ${tag.slice(1)}` : ''}` +
+          `${span ? ` (~${span})` : ''}: ${e.message || e} — exported as raw segments`
+      );
+      part.forEach((s, j) => {
+        files.push({ name: `${base}${tag}-raw${String(j + 1).padStart(2, '0')}.${ext}`, blob: s.blob });
+      });
+    }
+  }
+
+  if (multi) {
+    const list = files
+      .filter((f) => f.name.startsWith(`${base}-part`))
+      .map((f) => `file '${f.name}'`)
+      .join('\n');
+    files.push({
+      name: `${base}-parts.txt`,
+      blob: new Blob(
+        [`# Rejoin losslessly:\n# ffmpeg -f concat -safe 0 -i "${base}-parts.txt" -c copy "${base}.${ext}"\n${list}\n`],
+        { type: 'text/plain' }
+      ),
+    });
+  }
+
+  return { files, degraded, partial, partialReason };
 }
 
 /**
@@ -123,42 +475,29 @@ async function concatSegments(segBlobs, ext, onProgress) {
  * @returns {Promise<{ blob: Blob, ext: string, uptoSeg: number, partial: boolean } | null>}
  */
 export async function getRecordingBlobSince(source, sinceSeg = 0, opts = {}) {
-  const { onProgress, override, maxSeg = Infinity } = opts;
-  const mime = source.rec.mimeType || '';
-  const ext = source.rec.ext || extFromMime(mime);
-  const { map, partial } = await assembleSegments(source, override);
-
-  const segNums = [...map.keys()]
-    .filter((k) => k > sinceSeg && k <= maxSeg)
-    .sort((a, b) => a - b);
-  if (!segNums.length) return null;
-  const uptoSeg = segNums[segNums.length - 1];
-
-  const segBlobs = segNums
-    .map((k) => new Blob(map.get(k), { type: mime }))
-    .filter((b) => b.size > 0);
-  if (!segBlobs.length) return null;
-  if (segBlobs.length === 1) return { blob: segBlobs[0], ext, uptoSeg, partial };
-
-  const { blob, partial: concatPartial } = await concatSegments(segBlobs, ext, onProgress);
-  return { blob, ext, uptoSeg, partial: partial || concatPartial };
+  const { onProgress } = opts;
+  const { segs, ext, partial, partialReason } = await segmentList(source, sinceSeg, opts);
+  if (!segs.length) return null;
+  const uptoSeg = segs[segs.length - 1].seg;
+  const blob = await renderWithFallback(segs.map((s) => s.blob), ext, onProgress, opts);
+  return { blob, ext, uptoSeg, partial, partialReason };
 }
 
 /**
  * Reassemble a source's full recording into one Blob.
  * @returns {Promise<{ blob: Blob, ext: string, partial: boolean } | null>}
  */
-export async function getRecordingBlob(source, onProgress) {
-  const res = await getRecordingBlobSince(source, 0, { onProgress });
+export async function getRecordingBlob(source, onProgress, opts = {}) {
+  const res = await getRecordingBlobSince(source, 0, { onProgress, ...opts });
   if (!res) return null;
-  return { blob: res.blob, ext: res.ext, partial: res.partial };
+  return { blob: res.blob, ext: res.ext, partial: res.partial, partialReason: res.partialReason };
 }
 
 /** Resolve a recording; throws a clear error if nothing is readable. */
-async function resolveRecording(source, onProgress) {
+async function resolveRecording(source, onProgress, opts = {}) {
   let res;
   try {
-    res = await getRecordingBlob(source, onProgress);
+    res = await getRecordingBlob(source, onProgress, opts);
   } catch (e) {
     throw new Error(`${source.label}: ${e.message || 'could not be read'}`);
   }
@@ -174,18 +513,27 @@ async function resolveRecording(source, onProgress) {
 export async function exportRecovered(meta) {
   const pseudo = {
     id: meta.sourceId,
+    _recKey: meta.sourceId, // recovery metadata is already keyed by take
     mediaKind: meta.mediaKind,
     label: meta.label || 'recovered',
-    rec: { status: 'stopped', mimeType: meta.mimeType, ext: meta.ext },
+    rec: { status: 'stopped', mimeType: meta.mimeType, ext: meta.ext, durationMs: 0 },
   };
   setFF({ status: 'running', progress: 0, message: `Recovering ${pseudo.label}…` });
   try {
-    const res = await resolveRecording(pseudo, (p) => setFF({ progress: p }));
-    await saveFile(res.blob, `${safeName(pseudo.label)}-recovered.${res.ext}`);
+    const res = await renderTakeFiles(pseudo, {
+      onProgress: (p) => setFF({ progress: p }),
+      onStatus: (m) => setFF({ message: m }),
+    });
+    for (const f of res.files) {
+      await saveFile(f.blob, f.name.replace(/(\.[^.]+)$/, '-recovered$1'));
+    }
+    const bad = res.degraded.length || res.partial;
     setFF({
-      status: res.partial ? 'error' : 'ready',
+      status: bad ? 'error' : 'ready',
       progress: 1,
-      message: res.partial ? 'Recovered (some footage was unreadable).' : 'Recovered.',
+      message: bad
+        ? `Recovered with problems: ${[res.partialReason, ...res.degraded].filter(Boolean).join('; ')}`
+        : `Recovered ${res.files.length} file${res.files.length === 1 ? '' : 's'}.`,
     });
   } catch (e) {
     setFF({ status: 'error', message: e.message || String(e) });
@@ -195,7 +543,7 @@ export async function exportRecovered(meta) {
 
 export async function discardRecovered(sourceId) {
   try {
-    await deleteRecording(sourceId);
+    await purgeRecording(sourceId);
   } catch {
     /* ignore */
   }
@@ -205,6 +553,30 @@ export async function discardRecovered(sourceId) {
 /* Export all — independent files (audio as MP3)                      */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Save a set of files as one zip, or individually when a zip cannot represent
+ * them. The zip writer is uint32-based (no ZIP64), so past 4 GiB it would emit
+ * an archive that unpacks to garbage — saving the files separately is both
+ * correct and, at that size, the better outcome anyway.
+ */
+async function saveBundle(files, zipName) {
+  const cap = zipCapacity(files);
+  if (cap.ok) {
+    const zip = await makeZip(files);
+    await saveFile(zip, zipName);
+    return;
+  }
+  notify(
+    `Export is ${formatBytes(cap.total)} — too large for a zip (${cap.reason}). ` +
+      `Saving ${files.length} files individually instead.`,
+    'warn'
+  );
+  for (let i = 0; i < files.length; i += 1) {
+    setFF({ progress: (i + 1) / files.length, message: `Saving ${i + 1}/${files.length}: ${files[i].name}…` });
+    await saveFile(files[i].blob, files[i].name);
+  }
+}
+
 export async function exportAll() {
   const sources = [...state.videoSources, ...state.audioSources].filter(hasRecording);
   if (!sources.length) return { count: 0 };
@@ -213,14 +585,18 @@ export async function exportAll() {
   const used = new Set();
   const files = [];
   const failed = [];
-  let partialAny = false;
-  const nameFor = (label, ext) => {
-    const base = safeName(label);
-    let name = `${base}.${ext}`;
+  const degraded = [];
+  const uniqueName = (name) => {
+    if (!used.has(name)) {
+      used.add(name);
+      return name;
+    }
+    const m = /^(.*?)(\.[^.]+)$/.exec(name) || [null, name, ''];
     let n = 2;
-    while (used.has(name)) name = `${base}-${n++}.${ext}`;
-    used.add(name);
-    return name;
+    let candidate = `${m[1]}-${n}${m[2]}`;
+    while (used.has(candidate)) candidate = `${m[1]}-${(n += 1)}${m[2]}`;
+    used.add(candidate);
+    return candidate;
   };
 
   try {
@@ -228,36 +604,46 @@ export async function exportAll() {
       const src = sources[i];
       setFF({ progress: 0, message: `Preparing ${i + 1}/${sources.length}: ${src.label}…` });
       try {
-        const res = await resolveRecording(src, (p) => setFF({ progress: p }));
-        partialAny = partialAny || res.partial;
         if (src.mediaKind === 'audio') {
+          const res = await resolveRecording(src, (p) => setFF({ progress: p }));
+          if (res.partialReason) degraded.push(`${src.label}: ${res.partialReason}`);
           const a = await audioToMp3OrOriginal(res.blob, res.ext, (p) => setFF({ progress: p }));
-          files.push({ name: nameFor(src.label, a.ext), blob: a.blob });
-        } else {
-          const speed = timelapseSpeed(src);
-          if (speed !== 1) {
-            setFF({ progress: 0, message: `Time-lapsing ${src.label}…` });
-            const out = await muxVideoWithAudios(res, [], { speed }, (p) => setFF({ progress: p }));
-            files.push({ name: nameFor(src.label, out.ext), blob: out.blob });
-          } else {
-            setFF({ progress: 0, message: `Repackaging ${src.label}…` });
-            const out = await exportableVideo(res, (p) => setFF({ progress: p }));
-            files.push({ name: nameFor(src.label, out.ext), blob: out.blob });
-          }
+          if (a.reason) degraded.push(`${src.label}: ${a.reason}`);
+          files.push({ name: uniqueName(`${safeName(src.label)}.${a.ext}`), blob: a.blob });
+          continue;
         }
+
+        const speed = timelapseSpeed(src);
+        if (speed !== 1) {
+          // A time-lapse re-encode shrinks the output enormously, so it stays a
+          // single file; the input still goes in as one rendered blob.
+          setFF({ progress: 0, message: `Time-lapsing ${src.label}…` });
+          const res = await resolveRecording(src, (p) => setFF({ progress: p }), { forMux: true });
+          if (res.partialReason) degraded.push(`${src.label}: ${res.partialReason}`);
+          const out = await muxVideoWithAudios(res, [], { speed }, (p) => setFF({ progress: p }));
+          files.push({ name: uniqueName(`${safeName(src.label)}.${out.ext}`), blob: out.blob });
+          continue;
+        }
+
+        const res = await renderTakeFiles(src, {
+          onProgress: (p) => setFF({ progress: p }),
+          onStatus: (m) => setFF({ progress: 0, message: m }),
+        });
+        if (res.partialReason) degraded.push(`${src.label}: ${res.partialReason}`);
+        degraded.push(...res.degraded);
+        for (const f of res.files) files.push({ name: uniqueName(f.name), blob: f.blob });
       } catch (e) {
-        failed.push(src.label);
+        failed.push(`${src.label} (${e.message || e})`);
       }
     }
 
     if (!files.length) throw new Error('No tracks could be read for export.');
 
     setFF({ status: 'running', progress: 1, message: 'Packaging zip…' });
-    const zip = await makeZip(files);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    await saveFile(zip, `capture-${stamp}.zip`);
+    await saveBundle(files, `capture-${stamp}.zip`);
 
-    finishNotice(`Exported ${files.length} track${files.length === 1 ? '' : 's'}`, failed, partialAny);
+    finishNotice(`Exported ${files.length} file${files.length === 1 ? '' : 's'}`, failed, degraded);
   } catch (e) {
     setFF({ status: 'error', message: e.message || String(e) });
     throw e;
@@ -265,12 +651,17 @@ export async function exportAll() {
   return { count: files.length };
 }
 
-function finishNotice(base, failed, partialAny) {
+function finishNotice(base, failed, degraded = []) {
   let msg = base;
-  if (partialAny) msg += ' (some footage was unreadable and skipped)';
+  if (degraded.length) msg += `. Problems: ${degraded.join('; ')}`;
   if (failed.length) msg += `. Could not read: ${failed.join(', ')}`;
-  setFF({ status: failed.length ? 'error' : 'ready', progress: 1, message: `${msg}.` });
-  if (failed.length) notify(`Some tracks could not be exported: ${failed.join(', ')}.`, 'warn');
+  const bad = failed.length || degraded.length;
+  setFF({ status: bad ? 'error' : 'ready', progress: 1, message: `${msg}.` });
+  if (failed.length) {
+    notify(`Some tracks could not be exported: ${failed.join(', ')}.`, 'error', { sound: true });
+  } else if (degraded.length) {
+    notify(`Export finished with problems: ${degraded.join('; ')}`, 'warn', { sound: true });
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -424,68 +815,34 @@ export async function audioToMp3(blob, ext, onProgress) {
 export async function audioToMp3OrOriginal(blob, ext, onProgress) {
   try {
     const mp3 = await audioToMp3(blob, ext, onProgress);
-    return { blob: mp3, ext: 'mp3' };
+    return { blob: mp3, ext: 'mp3', reason: '' };
   } catch (e) {
-    notify(
-      `Couldn't convert audio to MP3 (${e.message || e}); exporting the original .${ext} instead.`,
-      'warn'
-    );
-    return { blob, ext };
-  }
-}
-
-/**
- * Remux a recorded video into an editor-friendly container WITHOUT re-encoding.
- * MediaRecorder emits a fragmented MP4 (moof/mfra boxes) that DaVinci Resolve
- * and many NLEs refuse to import; this rewrites it to a flat, faststart MP4
- * (moov at the front). WebM is likewise rebuilt so it carries a real duration
- * and a seek index. All streams (incl. any embedded audio) are copied through.
- * @returns {Promise<{ blob: Blob, ext: string }>}
- */
-async function normalizeVideo(videoRes, onProgress) {
-  const ff = await getFFmpeg(onProgress);
-  const ext = videoRes.ext;
-  const job = `n${jobSeq++}`;
-  const inName = `${job}_in.${ext}`;
-  const outName = `${job}_out.${ext}`;
-  await ff.writeFile(inName, await blobBytes(videoRes.blob));
-  const args = ['-y', '-i', inName, '-map', '0', '-c', 'copy'];
-  if (ext === 'mp4') args.push('-movflags', '+faststart');
-  args.push(outName);
-  let data;
-  try {
-    await runExec(ff, args);
-    data = await ff.readFile(outName);
-  } finally {
-    for (const f of [inName, outName]) {
-      try {
-        await ff.deleteFile(f);
-      } catch {
-        /* ignore */
-      }
-    }
-  }
-  if (!data || !data.length) throw new Error('Video remux produced no output.');
-  const mime = ext === 'mp4' ? 'video/mp4' : 'video/webm';
-  return { blob: new Blob([data], { type: mime }), ext };
-}
-
-/** Normalize a video for export; on any ffmpeg failure, fall back to the raw recording. */
-export async function exportableVideo(videoRes, onProgress) {
-  try {
-    return await normalizeVideo(videoRes, onProgress);
-  } catch (e) {
-    notify(
-      `Couldn't repackage video (${e.message || e}); exporting the raw recording, which some editors may not import.`,
-      'warn'
-    );
-    return { blob: videoRes.blob, ext: videoRes.ext };
+    const reason = `couldn't convert to MP3 (${e.message || e}); exported the original .${ext}`;
+    notify(`${reason}.`, 'warn');
+    return { blob, ext, reason };
   }
 }
 
 /* ------------------------------------------------------------------ */
 /* Single export — one video + all audio                              */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Guard the muxing export modes against takes that cannot be assembled into one
+ * file. Single/Merge mux video and audio into a single output, so they cannot be
+ * split into parts the way "Export all" can — better to say so plainly than to
+ * fail deep inside ffmpeg.
+ */
+async function assertMuxable(source) {
+  const { segs } = await segmentList(source, 0);
+  const total = totalBytes(segs);
+  if (total > (await partBudget())) {
+    throw new Error(
+      `${source.label} is ${formatBytes(total)} — too large to combine into one file in the browser. ` +
+        `Use "Export all", which splits it into parts.`
+    );
+  }
+}
 
 export async function singleExport() {
   const videos = state.videoSources.filter(hasRecording);
@@ -494,14 +851,19 @@ export async function singleExport() {
 
   setFF({ status: 'running', progress: 0, message: 'Reassembling…' });
   try {
-    const videoRes = await resolveRecording(video, (p) => setFF({ progress: p }));
+    await assertMuxable(video);
+    const videoRes = await resolveRecording(video, (p) => setFF({ progress: p }), { forMux: true });
     const audioResList = [];
     const failed = [];
+    const degraded = [];
+    if (videoRes.partialReason) degraded.push(`${video.label}: ${videoRes.partialReason}`);
     for (const a of state.audioSources.filter(hasRecording)) {
       try {
-        audioResList.push(await resolveRecording(a, (p) => setFF({ progress: p })));
-      } catch {
-        failed.push(a.label);
+        const res = await resolveRecording(a, (p) => setFF({ progress: p }), { forMux: true });
+        if (res.partialReason) degraded.push(`${a.label}: ${res.partialReason}`);
+        audioResList.push(res);
+      } catch (e) {
+        failed.push(`${a.label} (${e.message || e})`);
       }
     }
     const speed = timelapseSpeed(video);
@@ -509,7 +871,7 @@ export async function singleExport() {
     const out = await muxVideoWithAudios(videoRes, audioResList, { speed }, (p) => setFF({ progress: p }));
     const suffix = speed !== 1 ? 'timelapse' : 'mixed';
     await saveFile(out.blob, `${safeName(video.label)}-${suffix}.${out.ext}`);
-    finishNotice('Exported combined file', failed, videoRes.partial);
+    finishNotice('Exported combined file', failed, degraded);
   } catch (e) {
     setFF({ status: 'error', message: e.message || String(e) });
     throw e;
@@ -529,19 +891,20 @@ export async function mergeExport() {
     const used = new Set();
     const files = [];
     const failed = [];
-    let partialAny = false;
+    const degraded = [];
 
     for (let i = 0; i < videos.length; i += 1) {
       const video = videos[i];
       setFF({ progress: 0, message: `Merging ${i + 1}/${videos.length}: ${video.label}…` });
       let videoRes;
       try {
-        videoRes = await resolveRecording(video, (p) => setFF({ progress: p }));
-      } catch {
-        failed.push(video.label);
+        await assertMuxable(video);
+        videoRes = await resolveRecording(video, (p) => setFF({ progress: p }), { forMux: true });
+      } catch (e) {
+        failed.push(`${video.label} (${e.message || e})`);
         continue;
       }
-      partialAny = partialAny || videoRes.partial;
+      if (videoRes.partialReason) degraded.push(`${video.label}: ${videoRes.partialReason}`);
 
       const audioResList = [];
       const assigned = (state.mergeAssignments[video.id] || [])
@@ -549,9 +912,11 @@ export async function mergeExport() {
         .filter((a) => a && hasRecording(a));
       for (const a of assigned) {
         try {
-          audioResList.push(await resolveRecording(a, (p) => setFF({ progress: p })));
-        } catch {
-          failed.push(a.label);
+          const res = await resolveRecording(a, (p) => setFF({ progress: p }), { forMux: true });
+          if (res.partialReason) degraded.push(`${a.label}: ${res.partialReason}`);
+          audioResList.push(res);
+        } catch (e) {
+          failed.push(`${a.label} (${e.message || e})`);
         }
       }
 
@@ -571,11 +936,10 @@ export async function mergeExport() {
       await saveFile(files[0].blob, files[0].name);
     } else {
       setFF({ progress: 1, message: 'Packaging zip…' });
-      const zip = await makeZip(files);
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-      await saveFile(zip, `capture-merged-${stamp}.zip`);
+      await saveBundle(files, `capture-merged-${stamp}.zip`);
     }
-    finishNotice(`Merged ${files.length} file${files.length === 1 ? '' : 's'}`, failed, partialAny);
+    finishNotice(`Merged ${files.length} file${files.length === 1 ? '' : 's'}`, failed, degraded);
   } catch (e) {
     setFF({ status: 'error', message: e.message || String(e) });
     throw e;

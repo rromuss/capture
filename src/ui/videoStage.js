@@ -4,13 +4,14 @@
 
 import { state, update } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
-import { formatDuration, formatRes } from '../util/format.js';
+import { formatDuration, formatRes, formatBytes } from '../util/format.js';
 import { statusText } from './inspector.js';
 import {
   startRecording,
   stopRecording,
   togglePause,
   elapsedMs,
+  captureLooksDead,
 } from '../recorder.js';
 import { removeSource } from '../sources.js';
 import { confirmRemoveSource } from './confirm.js';
@@ -63,9 +64,8 @@ export function createVideoStage(root) {
       nameLabel,
     ]);
     const bottom = el('div', { class: 'tile-bottom' }, [resLabel, timeLabel]);
-    const overlay = el('div', { class: 'tile-overlay' }, [
-      el('span', { class: 'overlay-text', text: 'PAUSED' }),
-    ]);
+    const overlayText = el('span', { class: 'overlay-text', text: 'PAUSED' });
+    const overlay = el('div', { class: 'tile-overlay' }, [overlayText]);
 
     const wrapper = el(
       'div',
@@ -87,7 +87,7 @@ export function createVideoStage(root) {
     return {
       wrapper,
       video,
-      els: { recDot, statusLabel, nameLabel, resLabel, timeLabel, btnStart, btnPause, btnStop },
+      els: { recDot, statusLabel, nameLabel, resLabel, timeLabel, overlayText, btnStart, btnPause, btnStop },
     };
   }
 
@@ -115,7 +115,7 @@ export function createVideoStage(root) {
         ? formatRes(st.width, st.height) +
           (st.frameRate ? ` · ${Math.round(st.frameRate)}fps` : '')
         : '—';
-    els.timeLabel.textContent = formatDuration(elapsedMs(source));
+    els.timeLabel.textContent = timeText(source);
 
     wrapper.classList.toggle('is-recording', r.status === 'recording');
     wrapper.classList.toggle('is-paused', r.status === 'paused');
@@ -214,10 +214,27 @@ export function createVideoStage(root) {
     }
   }
 
+  // The elapsed clock alone is a lie: it runs off performance.now() and keeps
+  // ticking even when nothing is being captured. Pairing it with the byte count
+  // makes a dead recorder obvious at a glance.
+  function timeText(source) {
+    const t = formatDuration(elapsedMs(source));
+    const r = source.rec;
+    if (r.status === 'idle') return t;
+    return `${t} · ${formatBytes(r.bytes || 0)}`;
+  }
+
+  // Runs on the 250ms tick rather than on render, because a recorder that has
+  // silently died produces no state changes at all — nothing would re-render.
   function tick() {
     for (const v of state.videoSources) {
       const t = tiles.get(v.id);
-      if (t) t.els.timeLabel.textContent = formatDuration(elapsedMs(v));
+      if (!t) continue;
+      t.els.timeLabel.textContent = timeText(v);
+      const dead = captureLooksDead(v);
+      t.wrapper.classList.toggle('is-nodata', dead);
+      if (dead) t.els.overlayText.textContent = 'NO DATA';
+      else if (v.rec.status === 'paused') t.els.overlayText.textContent = 'PAUSED';
     }
   }
 

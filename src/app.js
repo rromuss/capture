@@ -4,7 +4,7 @@ import { state, subscribe, update } from './state.js';
 import { refreshDevices } from './sources.js';
 import { SESSION_ID } from './recorder.js';
 import { startRecordWatch } from './recordWatch.js';
-import { listRecordings } from './util/idb.js';
+import { listRecordings, purgeOrphans, storageEstimate } from './util/idb.js';
 import { armAudio, playWarning } from './sound.js';
 import { configurePeriodic } from './periodicExport.js';
 import { getGlobal, setGlobal, persistSources } from './settings.js';
@@ -90,6 +90,9 @@ function main() {
   startRecordWatch();
   scanForRecovery();
   initDownload();
+  requestPersistence();
+  watchStorage();
+  watchWakeLock();
 
   // Resolve the app version (YY.MM.COMMIT) from the repo history, then show it.
   getVersion().then((v) => {
@@ -147,17 +150,120 @@ function main() {
     navigator.mediaDevices.addEventListener('devicechange', refreshDevices);
   }
 
-  // Surface recordings left in storage by a previous/crashed session.
+  // Surface recordings left in storage by a previous/crashed session, and finish
+  // purging any take that a previous session abandoned mid-delete.
   async function scanForRecovery() {
     try {
       const all = await listRecordings();
       const leftovers = all.filter(
-        (m) => m.sessionId !== SESSION_ID && (m.bytes > 0 || m.segments > 0)
+        (m) => m.sessionId !== SESSION_ID && !m.discarded && (m.bytes > 0 || m.segments > 0)
       );
       if (leftovers.length) update((s) => { s.recovery = leftovers; });
     } catch {
       /* IDB unavailable — skip recovery */
     }
+    purgeOrphans().catch(() => {
+      /* retried next session */
+    });
+  }
+
+  /**
+   * Ask the browser to treat this origin's storage as persistent. Without it,
+   * Chrome may evict the whole origin under disk pressure — taking a
+   * multi-hour recording with it. Chrome grants this from engagement heuristics
+   * without a prompt; Firefox asks.
+   */
+  async function requestPersistence() {
+    if (!navigator.storage || !navigator.storage.persist) return;
+    try {
+      const already = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+      const ok = already || (await navigator.storage.persist());
+      update((s) => { s.storage.persisted = !!ok; });
+    } catch {
+      /* leave as unknown */
+    }
+  }
+
+  /**
+   * Watch remaining disk while recording and warn with a concrete estimate
+   * BEFORE writes start failing — an out-of-quota error mid-session is far more
+   * expensive to recover from than an early warning.
+   */
+  function watchStorage() {
+    let lastBytes = 0;
+    let lastAt = 0;
+    let warned = 0;
+    setInterval(async () => {
+      const recording = [...state.videoSources, ...state.audioSources].filter(
+        (s) => s.rec.status === 'recording'
+      );
+      if (!recording.length) {
+        warned = 0;
+        lastAt = 0;
+        return;
+      }
+      const est = await storageEstimate();
+      if (!est || !est.quota) return;
+
+      const bytes = recording.reduce((n, s) => n + (s.rec.bytes || 0), 0);
+      const now = Date.now();
+      let secondsLeft = 0;
+      if (lastAt && now > lastAt && bytes > lastBytes) {
+        const rate = ((bytes - lastBytes) / (now - lastAt)) * 1000; // bytes/sec
+        if (rate > 0) secondsLeft = Math.max(0, (est.quota - est.usage) / rate);
+      }
+      lastBytes = bytes;
+      lastAt = now;
+      update((s) => Object.assign(s.storage, { usage: est.usage, quota: est.quota, secondsLeft }));
+
+      const used = est.usage / est.quota;
+      const left = secondsLeft ? ` — about ${Math.round(secondsLeft / 60)} min of recording left` : '';
+      if (used > 0.92 && warned < 2) {
+        warned = 2;
+        notifyLowStorage(`Storage is ${Math.round(used * 100)}% full${left}. Stop and export now.`, true);
+      } else if (used > 0.8 && warned < 1) {
+        warned = 1;
+        notifyLowStorage(`Storage is ${Math.round(used * 100)}% full${left}.`, false);
+      }
+    }, 30000);
+  }
+
+  function notifyLowStorage(message, loud) {
+    update((s) => {
+      s.notice = { message, type: loud ? 'error' : 'warn', ts: Date.now(), sound: loud };
+    });
+  }
+
+  /**
+   * Hold a screen wake lock while anything is recording. Display sleep suspends
+   * getDisplayMedia capture and can mute camera tracks — one of the ways a long
+   * unattended session silently goes dead. The browser drops the lock whenever
+   * the document hides, so it has to be re-acquired on every return to visible.
+   */
+  function watchWakeLock() {
+    if (!('wakeLock' in navigator)) return;
+    let sentinel = null;
+    const wanted = () =>
+      [...state.videoSources, ...state.audioSources].some(
+        (s) => s.rec.status === 'recording' || s.rec.status === 'paused'
+      );
+    const sync = async () => {
+      const want = wanted() && document.visibilityState === 'visible';
+      if (want && !sentinel) {
+        try {
+          sentinel = await navigator.wakeLock.request('screen');
+          sentinel.addEventListener('release', () => { sentinel = null; });
+        } catch {
+          sentinel = null; // denied (e.g. on battery saver) — not fatal
+        }
+      } else if (!want && sentinel) {
+        try { await sentinel.release(); } catch { /* ignore */ }
+        sentinel = null;
+      }
+    };
+    document.addEventListener('visibilitychange', sync);
+    setInterval(sync, 5000);
+    sync();
   }
 
   // Per-stream speaker hotkeys: jump a video into speaker view from anywhere.

@@ -9,7 +9,7 @@ import { state, update, notify } from './state.js';
 import { rollSegment } from './recorder.js';
 import { makeZip } from './util/zip.js';
 import { safeName } from './util/format.js';
-import { audioToMp3OrOriginal, exportableVideo, getRecordingBlobSince } from './export/exporters.js';
+import { audioToMp3OrOriginal, getRecordingBlobSince } from './export/exporters.js';
 import { saveFile } from './download.js';
 
 let timer = null;
@@ -101,8 +101,9 @@ async function runTick() {
         const a = await audioToMp3OrOriginal(res.blob, res.ext);
         files.push({ name: nameFor(src.label, a.ext), blob: a.blob });
       } else {
-        const v = await exportableVideo({ blob: res.blob, ext: res.ext });
-        files.push({ name: nameFor(src.label, v.ext), blob: v.blob });
+        // getRecordingBlobSince already renders an editor-friendly file — there
+        // is no separate normalize pass to run any more.
+        files.push({ name: nameFor(src.label, res.ext), blob: res.blob });
       }
       src._periodicSeg = res.uptoSeg; // advance only after a successful read
     }

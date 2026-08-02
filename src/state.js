@@ -39,6 +39,9 @@ export const state = {
   // Download destination (File System Access API where supported).
   download: { supported: false, mode: 'browser', name: '', available: true, needsReconnect: false },
 
+  // Durable-storage health while recording (see watchStorage in app.js).
+  storage: { persisted: null, usage: 0, quota: 0, secondsLeft: 0 },
+
   notice: null, // { message, type, ts }
 
   // App version (YY.MM.COMMIT), computed from the repo's commit history.

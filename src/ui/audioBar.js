@@ -2,9 +2,9 @@
 
 import { state, update } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
-import { formatDuration } from '../util/format.js';
+import { formatDuration, formatBytes } from '../util/format.js';
 import { statusText } from './inspector.js';
-import { startRecording, stopRecording, togglePause, elapsedMs } from '../recorder.js';
+import { startRecording, stopRecording, togglePause, elapsedMs, captureLooksDead } from '../recorder.js';
 import { removeSource } from '../sources.js';
 import { readLevel } from '../audioMeter.js';
 import { confirmRemoveSource } from './confirm.js';
@@ -75,7 +75,7 @@ export function createAudioBar(root) {
       source.streamEnded || source.stalled || source.muted || source.rec.errored
         ? statusText(source)
         : source.kind;
-    els.time.textContent = formatDuration(elapsedMs(source));
+    els.time.textContent = timeText(source);
 
     wrapper.classList.toggle('is-recording', r.status === 'recording');
     wrapper.classList.toggle('is-paused', r.status === 'paused');
@@ -127,10 +127,23 @@ export function createAudioBar(root) {
     }
   }
 
+  // Duration plus captured bytes: the clock runs off performance.now() and
+  // keeps counting even when the recorder has stopped delivering anything.
+  function timeText(source) {
+    const t = formatDuration(elapsedMs(source));
+    const r = source.rec;
+    if (r.status === 'idle') return t;
+    return `${t} · ${formatBytes(r.bytes || 0)}`;
+  }
+
+  // On the 250ms tick, not on render: a silently dead recorder changes no state,
+  // so nothing would ever re-render to reveal it.
   function tick() {
     for (const a of state.audioSources) {
       const t = tiles.get(a.id);
-      if (t) t.els.time.textContent = formatDuration(elapsedMs(a));
+      if (!t) continue;
+      t.els.time.textContent = timeText(a);
+      t.wrapper.classList.toggle('is-nodata', captureLooksDead(a));
     }
   }
 

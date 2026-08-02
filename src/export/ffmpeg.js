@@ -14,7 +14,32 @@ let loading = null;
 // export "Converting…" forever — they become a bounded, catchable failure
 // instead (callers fall back to the original recording).
 const LOAD_TIMEOUT_MS = 90 * 1000; // generous: the core wasm is ~32 MB
-const EXEC_TIMEOUT_MS = 5 * 60 * 1000; // any single ffmpeg run
+// A single ffmpeg run is bounded by SILENCE, not wall clock: a lossless remux of
+// a multi-hour recording legitimately takes far longer than any fixed budget, so
+// a wall-clock cap would terminate the worker (destroying MEMFS) mid-export.
+// ffmpeg emits progress/log lines continuously while it is alive, so "no output
+// for this long" is the accurate liveness signal.
+const EXEC_SILENCE_MS = 120 * 1000; // no progress/log output at all
+const EXEC_CEILING_MS = 60 * 60 * 1000; // absolute backstop
+
+// Ring buffer of the most recent ffmpeg log lines. ffmpeg reports WHY it failed
+// on stderr; without this, a non-zero exit is an unactionable number.
+const LOG_LIMIT = 60;
+let logLines = [];
+
+// Version/config chatter that would otherwise crowd the real message out of the
+// tail. ffmpeg prints ~15 of these before it ever reaches the actual error.
+const NOISE = /^\s*(lib(av|sw)\w+|configuration:|built with|ffmpeg version|\s*Copyright)/;
+
+/**
+ * The most useful `n` ffmpeg log lines as a single string: genuine diagnostics
+ * if there are any, falling back to the raw tail.
+ */
+export function ffLogTail(n = 6) {
+  const useful = logLines.filter((l) => l && !NOISE.test(l));
+  const pick = (useful.length ? useful : logLines).slice(-n);
+  return pick.map((l) => l.trim()).filter(Boolean).join(' | ');
+}
 
 function withTimeout(promise, ms, message) {
   let timer;
@@ -22,6 +47,37 @@ function withTimeout(promise, ms, message) {
     timer = setTimeout(() => reject(new Error(message)), ms);
   });
   return Promise.race([promise, watchdog]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Race a promise against a deadline that `instance` can push back by emitting
+ * progress/log events — so a slow-but-alive ffmpeg is never killed, while a
+ * genuinely wedged worker still fails in bounded time.
+ */
+function withSilenceTimeout(instance, promise, silenceMs, ceilingMs) {
+  let timer;
+  let ceiling;
+  let settled = false;
+  const watchdog = new Promise((_, reject) => {
+    const fail = (why) => {
+      if (settled) return;
+      settled = true;
+      reject(new Error(`ffmpeg timed out (${why}).`));
+    };
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => fail('no output for 2 minutes'), silenceMs);
+    };
+    instance.__onAlive = arm;
+    arm();
+    ceiling = setTimeout(() => fail('exceeded the 60 minute ceiling'), ceilingMs);
+  });
+  return Promise.race([promise, watchdog]).finally(() => {
+    settled = true;
+    instance.__onAlive = null;
+    clearTimeout(timer);
+    clearTimeout(ceiling);
+  });
 }
 
 function loadScript(src) {
@@ -73,11 +129,17 @@ export async function getFFmpeg(onProgress) {
     const instance = new FFmpeg();
     instance.__onProgress = onProgress || null;
     instance.on('progress', ({ progress }) => {
+      if (instance.__onAlive) instance.__onAlive();
       if (instance.__onProgress) {
         instance.__onProgress(Math.max(0, Math.min(1, progress)));
       }
     });
-    // instance.on('log', ({ message }) => console.debug('[ffmpeg]', message));
+    instance.on('log', ({ message }) => {
+      if (instance.__onAlive) instance.__onAlive();
+      if (typeof message !== 'string' || !message) return;
+      logLines.push(message);
+      if (logLines.length > LOG_LIMIT) logLines.shift();
+    });
 
     await withTimeout(
       instance.load({
@@ -100,21 +162,33 @@ export async function getFFmpeg(onProgress) {
 }
 
 /**
- * Run one ffmpeg command, bounded by a watchdog. If it hangs (a wedged worker),
- * the instance is torn down so the next call starts fresh, and the caller gets a
- * rejection instead of a promise that never settles.
+ * Run one ffmpeg command, bounded by a silence watchdog. If it hangs (a wedged
+ * worker), the instance is torn down so the next call starts fresh, and the
+ * caller gets a rejection instead of a promise that never settles.
+ *
+ * exec() RESOLVES with ffmpeg's exit code — it does not reject on failure. A
+ * non-zero code means the muxer gave up partway, and whatever it had flushed is
+ * still sitting in the output file. Reading that file without checking the code
+ * is how a failed export becomes a silently truncated video, so a non-zero exit
+ * is converted into a real error carrying ffmpeg's own explanation.
  */
-export async function runExec(instance, args, timeoutMs = EXEC_TIMEOUT_MS) {
+export async function runExec(instance, args, opts = {}) {
+  const { silenceMs = EXEC_SILENCE_MS, ceilingMs = EXEC_CEILING_MS } = opts;
+  logLines = []; // so the tail belongs to THIS run
+  // Suppress the version banner centrally: it is pure noise that would otherwise
+  // be the only thing left in the tail when a run fails.
+  const full = args[0] === '-hide_banner' ? args : ['-hide_banner', ...args];
+  let code;
   try {
-    return await withTimeout(
-      instance.exec(args),
-      timeoutMs,
-      'ffmpeg timed out (the conversion did not finish).'
-    );
+    code = await withSilenceTimeout(instance, instance.exec(full), silenceMs, ceilingMs);
   } catch (e) {
     if (/timed out/.test(e.message || '')) resetFFmpeg();
     throw e;
   }
+  if (code !== 0) {
+    throw new Error(`ffmpeg failed (exit ${code}): ${ffLogTail(6) || 'no output'}`);
+  }
+  return code;
 }
 
 /** Tear down the (possibly wedged) ffmpeg worker so the next op reloads clean. */
@@ -122,6 +196,7 @@ export function resetFFmpeg() {
   const inst = ff;
   ff = null;
   loading = null;
+  if (inst) inst.__onAlive = null;
   if (inst) {
     try {
       inst.terminate();
@@ -134,3 +209,55 @@ export function resetFFmpeg() {
 export function isFFmpegLoaded() {
   return !!ff;
 }
+
+/* ------------------------------------------------------------------ */
+/* WORKERFS — zero-copy Blob inputs                                    */
+/* ------------------------------------------------------------------ */
+
+// The core's linear memory is capped at 2 GB and MEMFS lives inside it, so
+// writeFile()ing a recording in costs that recording's full size out of the same
+// budget the output has to come from. WORKERFS instead exposes Blobs directly to
+// ffmpeg (read through FileReaderSync in the worker), so inputs cost ~nothing —
+// which roughly doubles how much footage one render can handle. It is compiled
+// into the vendored core, but treat it as best-effort: every caller must be able
+// to fall back to MEMFS.
+let workerFsSupported = null;
+
+/**
+ * Expose blobs as read-only files under `mountPoint`.
+ * @param {{name: string, blob: Blob}[]} entries
+ * @returns {Promise<boolean>} false if WORKERFS is unavailable — use MEMFS
+ */
+export async function mountBlobs(instance, mountPoint, entries) {
+  if (workerFsSupported === false) return false;
+  try {
+    try {
+      await instance.createDir(mountPoint);
+    } catch {
+      /* already exists */
+    }
+    const blobs = entries.map((e) => ({ name: e.name, data: e.blob }));
+    const ok = await instance.mount('WORKERFS', { blobs }, mountPoint);
+    workerFsSupported = ok !== false;
+    return workerFsSupported;
+  } catch {
+    workerFsSupported = false;
+    return false;
+  }
+}
+
+export async function unmountBlobs(instance, mountPoint) {
+  try {
+    await instance.unmount(mountPoint);
+  } catch {
+    /* nothing mounted */
+  }
+  try {
+    await instance.deleteDir(mountPoint);
+  } catch {
+    /* best effort */
+  }
+}
+
+/** Whether the zero-copy input path is known to work (null = not yet tried). */
+export const workerFsAvailable = () => workerFsSupported;

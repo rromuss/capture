@@ -19,15 +19,35 @@ function setDL(patch) {
   update((s) => Object.assign(s.download, patch));
 }
 
+// Object URLs handed to the browser's downloader. Revoking one before the
+// download has finished reading it aborts the download unrecoverably, and a
+// multi-gigabyte export (or one the user pauses, or that sits queued behind
+// another) can easily take longer than a few seconds — so these are held for a
+// long time and released together on unload.
+const pendingUrls = new Set();
+
+function releaseUrl(url) {
+  if (!pendingUrls.delete(url)) return;
+  URL.revokeObjectURL(url);
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    for (const url of pendingUrls) URL.revokeObjectURL(url);
+    pendingUrls.clear();
+  });
+}
+
 function browserDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
+  pendingUrls.add(url);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  setTimeout(() => releaseUrl(url), 10 * 60 * 1000);
 }
 
 /** Restore a previously chosen folder (re-permission may be required). */

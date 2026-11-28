@@ -7,8 +7,8 @@ all fonts and Font Awesome are vendored under `vendor/`, ffmpeg.wasm is local,
 and the version number is baked in at build time (no network calls at runtime).
 
 ## Prerequisites
-- Node.js 18+ and npm
-- `npm install` (installs `electron` + `electron-builder`)
+- Node.js 22.12.0 or newer and npm. Use Node.js 22.x to match CI.
+- `npm ci` (installs the versions pinned in `package-lock.json`)
 
 ## Run in development
 ```bash

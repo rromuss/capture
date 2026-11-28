@@ -129,6 +129,23 @@ src/
 ffmpeg.wasm is vendored under `vendor/ffmpeg/` and loaded lazily on the first
 combined export, so the recorder works fully offline.
 
+## Development and project docs
+
+The web version uses HTML, CSS and native JavaScript modules. Run it locally with
+`python3 serve.py`. The desktop version uses Electron 42.5.0 and electron-builder
+26.15.3 as pinned in [package-lock.json](package-lock.json).
+
+For desktop development, `npm start` launches Electron after dependencies are
+installed. Use Node.js 22.12.0 or newer. The desktop CI workflow uses Node.js
+22.x starting at 22.12.0. See [BUILD.md](BUILD.md) for the build commands.
+
+- [Product specification](SPEC.md)
+- [Project rules](AGENTS.md)
+- [Technical references](docs/README.md)
+- [Interface conventions](DESIGN.md)
+- [Project memory](memory/dolgosrochnaya-pamyat.md)
+- [Decisions to revisit](spornoe.md)
+
 ## Browser notes
 
 - **System / desktop audio** capture works in Chromium browsers; in the share

@@ -1,0 +1,5547 @@
+---
+source_url: "https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/"
+downloaded_on: "2026-11-28"
+---
+
+[[W3C](https://www.w3.org/StyleSheets/TR/2021/logos/W3C)](https://www.w3.org/)
+
+# Media Capture and Streams {#title}
+
+> Local snapshot converted to Markdown.
+
+[W3C Candidate Recommendation Draft](https://www.w3.org/standards/types#CRD) 19 November 2026
+
+More details about this document
+
+This version:
+: <https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/>
+
+Latest published version:
+: <https://www.w3.org/TR/mediacapture-streams/>
+
+Latest editor\'s draft:
+: <https://w3c.github.io/mediacapture-main/>
+
+History:
+: <https://www.w3.org/standards/history/mediacapture-streams/>
+: [Commit history](https://github.com/w3c/mediacapture-main/commits/)
+
+Implementation report:
+: <https://wpt.fyi/mediacapture-streams>
+
+Editors:
+: Cullen Jennings (Cisco)
+: Jan-Ivar Bruaroey (Mozilla)
+: Henrik Boström (Google)
+: Youenn Fablet (Apple)
+
+Former editors:
+: Daniel C. Burnett (Invited Expert) - Until 01 June 2018
+: Adam Bergkvist (Ericsson) - Until 01 June 2018
+: Anant Narayanan (Mozilla) - Until 30 November 2012
+: Bernard Aboba (Microsoft Corporation)
+
+Feedback:
+: [GitHub w3c/mediacapture-main](https://github.com/w3c/mediacapture-main/) ([pull requests](https://github.com/w3c/mediacapture-main/pulls/), [new issue](https://github.com/w3c/mediacapture-main/issues/new/choose), [open issues](https://github.com/w3c/mediacapture-main/issues/))
+: [public-webrtc@w3.org](mailto:public-webrtc@w3.org?subject=%5Bmediacapture-streams%5D%20YOUR%20TOPIC%20HERE) with subject line \[mediacapture-streams\] *... message topic ...* ([archives](https://lists.w3.org/Archives/Public/public-webrtc))
+
+Participate
+: [Mailing list](https://lists.w3.org/Archives/Public/public-webrtc/)
+
+Browser support:
+
+: [Figure](https://www.w3.org/assets/logos/browser-logos/chrome/chrome.svg)53
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/edge/edge.svg)12
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/firefox/firefox.svg)36
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/safari/safari.svg)11
+
+  desktop
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/chrome/chrome.svg)157
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/firefox/firefox.svg)160
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/uc/uc.svg)15.5
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/safari-ios/safari-ios.svg)11.0
+
+  [Figure](https://www.w3.org/assets/logos/browser-logos/samsung-internet/samsung-internet.svg)6.2
+
+  mobile
+
+  [More info](https://caniuse.com/stream)
+
+Initial Author of this Specification was Ian Hickson, Google Inc., with the following copyright statement:\
+© Copyright 2004-2011 Apple Computer, Inc., Mozilla Foundation, and Opera Software ASA. You are granted a license to use, reproduce and create derivative works of this document.
+
+------------------------------------------------------------------------
+
+All subsequent changes since 26 July 2011 done by the W3C WebRTC Working Group (and previously the Device APIs Working Group) are under the following [Copyright](https://www.w3.org/policies/#copyright) © 2011-2023 [World Wide Web Consortium](https://www.w3.org/). W3C^®^ [liability](https://www.w3.org/policies/#Legal_Disclaimer), [trademark](https://www.w3.org/policies/#W3C_Trademarks) and [permissive document license](https://www.w3.org/copyright/software-license/) rules apply.
+
+## Abstract
+
+This document defines a set of JavaScript APIs that allow local media, including audio and video, to be requested from a platform.
+
+## Status of This Document
+
+*This section describes the status of this document at the time of its publication. A list of current W3C publications and the latest revision of this technical report can be found in the [W3C standards and drafts index](https://www.w3.org/TR/).*
+
+This document is not complete. The API is based on preliminary work done in the WHATWG.
+
+Before this document proceeds to Proposed Recommendation, the WebRTC Working Group intends to address [issues that emerged from wide review](https://www.w3.org/PM/horizontal/review.html?shortname=mediacapture-streams).
+
+This document was published by the [Web Real-Time Communications Working Group](https://www.w3.org/groups/wg/webrtc) as a Candidate Recommendation Draft using the [Recommendation track](https://www.w3.org/policies/process/20250818/#recs-and-notes).
+
+Publication as a Candidate Recommendation does not imply endorsement by W3C and its Members. A Candidate Recommendation Draft integrates changes from the previous Candidate Recommendation that the Working Group intends to include in a subsequent Candidate Recommendation Snapshot.
+
+This is a draft document and may be updated, replaced, or obsoleted by other documents at any time. It is inappropriate to cite this document as other than a work in progress.
+
+This document was produced by a group operating under the [W3C Patent Policy](https://www.w3.org/policies/patent-policy/). W3C maintains a [public list of any patent disclosures](https://www.w3.org/groups/wg/webrtc/ipr) made in connection with the deliverables of the group; that page also includes instructions for disclosing a patent. An individual who has actual knowledge of a patent that the individual believes contains [Essential Claim(s)](https://www.w3.org/policies/patent-policy/#def-essential) must disclose the information in accordance with [section 6 of the W3C Patent Policy](https://www.w3.org/policies/patent-policy/#sec-Disclosure).
+
+This document is governed by the [18 August 2025 W3C Process Document](https://www.w3.org/policies/process/20250818/).
+
+## Table of Contents
+
+1.  [Abstract](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#abstract)
+2.  [Status of This Document](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#sotd)
+3.  [1. Introduction](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#intro)
+4.  [2. Conformance](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#conformance)
+5.  [3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#terminology)
+6.  [4. MediaStream API](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-api)
+    1.  [4.1 Introduction](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#introduction)
+    2.  [4.2 `MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastream)
+    3.  [4.3 `MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastreamtrack)
+        1.  [4.3.1 Media Flow and Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-flow-and-life-cycle)
+            1.  [4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-flow)
+            2.  [4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#life-cycle)
+        2.  [4.3.2 Tracks and Constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#tracks-and-constraints)
+        3.  [4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-stream-track-interface-definition)
+        4.  [4.3.4 Transferable `MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#transferable-mediastreamtrack)
+        5.  [4.3.5 `MediaTrackSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-track-supported-constraints)
+        6.  [4.3.6 `MediaTrackCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-track-capabilities)
+        7.  [4.3.7 `MediaTrackConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-track-constraints)
+        8.  [4.3.8 `MediaTrackSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-track-settings)
+        9.  [4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-properties)
+        10. [4.3.10 Garbage Collection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#garbage-collection)
+    4.  [4.4 `MediaStreamTrackEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastreamtrackevent)
+7.  [5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#the-model-sources-sinks-constraints-and-settings)
+8.  [6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastreams-in-media-elements)
+9.  [7. Error Handling](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#error-handling)
+    1.  [7.1 OverconstrainedError Interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#overconstrainederror-interface)
+        1.  [7.1.1 Constructors](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constructors)
+        2.  [7.1.2 Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#attributes)
+10. [8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-summary)
+11. [9. Enumerating Local Media Devices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#enumerating-devices)
+    1.  [9.1 `Navigator` Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#navigator-interface-extensions)
+    2.  [9.2 `MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediadevices)
+        1.  [9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#access-control-model)
+        2.  [9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-information-exposure)
+        3.  [9.2.3 Set device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#set-device-information-exposure-0)
+        4.  [9.2.4 Exposure decision algorithm for devices other than camera and microphone](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#exposure-decision-algorithm-for-devices-other-than-camera-and-microphone)
+        5.  [9.2.5 Context capturing state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#context-capturing-state)
+    3.  [9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-info)
+    4.  [9.4 Input-specific Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#input-specific-device-info)
+    5.  [9.5 `DeviceChangeEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#devicechangeevent)
+12. [10. Obtaining local multimedia content](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#local-content)
+    1.  [10.1 `MediaDevices` Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediadevices-interface-extensions)
+    2.  [10.2 `MediaStreamConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastreamconstraints)
+    3.  [10.3 Legacy GetUserMedia interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#legacy-getusermedia-interface)
+        1.  [10.3.1 Interface definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#interface-definition)
+        2.  [10.3.2 `NavigatorUserMediaSuccessCallback`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#navigatorusermediasuccesscallback)
+        3.  [10.3.3 `NavigatorUserMediaErrorCallback`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#navigatorusermediaerrorcallback)
+    4.  [10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#implementation-suggestions)
+13. [11. Constrainable Pattern](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-interface)
+    1.  [11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#interface-definition-0)
+    2.  [11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constraint-types)
+    3.  [11.3 Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#capabilities)
+    4.  [11.4 Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#settings)
+    5.  [11.5 Constraints and ConstraintSet](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constraints)
+        1.  [11.5.1 Dictionary `Constraints` Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dictionary-constraints-members)
+14. [12. Examples](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#examples)
+15. [13. Permissions Integration](#permissions-integration)
+16. [14. Permissions Policy Integration](#permissions-policy-integration)
+17. [15. Privacy Indicator Requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#privacy-indicator-requirements)
+18. [16. Privacy and Security Considerations](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#privacy-and-security-considerations)
+19. [17. Extensibility](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#extensibility)
+    1.  [17.1 Defining a new `kind` of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#defining-a-new-kind-of-media-beyond-audio-and-video)
+    2.  [17.2 Defining a new constrainable property](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#defining-a-new-constrainable-property)
+    3.  [17.3 Defining a new sink for `MediaStreamTrack` and `MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#defining-a-new-sink-for-mediastreamtrack-and-mediastream)
+    4.  [17.4 Defining a new source of `MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#defining-a-new-source-of-mediastreamtrack)
+20. [A. Acknowledgements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#acknowledgements)
+21. [B. References](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#references)
+    1.  [B.1 Normative references](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#normative-references)
+    2.  [B.2 Informative references](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#informative-references)
+
+## 1. Introduction {#x1-introduction}
+
+*This section is non-normative.*
+
+This document defines APIs for requesting access to local multimedia devices, such as microphones or video cameras.
+
+This document also defines the MediaStream API, which provides the means to control where multimedia stream data is consumed, and provides some control over the devices that produce the media. It also exposes information about devices able to capture and render media.
+
+## 2. Conformance {#x2-conformance}
+
+As well as sections marked as non-normative, all authoring guidelines, diagrams, examples, and notes in this specification are non-normative. Everything else in this specification is normative.
+
+The key words *MAY*, *MUST*, *MUST NOT*, *NOT REQUIRED*, and *SHOULD* in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) \[[RFC2119](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-rfc2119 "Key words for use in RFCs to Indicate Requirement Levels")\] \[[RFC8174](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-rfc8174 "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words")\] when, and only when, they appear in all capitals, as shown here.
+
+This specification defines conformance criteria that apply to a single product: the User Agent that implements the interfaces that it contains.
+
+Conformance requirements phrased as algorithms or specific steps may be implemented in any manner, so long as the end result is equivalent. (In particular, the algorithms defined in this specification are intended to be easy to follow, and not intended to be performant.)
+
+Implementations that use ECMAScript \[[ECMA-262](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-ecma-262 "ECMAScript Language Specification")\] to implement the APIs defined in this specification must implement them in a manner consistent with the ECMAScript Bindings defined in the Web IDL specification \[[WEBIDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webidl "Web IDL Standard")\], as this specification uses that specification and terminology.
+
+## 3. Terminology {#x3-terminology}
+
+source
+
+: A source is the \"thing\" providing the source of a media stream track. The source is the broadcaster of the media itself. A source can be a physical webcam, microphone, local video or audio file from the user\'s hard drive, network resource, or static image. Note that this document describes the use of microphone and camera type sources only, the use of other source types is described in other documents.
+
+  An application that has no prior authorization regarding sources is only given the number of available sources, their type and any relationship to other devices. Additional information about sources can become available when applications are authorized to use a source (see [9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#access-control-model)).
+
+  Sources **do not** have constraints --- tracks have constraints. When a source is connected to a track, it must produce media that conforms to the constraints present on that track, to that track. Multiple tracks can be attached to the same source. [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) processing, such as downsampling, *MAY* be used to ensure that all tracks have appropriate media.
+
+  Sources have constrainable properties which have [capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities) and [settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings) exposed on tracks. While the constrainable properties are \"owned\" by the source, sources *MAY* be able to accommodate different demands at once. For this reason, capabilities are common to any (multiple) tracks that happen to be using the same source, whereas settings *MAY* differ per track (e.g., if two different track objects bound to the same source query capability and settings information, they will get back the same capabilities, but may get different settings that are tailored to satisfy their individual constraints).
+
+Setting (Source Setting)
+
+: A setting refers to the immediate, current value of the source\'s constrainable properties. Settings are always read-only.
+
+  A source conditions may dynamically change, such as when a camera switches to a lower frame rate due to low light conditions. In these cases the tracks related to the affected source might not satisfy the set constraints any longer. The platform *SHOULD* try to minimize such excursions as far as possible, but will continue to deliver media even when a temporary or permanent condition exists that prevents satisfying the constraints.
+
+  Although settings are a property of the source, they are only exposed to the application through the tracks attached to the source. This is exposed via the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) interface.
+
+Capability
+
+: For each constrainable property, there is a capability that describes whether it is supported by the source and if so, the range of supported values. As with settings, capabilities are exposed to the application via the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) interface.
+
+  The values of the supported capabilities must be normalized to the ranges and enumerated types defined in this specification.
+
+  A [`getCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getcapabilities)`()` call on a track returns the same underlying per-source capabilities for all tracks connected to the source.
+
+  This API is intentionally simplified. Capabilities are not capable of describing interactions between different values. For instance, it is not possible to accurately describe the capabilities of a camera that can produce a high resolution video stream at a low frame rate and lower resolutions at a higher frame rate. Capabilities describe the complete range of each value. Interactions between constraints are exposed by attempting to apply constraints.
+
+Constraints
+
+: Constraints provide a general control surface that allows applications to both select an appropriate source for a track and, once selected, to influence how a source operates.
+
+  Constraints limit the range of operating modes that a source can use when providing media for a track. Without provided track constraints, implementations are free to select a source\'s settings from the full ranges of its supported capabilities. Implementations may also adjust source settings at any time within the bounds imposed by all applied constraints.
+
+  [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` uses constraints to help select an appropriate source for a track and configure it. Additionally, the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) interface on tracks includes an API for dynamically changing the track\'s constraints at any later time.
+
+  A track will not be connected to a source using [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` if its initial constraints cannot be satisfied. However, the ability to meet the constraints on a track can change over time, and constraints can be changed. If circumstances change such that constraints cannot be met, the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) interface defines an appropriate error to inform the application. [5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#the-model-sources-sinks-constraints-and-settings) explains how constraints interact in more detail.
+
+  For each constrainable property, a constraint exists whose name corresponds with the relevant source setting name and capability name.
+
+  A constraint falls into one of three groups, depending on its place in the constraints structure. The groups are:
+
+  - required constraints are all [non-advanced](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-advanced-constraints) constraints that are [required](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required).
+  - optional basic constraints are the remaining [non-advanced](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-advanced-constraints) constraints.
+  - advanced constraints are all constraints specified using the [`advanced`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints-advanced) keyword.
+
+  In general, [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) will have more flexibility to optimize the media streaming experience the fewer constraints are applied, so application authors are strongly encouraged to use [required constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) sparingly.
+
+## 4. MediaStream API {#x4-mediastream-api}
+
+### 4.1 Introduction {#x4-1-introduction}
+
+The two main components in the MediaStream API are the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) and [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) interfaces. The [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object represents media of a single type that originates from one media source in the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent), e.g. video produced by a web camera. A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is used to group several [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects into one unit that can be recorded or rendered in a media element.
+
+Each [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) can contain zero or more [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects. All tracks in a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) are intended to be synchronized when rendered. This is not a hard requirement, since it might not be possible to synchronize tracks from sources that have different clocks. Different [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) objects do not need to be synchronized.
+
+Note
+
+While the intent is to synchronize tracks, it could be better in some circumstances to permit tracks to lose synchronization. In particular, when tracks are remotely sourced and real-time \[[WEBRTC](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webrtc "WebRTC: Real-Time Communication in Browsers")\], it can be better to allow loss of synchronization than to accumulate delays or risk glitches and other artifacts. Implementations are expected to understand the implications of choices regarding synchronization of playback and the effect that these have on user perception.
+
+A single [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) can represent multi-channel content, such as stereo or 5.1 audio or stereoscopic video, where the channels have a well defined relationship to each other. Information about channels might be exposed through other APIs, such as \[[WEBAUDIO](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webaudio "Web Audio API 1.1")\], but this specification provides no direct access to channels.
+
+A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object has an input and an output that represent the combined input and output of all the object\'s tracks. The output of the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) controls how the object is rendered, e.g., what is saved if the object is recorded to a file or what is displayed if the object is used in a [`video`](https://html.spec.whatwg.org/multipage/media.html#video) element. A single [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object can be attached to multiple different outputs at the same time.
+
+A new [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object can be created from existing media streams or tracks using the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)`()` constructor. The constructor argument can either be an existing [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object, in which case all the tracks of the given stream are added to the new [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object, or an array of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects. The latter form makes it possible to compose a stream from different source streams.
+
+Both [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) and [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects can be cloned. A cloned [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) contains clones of all member tracks from the original stream. A cloned [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) has a [set of constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-interface) that is independent of the instance it is cloned from, which allows media from the same source to have different constraints applied for different [consumer](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-consumer)s. The [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object is also used in contexts outside [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia), such as \[[WEBRTC](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webrtc "WebRTC: Real-Time Communication in Browsers")\].
+
+### 4.2 [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) {#x4-2-mediastream}
+
+The MediaStream `constructor` composes a new stream out of existing tracks. It takes an optional argument of type [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) or an array of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects. When the constructor is invoked, the User Agent must run the following steps:
+
+1.  Let `stream` be a newly constructed [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object.
+
+2.  Initialize `stream`.[`id`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-id) attribute to a newly generated value.
+
+3.  If the constructor\'s argument is present, run the following steps:
+
+    1.  Construct a set of tracks `tracks` based on the type of argument:
+
+        - A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object:
+
+          Let `tracks` be a set containing all the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects in the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set).
+
+        - A sequence of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects:
+
+          Let `tracks` be a set containing all the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects in the provided sequence.
+
+    2.  For each [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack), `track` , in `tracks`, run the following steps:
+
+        1.  If `track` is already in `stream`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set), skip `track`.
+
+        2.  Otherwise, add `track` to `stream`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set).
+
+4.  Return `stream`.
+
+The tracks of a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) are stored in a track set. The track set *MUST* contain the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects that correspond to the tracks of the stream. The relative order of the tracks in the set is User Agent defined and the API will never put any requirements on the order. The proper way to find a specific [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object in the set is to look it up by its [`id`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-id).
+
+An object that reads data from the output of a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is referred to as a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) consumer. The list of [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) consumers currently include media elements (such as [`video`](https://html.spec.whatwg.org/multipage/media.html#video) and [`audio`](https://html.spec.whatwg.org/multipage/media.html#audio)) \[[HTML](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-html "HTML Standard")\], Web Real-Time Communications (WebRTC; [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection)) \[[WEBRTC](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webrtc "WebRTC: Real-Time Communication in Browsers")\], media recording (`MediaRecorder`) \[[mediastream-recording](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-mediastream-recording "MediaStream Recording")\], image capture (`ImageCapture`) \[[image-capture](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-image-capture "MediaStream Image Capture")\], and web audio ([`MediaStreamAudioSourceNode`](https://www.w3.org/TR/webaudio-1.1/#MediaStreamAudioSourceNode)) \[[WEBAUDIO](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webaudio "Web Audio API 1.1")\].
+
+Note
+
+[`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) consumers must be able to handle tracks being added and removed. This behavior is specified per consumer.
+
+A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object is said to be active when it has at least one [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) that has not [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended). A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) that does not have any tracks or only has tracks that are [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended) is inactive.
+
+A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object is said to be audible when it has at least one [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) whose [`[[Kind]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind) is [`"audio"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-audio) that has not [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended). A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) that does not have any audio tracks or only has audio tracks that are [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended) is inaudible.
+
+The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) may update a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) in response to, for example, an external event. This specification does not specify any such cases, but other specifications using the MediaStream API may. One such example is the WebRTC 1.0 \[[WEBRTC](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webrtc "WebRTC: Real-Time Communication in Browsers")\] specification where the [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) of a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream), received from another peer, can be updated as a result of changes to the media session.
+
+To add a track `track` to a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) `stream`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+1.  If `track` is already in `stream's` [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set), then abort these steps.
+
+2.  Add `track` to `stream`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set).
+
+3.  [Fire a track event](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fire-a-track-event) named [`addtrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-addtrack) with `track` at `stream`.
+
+To remove a track `track` from a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) `stream`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+1.  If `track` is not in `stream's` [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set), then abort these steps.
+
+2.  [Remove](https://infra.spec.whatwg.org/#list-remove) `track` from `stream`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set).
+
+3.  [Fire a track event](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fire-a-track-event) named [`removetrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-removetrack) with `track` at `stream`.
+
+``` webidl
+WebIDL[Exposed=Window]
+interface MediaStream : EventTarget {
+  constructor();
+  constructor(MediaStream stream);
+  constructor(sequence<MediaStreamTrack> tracks);
+  readonly attribute DOMString id;
+  sequence<MediaStreamTrack> getAudioTracks();
+  sequence<MediaStreamTrack> getVideoTracks();
+  sequence<MediaStreamTrack> getTracks();
+  MediaStreamTrack? getTrackById(DOMString trackId);
+  undefined addTrack(MediaStreamTrack track);
+  undefined removeTrack(MediaStreamTrack track);
+  MediaStream clone();
+  readonly attribute boolean active;
+  attribute EventHandler onaddtrack;
+  attribute EventHandler onremovetrack;
+};
+```
+
+#### Constructors {#constructors-0}
+
+[`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)
+
+: See the [MediaStream constructor algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastream-constructor)
+
+  *No parameters.*
+
+[`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)
+
+: See the [MediaStream constructor algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastream-constructor)
+
+[`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)
+
+: See the [MediaStream constructor algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastream-constructor)
+
+#### Attributes {#attributes-0}
+
+[`id`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-id) of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: The `id` attribute *MUST* return the value to which it was initialized when the object was created.
+
+  When a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is created, the User Agent *MUST* generate an identifier string, and *MUST* initialize the object\'s [`id`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-id) attribute to that string, unless the object is created as part of a special purpose algorithm that specifies how the stream id must be initialized. A good practice is to use a UUID \[[rfc4122](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-rfc4122 "A Universally Unique IDentifier (UUID) URN Namespace")\], which is 36 characters long in its canonical form. To avoid fingerprinting, implementations *SHOULD* use the forms in section 4.4 or 4.5 of RFC 4122 when generating UUIDs.
+
+  An example of an algorithm that specifies how the stream id must be initialized is the algorithm to associate an incoming network component with a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object. \[[WEBRTC](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webrtc "WebRTC: Real-Time Communication in Browsers")\]
+
+`active` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), readonly
+
+: The [`active`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-active) attribute *MUST* return `true` if this [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is [active](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-active) and `false` otherwise.
+
+`onaddtrack` of type [`EventHandler`](https://html.spec.whatwg.org/multipage/webappapis.html#eventhandler)
+
+: The event type of this event handler is [`addtrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-addtrack).
+
+`onremovetrack` of type [`EventHandler`](https://html.spec.whatwg.org/multipage/webappapis.html#eventhandler)
+
+: The event type of this event handler is [`removetrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-removetrack).
+
+#### Methods
+
+`getAudioTracks()`
+
+: Returns a sequence of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects representing the audio tracks in this stream.
+
+  The [`getAudioTracks`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-getaudiotracks) method *MUST* return a sequence that represents a snapshot of all the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects in this stream\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) whose [`[[Kind]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind) is equal to [`"audio"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-audio). The conversion from the [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) to the sequence is [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) defined and the order does not have to be stable between calls.
+
+`getVideoTracks()`
+
+: Returns a sequence of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects representing the video tracks in this stream.
+
+  The [`getVideoTracks`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-getvideotracks) method *MUST* return a sequence that represents a snapshot of all the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects in this stream\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) whose [`[[Kind]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind) is equal to [`"video"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-video). The conversion from the [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) to the sequence is [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) defined and the order does not have to be stable between calls.
+
+`getTracks()`
+
+: Returns a sequence of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects representing all the tracks in this stream.
+
+  The [`getTracks`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-gettracks) method *MUST* return a sequence that represents a snapshot of all the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects in this stream\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set), regardless of [`[[Kind]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind). The conversion from the [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) to the sequence is User Agent defined and the order does not have to be stable between calls.
+
+`getTrackById()`
+
+: The [`getTrackById`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-gettrackbyid) method *MUST* return either a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object from this stream\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) whose [`[[Id]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-id) is equal to `trackId`, or `null`, if no such track exists.
+
+`addTrack()`
+
+: Adds the given [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) to this [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream).
+
+  When the [`addTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-addtrack) method is invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+  1.  Let `track` be the methods argument and `stream` the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object on which the method was called.
+
+  2.  If `track` is already in `stream`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set), then abort these steps.
+
+  3.  [Add](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-add-a-track) `track` to `stream`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set).
+
+`removeTrack()`
+
+: Removes the given [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object from this [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream).
+
+  When the [`removeTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-removetrack) method is invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+  1.  Let `track` be the methods argument and `stream` the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object on which the method was called.
+
+  2.  If `track` is not in `stream's` [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set), then abort these steps.
+
+  3.  [Remove](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-remove-a-track) `track` from `stream`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set).
+
+`clone()`
+
+: Clones the given [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) and all its tracks.
+
+  When the [`clone`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-clone)`()` method is invoked, the User Agent *MUST* run the following steps:
+
+  1.  Let `streamClone` be a newly constructed [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object.
+
+  2.  Initialize `streamClone`.[`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream).[`id`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-id) to a newly generated value.
+
+  3.  [Clone each track](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-clone) in this [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object and add the result to `streamClone`\'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set).
+
+  4.  Return `streamClone`.
+
+#### Garbage Collection {#garbage-collection-0}
+
+User agent code that expects to fire the addtrack or removetrack events is expected to keep the target [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) objects alive by reference from another object. The presence of addtrack or removetrack event listeners does not need to be taken into account when trying to garbage collect [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) objects.
+
+### 4.3 [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) {#x4-3-mediastreamtrack}
+
+A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object represents a media source in the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent). An example source is a device connected to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent). Other specifications may define sources for [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) that override the behavior specified here. Several [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects can represent the same media source, e.g., when the user chooses the same camera in the UI shown by two consecutive calls to [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`.
+
+A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) source defines the following properties:
+
+1.  A source has a MediaStreamTrack source type. It is set to either [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) or a subtype of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). By default, it is set to [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack).
+2.  A source has MediaStreamTrack source-specific construction steps that are executed when creating a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) from a source. The steps take a newly created [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) as input. By default, the steps are empty.
+3.  A source has MediaStreamTrack source-specific clone steps that are executed when cloning a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) of the given source. The steps take the source and destination [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s as input. By default, the steps are empty.
+
+The data from a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object does not necessarily have a canonical binary form; for example, it could just be \"the video currently coming from the user\'s video camera\". This allows [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) to manipulate media in whatever fashion is most suitable on the user\'s platform.
+
+A script can indicate that a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object no longer needs its source with the [`stop`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-stop)`()` method. When all tracks using a source have been stopped or ended by some other means, the source is stopped. If the source is a device exposed by [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`, then when the source is stopped, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+1.  Let `mediaDevices` be the [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object in question.
+
+2.  Let `deviceId` be the source device\'s [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid).
+
+3.  Set `mediaDevices`.[`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)\[`deviceId`\] to `false`.
+
+4.  If the [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) of the permission associated with the device\'s kind and `deviceId` for `mediaDevices`\'s [relevant settings object](https://html.spec.whatwg.org/multipage/webappapis.html#relevant-settings-object), is not \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\", then set `mediaDevices`.[`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)\[`deviceId`\] to `false`.
+
+To create a MediaStreamTrack with an underlying `source`, and a `mediaDevicesToTieSourceTo`, run the following steps:
+
+1.  Let `track` be a new object of type `source`\'s [MediaStreamTrack source type](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtrack-source-type).
+
+    Initialize track with the following internal slots:
+
+    - \[\[Source\]\], initialized to `source`.
+
+    - \[\[Id\]\], initialized to a newly generated unique identifier string. See [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream).[`id`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-id) attribute for guidelines on how to generate such an identifier.
+
+    - \[\[Kind\]\], initialized to `"audio"` if `source` is an audio source, or `"video"` if `source` is a video source.
+
+    - \[\[Label\]\], initialized to `source`\'s label, if provided by the User Agent, or `""` otherwise. [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* label audio and video sources (e.g., \"Internal microphone\" or \"External USB Webcam\").
+
+    - \[\[ReadyState\]\], initialized to \"[`live`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.live)\".
+
+    - \[\[Enabled\]\], initialized to `true`.
+
+    - \[\[Muted\]\], initialized to `true` if `source` is [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted-0), and `false` otherwise.
+
+    - [\[\[Capabilities\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities-0), [\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints), and [\[\[Settings\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0), all initialized as specified in the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern).
+
+    - \[\[Restrictable\]\], initialized to `false`.
+
+    - \[\[IsDetached\]\], initialized to `false`.
+
+2.  If `mediaDevicesToTieSourceTo` is not `null`, [tie track source to `MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-tie-track-source-to-mediadevices) with `source` and `mediaDevicesToTieSourceTo`.
+
+3.  Run `source`\'s [MediaStreamTrack source-specific construction steps](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtrack-source-specific-construction-steps) with `track` as parameter.
+
+4.  Return `track`.
+
+To initialize the underlying source of `track` to `source`, run the following steps:
+
+1.  Initialize `track`.[`[[Source]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source-0) to `source`.
+
+2.  Initialize `track`\'s [\[\[Capabilities\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities-0), [\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints), and [\[\[Settings\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0), as specified in the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern).
+
+To tie track source to `MediaDevices`, given `source` and `mediaDevices`, run the following steps:
+
+1.  Add `source` to `mediaDevices`.[`[[mediaStreamTrackSources]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtracksources).
+
+To stop all sources of a [global object](https://html.spec.whatwg.org/multipage/webappapis.html#global-object), named `globalObject`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+1.  For each [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object `track` whose [relevant global object](https://html.spec.whatwg.org/multipage/#concept-relevant-global) is `globalObject`, set `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) to \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\".
+
+2.  If `globalObject` is a [`Window`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window), then for each `source` in `globalObject`\'s [associated `MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-associated-mediadevices).[`[[mediaStreamTrackSources]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtracksources), [stop](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped) `source`.
+
+The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* [stop all sources](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-stop-all-sources) of a `globalObject` in the following conditions:
+
+1.  If `globalObject` is a [`Window`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window) object and the [unloading document cleanup steps](https://html.spec.whatwg.org/multipage/document-lifecycle.html#unloading-document-cleanup-steps) are executed for its [associated document](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window).
+
+2.  If `globalObject` is a [`WorkerGlobalScope`](https://html.spec.whatwg.org/multipage/workers.html#workerglobalscope) object and its [closing](https://html.spec.whatwg.org/multipage/workers.html#dom-workerglobalscope-closing) flag is set to true.
+
+An implementation may use a per-source reference count to keep track of source usage, but the specifics are out of scope for this specification.
+
+To clone a track the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+1.  Let `track` be the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object to be cloned.
+
+2.  Let `source` be `track`\'s [`[[Source]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source-0).
+
+3.  Let `trackClone` be the result of [creating a MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-create-a-mediastreamtrack) with `source` and `null`.
+
+4.  Set `trackClone`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) to `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) value.
+
+5.  Set `trackClone`\'s [\[\[Capabilities\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities-0) to a clone of `track`\'s [\[\[Capabilities\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities-0).
+
+6.  Set `trackClone`\'s [\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints) to a clone of `track`\'s [\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints).
+
+7.  Set `trackClone`\'s [\[\[Settings\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0) to a clone of `track`\'s [\[\[Settings\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0).
+
+8.  Run `source` [MediaStreamTrack source-specific clone steps](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtrack-source-specific-clone-steps) with `track` and `trackClone` as parameters.
+
+9.  Return `trackClone`.
+
+#### 4.3.1 Media Flow and Life-cycle {#x4-3-1-media-flow-and-life-cycle}
+
+##### 4.3.1.1 Media Flow {#x4-3-1-1-media-flow}
+
+There are two dimensions related to the media flow for a \"[`live`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.live)\" [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) : muted / not muted, and enabled / disabled.
+
+Muted refers to the input to the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) is [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) when its source is muted, i.e. temporarily unable to provide the track with data. Live samples *MUST NOT* be made available to a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) while it is [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted).
+
+The [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) state is outside the control of web applications, but can be observed by the application by reading the [`muted`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-muted) attribute and listening to the associated events [`mute`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-mute) and [`unmute`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-unmute). The reasons for a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) to be muted are defined by its [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source).
+
+For camera and microphone sources, the reasons to [mute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted-0) are [implementation-defined](https://infra.spec.whatwg.org/#implementation-defined). This allows user agents to implement privacy mitigations in situations like: the user pushing a physical mute button on the microphone, the user closing a laptop lid with an embedded camera, the user toggling a control in the operating system, the user clicking a mute button in the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) chrome, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) (on behalf of the user) mutes, etc.
+
+On some operating systems, microphone access may get stolen from the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) when another application with higher-audio priority gets access to it, for instance in case of an incoming phone call on mobile OS. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *SHOULD* provide this information to the web application through [`muted`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-muted) and its associated events.
+
+Whenever the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) initiates such an [implementation-defined](https://infra.spec.whatwg.org/#implementation-defined) change for camera or microphone sources, it *MUST* queue a task, using the user interaction task source, to [set a track\'s muted state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#set-track-muted) to the state desired by the user.
+
+Note
+
+This does not apply to [sources](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source) defined in other specifications. Other specifications need to define their own steps to [set a track\'s muted state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#set-track-muted) if desired.
+
+To set a track\'s muted state to `newState`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+1.  Let `track` be the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) in question.
+
+2.  If `track`.[`[[Muted]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted) is already `newState`, then abort these steps.
+
+3.  Set `track`.[`[[Muted]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted) to `newState`.
+
+4.  If `newState` is `true` let `eventName` be [`mute`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-mute), otherwise [`unmute`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-unmute).
+
+5.  [Fire an event](https://dom.spec.whatwg.org/#concept-event-fire) named `eventName` on `track`.
+
+Enabled/disabled on the other hand is available to the application to control (and observe) via the [`enabled`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-enabled) attribute.
+
+The result for the consumer is the same in the sense that whenever [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) is muted or disabled (or both) the consumer gets zero-information-content, which means silence for audio and black frames for video. In other words, media from the source only flows when a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object is both unmuted and enabled. For example, a video element sourced by a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) containing only muted or disabled [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s for audio and video, is playing but rendering black video frames in silence.
+
+For a newly created [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object, the following applies: the track is always enabled unless stated otherwise (for example when cloned) and the muted state reflects the state of the source at the time the track is created.
+
+##### 4.3.1.2 Life-cycle {#x4-3-1-2-life-cycle}
+
+A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) has two states in its life-cycle: live and ended. A newly created [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) can be in either state depending on how it was created. For example, cloning an ended track results in a new ended track. The current state is reflected by the object\'s [`readyState`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-readystate) attribute.
+
+In the live state, the track is active and media (or zero-information-content if the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) is [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) or [disabled](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled)) is available for use by consumers.
+
+If the source is a device exposed by `navigator.mediaDevices.`[`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`, then when a track becomes either muted or disabled, and this brings all tracks connected to the device to be either muted, disabled, or stopped, then the UA *MAY*, using the device\'s [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid), `deviceId`, set `navigator.mediaDevices.`[`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)\[`deviceId`\] to `false`, provided the UA sets it back to `true` as soon as any unstopped track connected to this device becomes un-muted or enabled again.
+
+When a \"[`live`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.live)\", [unmuted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted), and [enabled](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled) track sourced by a device exposed by [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` becomes either [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) or [disabled](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled), and this brings *all* tracks connected to the device (across all [navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) the user agent operates) to be either muted, disabled, or stopped, then the UA *SHOULD* relinquish the device within 3 seconds while allowing time for a reasonably-observant user to become aware of the transition. The UA *SHOULD* attempt to reacquire the device as soon as any live track sourced by the device becomes both [unmuted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) and [enabled](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled) again, provided that track\'s [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window) [is in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view) at that time. If the document is not [in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view) at that time, the UA *SHOULD* instead queue a task to [mute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) the track, and not queue a task to [unmute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) it until the document comes [into view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view). If reacquiring the device fails, the UA *MUST* [end the track](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ends-nostop) (The UA *MAY* end it earlier should it detect a device problem, like the device being physically removed).
+
+Note
+
+The intent is to give users the assurance of privacy that having physical camera (and microphone) hardware lights off brings, by aligning physical and logical "privacy indicators", at least while the current document is the sole user of a device.
+
+While other applications and documents using the device simultaneously may interfere with this intent at times, they do not interfere with the rules laid forth.
+
+A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object is said to *end* when the source of the track is disconnected or exhausted.
+
+If all [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s that are using the same source are [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended), the source will be [stopped](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped).
+
+After the application has invoked the [`stop`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-stop)`()` method on a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object, or once the [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source) of a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) permanently ends production of live samples to its tracks, whichever is sooner, a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) is said to be ended.
+
+For camera and microphone sources, the reasons for a source to [end](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended) besides [`stop`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-stop)`()` are [implementation-defined](https://infra.spec.whatwg.org/#implementation-defined) (e.g., because the user rescinds the permission for the page to use the local camera, or because the User Agent has instructed the track to end for any reason).
+
+When a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) `track` ends for any reason other than the `stop()` method being invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* queue a task that runs the following steps:
+
+1.  If `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) has the value \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\" already, then abort these steps.
+
+2.  Set `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) to \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\".
+
+3.  Notify `track`\'s [`[[Source]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source-0) that `track` is [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended) so that the source may be [stopped](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped), unless other [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects depend on it.
+
+4.  [Fire an event](https://dom.spec.whatwg.org/#concept-event-fire) named [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-ended) at the object.
+
+If the end of the track was reached due to a user request, the event source for this event is the user interaction event source.
+
+To invoke the device permission revocation algorithm with `permissionName`, run the following steps:
+
+1.  Let `tracks` be the set of all currently \"[`live`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.live)\" `MediaStreamTrack`s whose permission associated with this kind of track ([`"camera"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-camera) or [`"microphone"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-microphone)) matches `permissionName`.
+
+2.  For each `track` in `tracks`, [end](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ends-nostop) the track.
+
+#### 4.3.2 Tracks and Constraints {#x4-3-2-tracks-and-constraints}
+
+[`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) is a [constrainable object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object) as defined in the [Constrainable Pattern](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-interface) section. Constraints are set on tracks and may affect sources.
+
+Whether [`Constraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) were provided at track initialization time or need to be established later at runtime, the APIs defined in the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) Interface allow the retrieval and manipulation of the constraints currently established on a track.
+
+Once ended, a track will continue exposing a list of inherent constrainable track properties. This list contains [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-deviceId), [`facingMode`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-facingMode) and [`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-groupId).
+
+#### 4.3.3 Interface Definition {#x4-3-3-interface-definition}
+
+``` webidl
+WebIDL[Exposed=(Window,DedicatedWorker), Transferable, SameAgentCluster]
+interface MediaStreamTrack : EventTarget {
+  readonly attribute DOMString kind;
+  readonly attribute DOMString id;
+  readonly attribute DOMString label;
+  attribute boolean enabled;
+  readonly attribute boolean muted;
+  attribute EventHandler onmute;
+  attribute EventHandler onunmute;
+  readonly attribute MediaStreamTrackState readyState;
+  attribute EventHandler onended;
+  MediaStreamTrack clone();
+  undefined stop();
+  MediaTrackCapabilities getCapabilities();
+  MediaTrackConstraints getConstraints();
+  MediaTrackSettings getSettings();
+  Promise<undefined> applyConstraints(optional MediaTrackConstraints constraints = {});
+};
+```
+
+##### Attributes
+
+[`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind) of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: The `kind` attribute *MUST* return [this](https://webidl.spec.whatwg.org/#this).[`[[Kind]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind).
+
+[`id`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-id) of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: The `id` attribute *MUST* return [this](https://webidl.spec.whatwg.org/#this).[`[[Id]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-id).
+
+[`label`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-label) of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: The `label` attribute *MUST* return [this](https://webidl.spec.whatwg.org/#this).[`[[Label]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-label).
+
+[`enabled`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-enabled) of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)
+
+: The `enabled` attribute controls the [enabled](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled) state for the object.
+
+  On getting, [this](https://webidl.spec.whatwg.org/#this).[`[[Enabled]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-enabled) *MUST* be returned. On setting, [this](https://webidl.spec.whatwg.org/#this).[`[[Enabled]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-enabled) *MUST* be set to the new value.
+
+  Note
+
+  Thus, after a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) has [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended), its [`enabled`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-enabled) attribute still changes value when set; it just doesn\'t do anything with that new value.
+
+[`muted`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-muted) of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), readonly
+
+: The `muted` attribute reflects whether the track is [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted). It *MUST* return [this](https://webidl.spec.whatwg.org/#this).[`[[Muted]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted).
+
+`onmute` of type [`EventHandler`](https://html.spec.whatwg.org/multipage/webappapis.html#eventhandler)
+
+: The event type of this event handler is [mute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-mute).
+
+`onunmute` of type [`EventHandler`](https://html.spec.whatwg.org/multipage/webappapis.html#eventhandler)
+
+: The event type of this event handler is [unmute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-unmute).
+
+[`readyState`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-readystate) of type [`MediaStreamTrackState`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackstate), readonly
+
+: On getting, the `readyState` attribute *MUST* return [this](https://webidl.spec.whatwg.org/#this).[`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate).
+
+`onended` of type [`EventHandler`](https://html.spec.whatwg.org/multipage/webappapis.html#eventhandler)
+
+: The event type of this event handler is [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended).
+
+##### Methods {#methods-0}
+
+`clone`
+
+: When the [`clone`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-clone)`()` method is invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* return the result of [clone a track](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-clone) with [this](https://webidl.spec.whatwg.org/#this).
+
+`stop`
+
+: When a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object\'s [`stop`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-stop)`()` method is invoked, the User Agent *MUST* run following steps:
+
+  1.  Let `track` be the current [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object.
+
+  2.  If `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) is \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\", then abort these steps.
+
+  3.  Notify `track`\'s source that `track` is [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended).
+
+      A source that is notified of a track ending will be [stopped](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped), unless other [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects depend on it.
+
+  4.  Set `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) to \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\".
+
+`getCapabilities`
+
+: Returns the capabilites of the source that this [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack), the [constrainable object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object), represents.
+
+  See [ConstrainablePattern Interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-interface) for the definition of this method.
+
+  Since this method gives likely persistent, cross-origin information about the underlying device, it adds to the fingerprint surface of the device.[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+`getConstraints`
+
+: See [ConstrainablePattern Interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-interface) for the definition of this method.
+
+`getSettings`
+
+: When a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object\'s [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack).[`getSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getsettings)`()` method is invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run following steps:
+
+  1.  Let `track` be the current [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object.
+
+  2.  If `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) is \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\", run the following sub steps:
+
+      1.  Let `settings` be a new [`MediaTrackSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings) dictionary.
+
+      2.  For each `property` of the [list of inherent constrainable track properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#list-of-inherent-constrainable-track-properties), add a corresponding property to `settings` if `track` had such property at the time it was ended, with the value at the time `track` was ended.
+
+      3.  Return `settings`.
+
+  3.  Return the current settings of the track as defined in [ConstrainablePattern Interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-interface).
+
+`applyConstraints`
+
+: When a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object\'s [`applyConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-applyconstraints)`()` method is invoked, the User Agent *MUST* run following steps:
+
+  1.  Let `track` be the current [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object.
+
+  2.  If `track`\'s [`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) is \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\", run the following sub steps:
+
+      1.  Let `p` be a new promise.
+
+      2.  [resolve](https://webidl.spec.whatwg.org/#resolve) `p` with `undefined`.
+
+      3.  Return `p`.
+
+  3.  Invoke and return the result of the [applyConstraints template method](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-template-method) where:
+
+      - In the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm,
+        - `object` is the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) on which this method was called, and
+
+        - [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) refers to a possible instance of the [`MediaTrackSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings) dictionary. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST NOT* include inherent unchangeable device properties as members unless they are in the [list of inherent constrainable track properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#list-of-inherent-constrainable-track-properties), or otherwise include device properties that must not be exposed.
+          Note
+
+          Other specifications may define constrainable properties that at times [must not be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-must-not-be-exposed).
+
+        - For every [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) with [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-resizeMode) set to [\"none\"](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-VideoResizeModeEnum.none), the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* include another otherwise identical [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) with [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-resizeMode) set to [\"crop-and-scale\"](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-VideoResizeModeEnum.cropandscale). Constraining around non-native modes is not supported.
+
+          Note
+
+          The net effect is to reflect that crop-and-scale is a superset of none.
+      - In step 3 of the [ApplyConstraints algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm), all changes listed are to be made to `object`, and
+      - In step 4 of the [ApplyConstraints algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm), the requirement on getConstraints() applies to the getConstraints() method of `object`.
+
+``` webidl
+WebIDLenum MediaStreamTrackState {
+  "live",
+  "ended"
+};
+```
+
++-----------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Enum value                        | Description                                                                                                                                                                                                                                                                                              |
++===================================+==========================================================================================================================================================================================================================================================================================================+
+| `live`                            | The track is active (the track\'s underlying media source is making a best-effort attempt to provide data in real time).                                                                                                                                                                                 |
+|                                   |                                                                                                                                                                                                                                                                                                          |
+|                                   | The output of a track in the \"[`live`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.live)\" state can be switched on and off with the [`enabled`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-enabled) attribute. |
++-----------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| `ended`                           | The track has [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended) (the track\'s underlying media source is no longer providing data, and will never provide more data for this track). Once a track enters this state, it never exits it.                                 |
+|                                   |                                                                                                                                                                                                                                                                                                          |
+|                                   | For example, a video track in a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) ends when the user unplugs the USB web camera that acts as the track\'s media source.                                                                                     |
++-----------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+: `MediaStreamTrackState` Enumeration description
+
+#### 4.3.4 Transferable [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) {#x4-3-4-transferable-mediastreamtrack}
+
+A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) is a [transferable object](https://html.spec.whatwg.org/multipage/#transferable-objects). This allows manipulating real-time media outside the context it was requested or created in, for instance in dedicated workers or same-agent-cluster iframes.
+
+To preserve the existing privacy and security infrastructure, in particular for capture tracks, the track source lifetime management remains tied to the context that created it. The transfer algorithm *MUST* ensure the following behaviors:
+
+1.  The context named `originalContext` that created a track named `originalTrack` remains in control of the `originalTrack` source, named `trackSource`, even when `originalTrack` is transferred into `transferredTrack`.
+
+2.  In particular, `originalContext` remains the proxy to privacy indicators of `trackSource`. `transferredTrack` or any of its clones are considered as tracks using `trackSource` as if they were tracks created in and controlled by `originalContext`.
+
+3.  When `originalContext` goes away, `trackSource` gets ended, thus `transferredTrack` gets ended.
+
+4.  When `originalContext` would have muted/unmuted `originalTrack`, `transferredTrack` gets muted/unmuted.
+
+5.  If `transferredTrack` is cloned in `transferredTrackClone`, `transferredTrackClone` is tied to `trackSource`. It is not tied to `originalTrack` in any way.
+
+6.  If `transferredTrack` is transferred into `transferredAgainTrack`, `transferredAgainTrack` is tied to `trackSource`. It is not tied to `transferredTrack` or `originalTrack` in any way.
+
+The [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) [transfer steps](https://html.spec.whatwg.org/multipage/#transfer-steps), given `value` and `dataHolder`, are:
+
+1.  If `value`.[`[[IsDetached]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-isdetached) is `true`, throw a \"DataCloneError\" DOMException.
+
+2.  Set `dataHolder`.`[[Id]]` to `value`.[`[[Id]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-id).
+
+3.  Set `dataHolder`.`[[Kind]]` to `value`.[`[[Kind]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind).
+
+4.  Set `dataHolder`.`[[Label]]` to `value`.[`[[Label]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-label).
+
+5.  Set `dataHolder`.`[[ReadyState]]` to `value`.[`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate).
+
+6.  Set `dataHolder`.`[[Enabled]]` to `value`.[`[[Enabled]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-enabled).
+
+7.  Set `dataHolder`.`[[Muted]]` to `value`.[`[[Muted]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted).
+
+8.  Set `dataHolder`.`[[Source]]` to `value`.[`[[Source]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source-0).
+
+9.  Set `dataHolder`.`[[Constraints]]` to `value`.[\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints).
+
+10. Set `dataHolder`.`[[ContentHint]]` to `value` application-set content hint.
+
+11. Set `value`.[`[[IsDetached]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-isdetached) to `true`.
+
+12. Set `value`.[`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) to \"[`ended`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended)\" (without stopping the underlying source or firing an `ended` event).
+
+[`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) [transfer-receiving steps](https://html.spec.whatwg.org/multipage/#transfer-receiving-steps), given `dataHolder` and `track`, are:
+
+1.  Initialize `track`.[`[[Id]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-id) to `dataHolder`.`[[Id]]`.
+
+2.  Initialize `track`.[`[[Kind]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind) to `dataHolder`.`[[Kind]]`.
+
+3.  Initialize `track`.[`[[Label]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-label) to `dataHolder`.`[[Label]]`.
+
+4.  Initialize `track`.[`[[ReadyState]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate) to `dataHolder`.`[[ReadyState]]`.
+
+5.  Initialize `track`.[`[[Enabled]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-enabled) to `dataHolder`.`[[Enabled]]`.
+
+6.  Initialize `track`.[`[[Muted]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted) to `dataHolder`.`[[Muted]]`.
+
+7.  Set `track` application-set content hint to `dataHolder`.`[[ContentHint]]`.
+
+8.  [Initialize the underlying source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-initialize-the-underlying-source) of `track` to `dataHolder`.`[[Source]]`.
+
+9.  Set `track`.[\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints) to `dataHolder`.`[[Constraints]]`.
+
+The underlying source is supposed to be kept alive between the transfer and transfer-receiving steps, or as long as the data holder is alive. In a sense, between these steps, the data holder is attached to the underlying source as if it was a track.
+
+#### 4.3.5 `MediaTrackSupportedConstraints` {#x4-3-5-mediatracksupportedconstraints}
+
+[`MediaTrackSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints) represents the list of constraints recognized by a [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) for controlling the [Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities) of a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object. This dictionary is used as a function return value, and never as an operation argument.
+
+Future specifications can extend the [`MediaTrackSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints) dictionary by defining a partial dictionary with dictionary members of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean).
+
+Note
+
+The constraints specified in this specification apply only to instances of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) generated by [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices).[`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`, unless stated otherwise in other specifications.
+
+``` webidl
+WebIDLdictionary MediaTrackSupportedConstraints {
+  boolean width = true;
+  boolean height = true;
+  boolean aspectRatio = true;
+  boolean frameRate = true;
+  boolean facingMode = true;
+  boolean resizeMode = true;
+  boolean sampleRate = true;
+  boolean sampleSize = true;
+  boolean echoCancellation = true;
+  boolean autoGainControl = true;
+  boolean noiseSuppression = true;
+  boolean latency = true;
+  boolean channelCount = true;
+  boolean deviceId = true;
+  boolean groupId = true;
+  boolean backgroundBlur = true;
+};
+```
+
+##### Dictionary [`MediaTrackSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints) Members
+
+`width` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [width](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-width) for details.
+
+`height` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [height](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-height) for details.
+
+`aspectRatio` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [aspectRatio](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-aspect) for details.
+
+`frameRate` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [frameRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-frameRate) for details.
+
+`facingMode` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [facingMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-facingMode) for details.
+
+`resizeMode` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-resizeMode) for details.
+
+`sampleRate` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [sampleRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleRate) for details.
+
+`sampleSize` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [sampleSize](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleSize) for details.
+
+`echoCancellation` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [echoCancellation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-echoCancellation) for details.
+
+`autoGainControl` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [autoGainControl](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-autoGainControl) for details.
+
+`noiseSuppression` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [noiseSuppression](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-noiseSuppression) for details.
+
+`latency` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [latency](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-latency) for details.
+
+`channelCount` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [channelCount](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-channelCount) for details.
+
+`deviceId` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [deviceId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-deviceId) for details.
+
+`groupId` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [groupId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-groupId) for details.
+
+`backgroundBlur` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [backgroundBlur](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-backgroundBlur) for details.
+
+#### 4.3.6 `MediaTrackCapabilities` {#x4-3-6-mediatrackcapabilities}
+
+[`MediaTrackCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities) represents the [Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities) of a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object.
+
+Future specifications can extend the MediaTrackCapabilities dictionary by defining a partial dictionary with dictionary members of appropriate type.
+
+``` webidl
+WebIDLdictionary MediaTrackCapabilities {
+  ULongRange width;
+  ULongRange height;
+  DoubleRange aspectRatio;
+  DoubleRange frameRate;
+  sequence<DOMString> facingMode;
+  sequence<DOMString> resizeMode;
+  ULongRange sampleRate;
+  ULongRange sampleSize;
+  sequence<(boolean or DOMString)> echoCancellation;
+  sequence<boolean> autoGainControl;
+  sequence<boolean> noiseSuppression;
+  DoubleRange latency;
+  ULongRange channelCount;
+  DOMString deviceId;
+  DOMString groupId;
+  sequence<boolean> backgroundBlur;
+};
+```
+
+Note
+
+For historical reasons, [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-deviceid) and [`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-groupid) are [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString) instead of the `sequence<DOMString>` expected by [`Capabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-capabilities) in the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern).
+
+##### Dictionary [`MediaTrackCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities) Members
+
+`width` of type [`ULongRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange)
+: See [width](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-width) for details.
+
+`height` of type [`ULongRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange)
+: See [height](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-height) for details.
+
+`aspectRatio` of type [`DoubleRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-doublerange)
+: See [aspectRatio](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-aspect) for details.
+
+`frameRate` of type [`DoubleRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-doublerange)
+: See [frameRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-frameRate) for details.
+
+`facingMode` of type `sequence<`[`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)`>`
+
+: A camera can report multiple facing modes. For example, in a high-end telepresence solution with several cameras facing the user, a camera to the left of the user can report both \"[`left`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum-left)\" and \"[`user`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum-user)\". See [facingMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-facingMode) for additional details.
+
+`resizeMode` of type `sequence<`[`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)`>`
+
+: The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* use cropping and downscaling to offer more resolution choices than this camera naturally produces. The reported sequence *MUST* list all the means the UA may employ to derive resolution choices for this camera. The value \"[`none`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-VideoResizeModeEnum.none)\" *MUST* be present, indicating the ability to constrain the UA from cropping and downscaling. See [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-resizeMode) for additional details.
+
+`sampleRate` of type [`ULongRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange)
+: See [sampleRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleRate) for details.
+
+`sampleSize` of type [`ULongRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange)
+: See [sampleSize](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleSize) for details.
+
+`echoCancellation` of type `sequence<`[`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)`>`
+
+: If the source cannot do echo cancellation a single `false` *MUST* be the only element in the list. If the source can do echo cancellation, then `true` *MUST* be included in the list. If the script can control the feature, the list *MUST* include at least both `true` and `false`. Additionally, if the source allows controlling which audio sources will be cancelled, it must include any supported values from the [`EchoCancellationModeEnum`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum) enum. If `true` or `false` are included in the list, they must appear before any value from [`EchoCancellationModeEnum`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum). See [echoCancellation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-echoCancellation) for additional details.
+
+`autoGainControl` of type `sequence<`[`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)`>`
+
+: If the source cannot do auto gain control a single `false` is reported. If auto gain control cannot be turned off, a single `true` is reported. If the script can control the feature, the source reports a list with both `true` and `false` as possible values. See [autoGainControl](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-autoGainControl) for additional details.
+
+`noiseSuppression` of type `sequence<`[`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)`>`
+
+: If the source cannot do noise suppression a single `false` is reported. If noise suppression cannot be turned off, a single `true` is reported. If the script can control the feature, the source reports a list with both `true` and `false` as possible values. See [noiseSuppression](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-noiseSuppression) for additional details.
+
+`latency` of type [`DoubleRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-doublerange)
+: See [latency](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-latency) for details.
+
+`channelCount` of type [`ULongRange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange)
+: See [channelCount](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-channelCount) for details.
+
+`deviceId` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)
+: See [deviceId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-deviceId) for details.
+
+`groupId` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)
+: See [groupId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-groupId) for details.
+
+`backgroundBlur` of type `sequence<`[`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)`>`
+: If the source does not have built-in background blurring, a single `false` is reported. If background blurring cannot be turned off, a single `true` is reported. If the script can control the feature, the source reports a list with both true and false as possible values. See [backgroundBlur](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-backgroundBlur) for details.
+
+#### 4.3.7 `MediaTrackConstraints` {#x4-3-7-mediatrackconstraints}
+
+``` webidl
+WebIDLdictionary MediaTrackConstraints : MediaTrackConstraintSet {
+  sequence<MediaTrackConstraintSet> advanced;
+};
+```
+
+##### Dictionary [`MediaTrackConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraints) Members
+
+`advanced` of type `sequence<`[`MediaTrackConstraintSet`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset)`>`
+
+: See [Constraints and ConstraintSet](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constraints) for the definition of this element.
+
+Future specifications can extend the `MediaTrackConstraintSet` dictionary by defining a partial dictionary with dictionary members of appropriate type.
+
+``` webidl
+WebIDLdictionary MediaTrackConstraintSet {
+  ConstrainULong width;
+  ConstrainULong height;
+  ConstrainDouble aspectRatio;
+  ConstrainDouble frameRate;
+  ConstrainDOMString facingMode;
+  ConstrainDOMString resizeMode;
+  ConstrainULong sampleRate;
+  ConstrainULong sampleSize;
+  ConstrainBooleanOrDOMString echoCancellation;
+  ConstrainBoolean autoGainControl;
+  ConstrainBoolean noiseSuppression;
+  ConstrainDouble latency;
+  ConstrainULong channelCount;
+  ConstrainDOMString deviceId;
+  ConstrainDOMString groupId;
+  ConstrainBoolean backgroundBlur;
+};
+```
+
+##### Dictionary [`MediaTrackConstraintSet`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset) Members
+
+`width` of type [`ConstrainULong`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulong)
+: See [width](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-width) for details.
+
+`height` of type [`ConstrainULong`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulong)
+: See [height](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-height) for details.
+
+`aspectRatio` of type [`ConstrainDouble`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindouble)
+: See [aspectRatio](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-aspect) for details.
+
+`frameRate` of type [`ConstrainDouble`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindouble)
+: See [frameRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-frameRate) for details.
+
+`facingMode` of type [`ConstrainDOMString`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstring)
+: See [facingMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-facingMode) for details.
+
+`resizeMode` of type [`ConstrainDOMString`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstring)
+: See [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-resizeMode) for details.
+
+`sampleRate` of type [`ConstrainULong`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulong)
+: See [sampleRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleRate) for details.
+
+`sampleSize` of type [`ConstrainULong`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulong)
+: See [sampleSize](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleSize) for details.
+
+`echoCancellation` of type [`ConstrainBooleanOrDOMString`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanordomstring)
+: See [echoCancellation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-echoCancellation) for details.
+
+`autoGainControl` of type [`ConstrainBoolean`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainboolean)
+: See [autoGainControl](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-autoGainControl) for details.
+
+`noiseSuppression` of type [`ConstrainBoolean`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainboolean)
+: See [noiseSuppression](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-noiseSuppression) for details.
+
+`latency` of type [`ConstrainDouble`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindouble)
+: See [latency](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-latency) for details.
+
+`channelCount` of type [`ConstrainULong`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulong)
+: See [channelCount](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-channelCount) for details.
+
+`deviceId` of type [`ConstrainDOMString`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstring)
+: See [deviceId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-deviceId) for details.
+
+`groupId` of type [`ConstrainDOMString`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstring)
+: See [groupId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-groupId) for details.
+
+`backgroundBlur` of type [`ConstrainBoolean`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainboolean)
+: See [backgroundBlur](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-backgroundBlur) for details.
+
+#### 4.3.8 `MediaTrackSettings` {#x4-3-8-mediatracksettings}
+
+[`MediaTrackSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings) represents the [Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings) of a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object.
+
+Future specifications can extend the MediaTrackSettings dictionary by defining a partial dictionary with dictionary members of appropriate type.
+
+``` webidl
+WebIDLdictionary MediaTrackSettings {
+  unsigned long width;
+  unsigned long height;
+  double aspectRatio;
+  double frameRate;
+  DOMString facingMode;
+  DOMString resizeMode;
+  unsigned long sampleRate;
+  unsigned long sampleSize;
+  (boolean or DOMString) echoCancellation;
+  boolean autoGainControl;
+  boolean noiseSuppression;
+  double latency;
+  unsigned long channelCount;
+  DOMString deviceId;
+  DOMString groupId;
+  boolean backgroundBlur;
+};
+```
+
+##### Dictionary [`MediaTrackSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings) Members
+
+`width` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+: See [width](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-width) for details.
+
+`height` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+: See [height](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-height) for details.
+
+`aspectRatio` of type [`double`](https://webidl.spec.whatwg.org/#idl-double)
+: See [aspectRatio](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-aspect) for details.
+
+`frameRate` of type [`double`](https://webidl.spec.whatwg.org/#idl-double)
+: See [frameRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-frameRate) for details.
+
+`facingMode` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)
+: See [facingMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-facingMode) for details.
+
+`resizeMode` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)
+: See [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-resizeMode) for details.
+
+`sampleRate` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+: See [sampleRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleRate) for details.
+
+`sampleSize` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+: See [sampleSize](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleSize) for details.
+
+`echoCancellation` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean) or [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)
+: See [echoCancellation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-echoCancellation) for details.
+
+`autoGainControl` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)
+: See [autoGainControl](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-autoGainControl) for details.
+
+`noiseSuppression` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)
+: See [noiseSuppression](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-noiseSuppression) for details.
+
+`latency` of type [`double`](https://webidl.spec.whatwg.org/#idl-double)
+: See [latency](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-latency) for details.
+
+`channelCount` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+: See [channelCount](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-channelCount) for details.
+
+`deviceId` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)
+: See [deviceId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-deviceId) for details.
+
+`groupId` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)
+: See [groupId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-groupId) for details.
+
+`backgroundBlur` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean), defaulting to `true`
+: See [backgroundBlur](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-backgroundBlur) for details.
+
+#### 4.3.9 Constrainable Properties {#x4-3-9-constrainable-properties}
+
+The names of the initial set of constrainable properties for MediaStreamTrack are defined below.
+
+The following constrainable properties are defined to apply to both video and audio [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects:
+
+| Property Name | Type | Notes |
+|----|----|----|
+| deviceId | [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString) | The identifier of the device generating the content of the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). It conforms with the definition of [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo).[`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid). Note that the setting of this property is uniquely determined by the source that is attached to the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). In particular, [`getCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getcapabilities)`()` will return only a single value for deviceId. This property can therefore be used for initial media selection with [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`. However, it is not useful for subsequent media control with [`applyConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-applyconstraints)`()`, since any attempt to set a different value will result in an unsatisfiable [`ConstraintSet`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraintset). If a string of length 0 is used as a deviceId value constraint with [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`, it *MAY* be interpreted as if the constraint is not specified. |
+| groupId | [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString) | The [document](https://dom.spec.whatwg.org/#concept-document)-unique group identifier for the device generating the content of the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). It conforms with the definition of [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo).[`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid). Note that the setting of this property is uniquely determined by the source that is attached to the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). In particular, [`getCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getcapabilities)`()` will return only a single value for groupId. Since this property is not stable between browsing sessions, its usefulness for initial media selection with [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` is limited. It is not useful for subsequent media control with [`applyConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-applyconstraints)`()`, since any attempt to set a different value will result in an unsatisfiable [`ConstraintSet`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraintset). |
+
+The following constrainable properties are defined to apply only to video [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects:
+
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Property Name         | Type                                                                 | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
++=======================+======================================================================+==========================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+| width                 | [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long) | The width, in pixels. As a capability, its valid range should span the video source\'s pre-set width values with min being equal to 1 and max being the largest width. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* support downsampling to any value between the min width range value and the native resolution width.                                                                                                                                                                                                                                                                                                                                                                                                        |
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| height                | [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long) | The height, in pixels. As a capability, its valid range should span the video source\'s pre-set height values with min being equal to 1 and max being the largest height. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* support downsampling to any value between the min height range value and the native resolution height.                                                                                                                                                                                                                                                                                                                                                                                                   |
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| frameRate             | [`double`](https://webidl.spec.whatwg.org/#idl-double)               | The frame rate (frames per second). If video source\'s pre-set can determine frame rates, then, as a capability, its valid range should span the video source\'s pre-set frame rate values with min being equal to 0 and max being the largest frame rate. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* support frame rates obtained from integral decimation of the native resolution frame rate. If frame rate cannot be determined (e.g. the source does not natively provide a frame rate, or the frame rate cannot be determined from the source stream), then the capability values *MUST* refer to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)\'s vsync display rate. |
+|                       |                                                                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|                       |                                                                      | As a setting, this value represents the configured frame rate. If decimation is used, this is that value rather than the native frame rate. For example, if the setting is 25 frames per second via decimation, the native frame rate of the camera is 30 frames per second but due to lighting conditions only 20 frames per second is achieved, [`frameRate`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-framerate) reports the setting: 25 frames per second.                                                                                                                                                                                                                                                                                                  |
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| aspectRatio           | [`double`](https://webidl.spec.whatwg.org/#idl-double)               | The exact aspect ratio (width in pixels divided by height in pixels, represented as a double rounded to the tenth decimal place) or aspect ratio range.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| facingMode            | [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)         | This string is one of the members of [`VideoFacingModeEnum`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum). The members describe the directions that the camera can face, as seen from the user\'s perspective. Note that [`getConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getconstraints) may not return exactly the same string for strings not in this enum. This preserves the possibility of using a future version of WebIDL enum for this property.                                                                                                                                                                                                                             |
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| resizeMode            | [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)         | This string is one of the members of [`VideoResizeModeEnum`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videoresizemodeenum). The members describe the means by which the resolution can be derived by the UA. In other words, whether the UA is allowed to use cropping and downscaling on the camera output.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|                       |                                                                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|                       |                                                                      | The UA *MAY* disguise concurrent use of the camera, by downscaling, upscaling, and/or cropping to mimic native resolutions when \"none\" is used, but only when the camera is in use in another application outside the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)                                                                                                                                                                                                                                                                                                                                             |
+|                       |                                                                      |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|                       |                                                                      | Note that [`getConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getconstraints) may not return exactly the same string for strings not in this enum. This preserves the possibility of using a future version of WebIDL enum for this property.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| backgroundBlur        | [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)             | Some platforms or User Agents may provide built-in support for background blurring of video frames, in particular for camera video streams. Web applications may either want to control or at least be aware that background blur is applied at the source level. This may for instance allow the web application to update its UI or to not apply background blur on its own.                                                                                                                                                                                                                                                                                                                                                                                                           |
++-----------------------+----------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+On systems where it\'s desirable to sometimes automatically flip the X and Y axis of the resulting captured video in response to ongoing environmental factors, the [`width`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-width), [`height`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-height) and [`aspectRatio`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-aspectratio) constraints and capabilities *MUST* remain unaffected in all algorithms and be considered in the [primary orientation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-primary-orientation) only, except for the [`getSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getsettings)`()` algorithm where settings for these constrainable properties *MUST* be flipped if necessary to match the returned dimensions of the captured video at any point in time.
+
+The primary orientation of a system that supports flipping the X and Y axis of resulting captured video is defined by the User Agent for the particular system.
+
+Note
+
+On systems that support automatic switching between landscape and portrait mode, [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) are encouraged to make landscape mode the [primary orientation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-primary-orientation).
+
+``` webidl
+WebIDLenum VideoFacingModeEnum {
+  "user",
+  "environment",
+  "left",
+  "right"
+};
+```
+
+| Enum value | Description |
+|----|----|
+| `user` | The source is facing toward the user (a self-view camera). |
+| `environment` | The source is facing away from the user (viewing the environment). |
+| `left` | The source is facing to the left of the user. |
+| `right` | The source is facing to the right of the user. |
+
+: `VideoFacingModeEnum` Enumeration description
+
+Below is an illustration of the video facing modes in relation to the user.\
+[Illustration of video facing modes in relation to user](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/camera-names-exp.svg)
+
+``` webidl
+WebIDLenum VideoResizeModeEnum {
+  "none",
+  "crop-and-scale"
+};
+```
+
++-----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Enum value                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                            |
++===================================+========================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+| `none`                            | This resolution and frame rate is offered by the camera, its driver, or the OS.                                                                                                                                                                                                                                                                                                                                                                        |
+|                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+|                                   | Note: The UA *MAY* report this value to disguise concurrent use, but only when the camera is in use in another [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable).[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)                                                                                                                         |
++-----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| `crop-and-scale`                  | This resolution is downscaled and/or cropped from a higher camera resolution by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent), or its frame rate is decimated by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent). The media *MUST NOT* be upscaled, stretched or have fake data created that did not occur in the input source, except as noted below. |
+|                                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+|                                   | Note: The UA *MAY* upscale to disguise concurrent use, but only when the camera is in use in another application outside the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)                                                                                                      |
++-----------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+: `VideoResizeModeEnum` Enumeration description
+
+The following constrainable properties are defined to apply only to audio [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects:
+
+| Property Name | Values | Notes |
+|----|----|----|
+| sampleRate | [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long) | The sample rate in samples per second for the audio data. |
+| sampleSize | [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long) | The linear sample size in bits. As a constraint, it can only be satisfied for audio devices that produce linear samples. |
+| echoCancellation | [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean) or [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString) | This is either `false`, `true`, or one of the members of [`EchoCancellationModeEnum`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum). When one or more audio streams are being played in the processes of various microphones, it is often desirable to attempt to remove sound being played from the input signals recorded by the microphones. This is referred to as echo cancellation. There are cases where it is not needed and it is desirable to turn it off so that no audio artifacts are introduced. This allows applications to control this behavior. |
+| autoGainControl | [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean) | Automatic gain control is often desirable on the input signal recorded by the microphone. There are cases where it is not needed and it is desirable to turn it off so that the audio is not altered. This allows applications to control this behavior. |
+| noiseSuppression | [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean) | Noise suppression is often desirable on the input signal recorded by the microphone. There are cases where it is not needed and it is desirable to turn it off so that the audio is not altered. This allows applications to control this behavior. |
+| latency | [`double`](https://webidl.spec.whatwg.org/#idl-double) | The latency or latency range, in seconds. The latency is the time between start of processing (for instance, when sound occurs in the real world) to the data being available to the next step in the process. Low latency is critical for some applications; high latency may be acceptable for other applications because it helps with power constraints. The number is expected to be the target latency of the configuration; the actual latency may show some variation from that. |
+| channelCount | [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long) | The number of independent channels of sound that the audio data contains, i.e. the number of audio samples per sample frame. |
+
+``` webidl
+WebIDLenum EchoCancellationModeEnum {
+  "all",
+  "remote-only"
+};
+```
+
++-----------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Enum value                                                                                                                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
++=============================================================================================================================+===================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================================+
+| \"[`all`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum-all)\"                 | The system *MUST* attempt to remove all sound being played by the system from the input signal of the microphone.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+|                                                                                                                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                                                                                                                             | This option is meant to provide maximum privacy, as it prevents the transmission of local audio such as notifications or screen readers.                                                                                                                                                                                                                                                                                                                                                                                                          |
++-----------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| \"[`remote-only`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum-remote-only)\" | The system *MUST* attempt to remove the sound from incoming audio [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s sourced from WebRTC [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection)s.                                                                                                                                                                                                                                                                      |
+|                                                                                                                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                                                                                                                             | This option is useful for cases where it is desirable to transmit locally played audio. One example is a remote music class, where a student plays an instrument together with some accompaniment produced by a local application. In this case, the application requires audio coming from the remote participant (i.e., the teacher) to be cancelled in order to avoid echo, but also requires that the accompaniment not be cancelled since the music teacher on the remote side needs to hear it together with the sound from the instrument. |
+|                                                                                                                             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|                                                                                                                             | It is up to the UA to decide which [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection)s to cancel, but the ones being played out by the browsing context capturing microphone *SHOULD* be among those cancelled.                                                                                                                                                                                                                                                                                                           |
++-----------------------------------------------------------------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+: `EchoCancellationModeEnum` Enumeration description
+
+In addition to the values from [`EchoCancellationModeEnum`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum), the [`echoCancellation`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-echocancellation) constrainable property also accepts the values `true` and `false`. `false` means that no echo cancellation will take place. `true` means that the UA decides what audio will be removed from the signals recorded by the microphone. `true` *MUST* attempt to cancel at least as much as \"[`remote-only`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum-remote-only)\" and *SHOULD* attempt to cancel as much as \"[`all`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum-all)\".
+
+#### 4.3.10 Garbage Collection {#x4-3-10-garbage-collection}
+
+A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object *MUST NOT* be garbage collected if it is not [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended) and there are any event listeners registered for [mute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-mute), [unmute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-unmute) or [ended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-ended) events. Each source type can further refine the garbage collection rules as sources may never fire a particular event.
+
+Note
+
+Authors are encouraged to call stop() on [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack), especially capture tracks since the underlying resource are costly and it can have effects on the privacy indicators presented to the user.
+
+### 4.4 [`MediaStreamTrackEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent) {#x4-4-mediastreamtrackevent}
+
+The [`addtrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-addtrack) and [`removetrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-removetrack) events use the [`MediaStreamTrackEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent) interface.
+
+The [`addtrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-addtrack) and [`removetrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-removetrack) events notify the script that the [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) of a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) has been updated by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).
+
+Firing a track event named `e` with a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) `track` means that an event with the name `e`, which does not bubble (except where otherwise stated) and is not cancelable (except where otherwise stated), and which uses the [`MediaStreamTrackEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent) interface with the [`track`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent-track) attribute set to `track`, *MUST* be created and dispatched at the given target.
+
+``` webidl
+WebIDL[Exposed=Window]
+interface MediaStreamTrackEvent : Event {
+  constructor(DOMString type, MediaStreamTrackEventInit eventInitDict);
+  [SameObject] readonly attribute MediaStreamTrack track;
+};
+```
+
+#### Constructors
+
+`constructor()`
+
+: Constructs a new [`MediaStreamTrackEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent).
+
+#### Attributes
+
+[`track`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent-track) of type [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack), readonly
+
+: The `track` attribute represents the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object associated with the event.
+
+``` webidl
+WebIDLdictionary MediaStreamTrackEventInit : EventInit {
+  required MediaStreamTrack track;
+};
+```
+
+#### Dictionary `MediaStreamTrackEventInit` Members
+
+`track` of type [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack), required
+
+: 
+
+## 5. The model: sources, sinks, constraints, and settings {#x5-the-model-sources-sinks-constraints-and-settings}
+
+*This section is non-normative.*
+
+[User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) provide a media pipeline from sources to sinks. In a [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent), sinks are the \<[`img`](https://html.spec.whatwg.org/multipage/embedded-content.html#the-img-element)\>, \<[`video`](https://html.spec.whatwg.org/multipage/media.html#video)\>, and \<[`audio`](https://html.spec.whatwg.org/multipage/media.html#audio)\> tags. Traditional sources include streamed content, files, and web resources. The media produced by these sources typically does not change over time - these sources can be considered to be static.
+
+The sinks that display these sources to the user (the actual tags themselves) have a variety of controls for manipulating the source content. For example, an \<[`img`](https://html.spec.whatwg.org/multipage/embedded-content.html#the-img-element)\> tag scales down a huge source image of 1600x1200 pixels to fit in a rectangle defined with `width="400"` and `height="300"`.
+
+Sources have a lifetime. By default, a source lifetime is tied to the context that created it. For instance, sources created by [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices).[`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` are considered as created by its navigator.[`mediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) context. Similarly, sources of [`RTCRtpReceiver`](https://www.w3.org/TR/webrtc/#dom-rtcrtpreceiver) objects are bound to the [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection) itself, which is bound to its creation context. Except if stated explicitly in the definition of specific sources, a source is always [stopped](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped) when its creation context goes away. It should be noted that two sources of different contexts may use the same capture device at the same time. One source can be stopped independently of the other one.
+
+The getUserMedia API adds dynamic sources such as microphones and cameras - the characteristics of these sources can change in response to application needs. These sources can be considered to be dynamic in nature. A \<[`video`](https://html.spec.whatwg.org/multipage/media.html#video)\> element that displays media from a dynamic source can either perform scaling or it can feed back information along the media pipeline and have the source produce content more suitable for display.
+
+Note
+
+**Note:** This sort of feedback loop is obviously just enabling an \"optimization\", but it\'s a non-trivial gain. This optimization can save battery, allow for less network congestion, etc\...
+
+Note that [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) sinks (such as \<[`video`](https://html.spec.whatwg.org/multipage/media.html#video)\>, \<[`audio`](https://html.spec.whatwg.org/multipage/media.html#audio)\>, and even [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection)) will continue to have mechanisms to further transform the source stream beyond that which the [Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings), [Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities), and [`Constraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) described in this specification offer. (The sink transformation options, including those of [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection), are outside the scope of this specification.)
+
+The act of changing or applying a track constraint may affect the [settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings) of all tracks sharing that source and consequently all down-level sinks that are using that source. Many sinks may be able to take these changes in stride, such as the `<`[`video`](https://html.spec.whatwg.org/multipage/media.html#video)`>` element or [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection). Others like the Recorder API may fail as a result of a source setting change.
+
+The [`RTCPeerConnection`](https://www.w3.org/TR/webrtc/#dom-rtcpeerconnection) is an interesting object because it acts simultaneously as both a sink **and** a source for over-the-network streams. As a sink, it has source transformational capabilities (e.g., lowering bit-rates, scaling-up / down resolutions, and adjusting frame-rates), and as a source it could have its own settings changed by a track source.
+
+To illustrate how changes to a given source impact various sinks, consider the following example. This example only uses width and height, but the same principles apply to all of the [Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings) exposed in this specification. In the first figure a home client has obtained a video source from its local video camera. The source\'s width and height settings are 800 pixels and 600 pixels, respectively. Three [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) objects on the home client contain tracks that use this same \<[`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceid). The three media streams are connected to three different sinks: a `<`[`video`](https://html.spec.whatwg.org/multipage/media.html#video)`>` element (A), another `<`[`video`](https://html.spec.whatwg.org/multipage/media.html#video)`>` element (B), and a peer connection (C). The peer connection is streaming the source video to a remote client. On the remote client there are two media streams with tracks that use the peer connection as a source. These two media streams are connected to two `<`[`video`](https://html.spec.whatwg.org/multipage/media.html#video)`>` element sinks (Y and Z).
+
+[Changing media stream source effects: before the requested change](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/change_states_before.svg)
+
+Note that at this moment, all of the sinks on the home client must apply a transformation to the original source\'s provided dimension settings. B is scaling the video down, A is scaling the video up (resulting in loss of quality), and C is also scaling the video up slightly for sending over the network. On the remote client, sink Y is scaling the video *way* down, while sink Z is not applying any scaling.
+
+In response to [`applyConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-applyconstraints)`()` being called, one of the tracks wants a higher resolution (1920 by 1200 pixels) from the home client\'s video source.
+
+[Changing media stream source effects: after the requested change](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/change_states_after.svg)
+
+Note that the source change immediately affects all of the tracks and sinks on the home client, but does not impact any of the sinks (or sources) on the remote client. With the increase in the home client source video\'s dimensions, sink A no longer has to perform any scaling, while sink B must scale down even further than before. Sink C (the peer connection) must now scale down the video in order to keep the transmission constant to the remote client.
+
+While not shown, an equally valid settings change request could be made on the remote client\'s side. In addition to impacting sink Y and Z in the same manner as A, B and C were impacted earlier, it could lead to re-negotiation with the peer connection on the home client in order to alter the transformation that it is applying to the home client\'s video source. Such a change is *NOT REQUIRED* to change anything related to sink A or B or the home client\'s video source.
+
+Note that this specification does not define a mechanism by which a change to the remote client\'s video source could automatically trigger a change to the home client\'s video source. Implementations may choose to make such source-to-sink optimizations as long as they only do so within the constraints established by the application, as the next example demonstrates.
+
+It is fairly obvious that changes to a given source will impact sink consumers. However, in some situations changes to a given sink may also cause implementations to adjust a source\'s settings. This is illustrated in the following figures. In the first figure below, the home client\'s video source is sending a video stream sized at 1920 by 1200 pixels. The video source is also unconstrained, such that the exact source dimensions are flexible as far as the application is concerned. Two [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) objects contain tracks with the same [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceid), and those [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)s are connected to two different `<`[`video`](https://html.spec.whatwg.org/multipage/media.html#video)`>` element sinks A and B. Sink A has been sized to `width="1920"` and `height="1200"` and is displaying the source\'s video content without any transformations. Sink B has been sized smaller and, as a result, is scaling the video down to fit its rectangle of 320 pixels across by 200 pixels down.
+
+[Changing media stream sinks may affect sources: before the requested change](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/change_states_before2.svg)
+
+When the application changes sink A to a smaller dimension (from 1920 to 1024 pixels wide and from 1200 to 768 pixels tall), the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)\'s media pipeline may recognize that none of its sinks require the higher source resolution, and needless work is being done both on the part of the source and sink A. In such a case and without any other constraints forcing the source to continue producing the higher resolution video, the media pipeline *MAY* change the source resolution:
+
+[Changing media stream sinks may affect sources: after the requested change](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/change_states_after2.svg)
+
+In the above figure, the home client\'s video source resolution was changed to the greater of that from sink A and B in order to optimize playback. While not shown above, the same behavior could apply to peer connections and other sinks.
+
+It is possible that [constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) can be applied to a track which a source is unable to satisfy, either because the source itself cannot satisfy the constraint or because the source is already satisfying a conflicting constraint. When this happens, the promise returned from [`applyConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-applyconstraints)`()` will be [rejected](https://webidl.spec.whatwg.org/#reject), without applying any of the new constraints. Since no change in constraints occurs in this case, there is also no required change to the source itself as a result of this condition. Here is an example of this behavior.
+
+In this example, two media streams each have a video track that share the same source. The first track initially has no constraints applied. It is connected to sink N. Sink N has a resolution of 800 by 600 pixels and is scaling down the source\'s resolution of 1024 by 768 to fit. The other track has a [required constraint](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) forcing off the source\'s fill light; it is connected to sink P. Sink P has a width and height equal to that of the source.
+
+[Overconstrained application](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/overconstrained_apply.svg)
+
+Now, the first track adds a [required constraint](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) that the fill light should be forced on. At this point, both [required constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) cannot be satisfied by the source (the fill light cannot be simultaneously on and off at the same time). Since this state was caused by the first track\'s attempt to apply a conflicting constraint, the constraint application fails and there is no change in the source\'s settings nor to the constraints on either track.
+
+## 6. MediaStreams in Media Elements {#x6-mediastreams-in-media-elements}
+
+A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) may be assigned to media elements. A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is not preloadable or seekable and represents a simple, potentially infinite, linear [media timeline](https://html.spec.whatwg.org/multipage/#media-timeline). The timeline starts at 0 and increments linearly in real time as long as the media element is [potentially playing](https://html.spec.whatwg.org/multipage/#potentially-playing). The timeline does not increment when the playout of the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is paused.
+
+[User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) that support this specification *MUST* support the [`srcObject`](https://html.spec.whatwg.org/multipage/media.html#dom-media-srcobject) attribute of the [`HTMLMediaElement`](https://html.spec.whatwg.org/multipage/media.html#htmlmediaelement) interface defined in \[[HTML](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-html "HTML Standard")\], which includes support for playing [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) objects.
+
+The \[[HTML](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-html "HTML Standard")\] document outlines how the [`HTMLMediaElement`](https://html.spec.whatwg.org/multipage/media.html#htmlmediaelement) works with a *media provider object*. The following applies when the *media provider object* is a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream):
+
+- Whenever an [`AudioTrack`](https://html.spec.whatwg.org/multipage/media.html#audiotrack) or a [`VideoTrack`](https://html.spec.whatwg.org/multipage/media.html#videotrack) is created, the `id` and `label` attributes must be initialized to the corresponding attributes of the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack), the `kind` attribute must be initialized to `"main"` and the `language` attribute to the empty string
+
+- The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* always play the current data from the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) and *MUST NOT* buffer.
+
+- Since the order in the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) \'s [track set](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) is undefined, no requirements are put on how the [`AudioTrackList`](https://html.spec.whatwg.org/multipage/media.html#audiotracklist) and [`VideoTrackList`](https://html.spec.whatwg.org/multipage/media.html#videotracklist) is ordered
+
+- If the element is an [`HTMLVideoElement`](https://html.spec.whatwg.org/multipage/media.html#htmlvideoelement), then it is said to have [ended playback](https://html.spec.whatwg.org/multipage/#ended-playback) when it has ended video playback, which is when:
+
+  1.  The element\'s [`readyState`](https://html.spec.whatwg.org/multipage/media.html#dom-media-readystate) is [`HAVE_METADATA`](https://html.spec.whatwg.org/multipage/media.html#dom-media-have_metadata) or greater, and
+
+      1.  The [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) state is [inactive](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-inactive) after having been [active](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-active), or
+
+      2.  The [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) state is [active](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-active) after having been [inactive](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-inactive) after having been [active](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-active) after [`play`](https://html.spec.whatwg.org/multipage/media.html#dom-media-play)`()` was last called, and [`autoplay`](https://html.spec.whatwg.org/multipage/media.html#dom-media-autoplay) is `false`.
+
+      Note
+
+      Once playback has ended, it won\'t resume if new [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s are added to the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) unless [`autoplay`](https://html.spec.whatwg.org/multipage/media.html#dom-media-autoplay) is `true` or the element is restarted, e.g., by the web application calling [`play`](https://html.spec.whatwg.org/multipage/media.html#dom-media-play)`()`.
+
+- If the element is an [`HTMLAudioElement`](https://html.spec.whatwg.org/multipage/media.html#htmlaudioelement), then it is said to have [ended playback](https://html.spec.whatwg.org/multipage/#ended-playback) when it has ended audio playback, which is when:
+
+  1.  The element\'s [`readyState`](https://html.spec.whatwg.org/multipage/media.html#dom-media-readystate) is [`HAVE_METADATA`](https://html.spec.whatwg.org/multipage/media.html#dom-media-have_metadata) or greater, and
+
+      1.  The [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) state is [inaudible](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-inaudible) after having been [audible](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-audible), or
+
+      2.  The [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) state is [audible](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-audible) after having been [inaudible](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-inaudible) after having been [audible](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-audible) after [`play`](https://html.spec.whatwg.org/multipage/media.html#dom-media-play)`()` was last called, and [`autoplay`](https://html.spec.whatwg.org/multipage/media.html#dom-media-autoplay) is `false`.
+
+      Note
+
+      Once playback has ended, it won\'t resume if new audio [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s are added to the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) unless [`autoplay`](https://html.spec.whatwg.org/multipage/media.html#dom-media-autoplay) is `true` or the element is restarted, e.g., by the web application calling [`play`](https://html.spec.whatwg.org/multipage/media.html#dom-media-play)`()`.
+
+- Any calls to the [`fastSeek`](https://html.spec.whatwg.org/multipage/media.html#dom-media-fastseek)`()` method on a [`HTMLMediaElement`](https://html.spec.whatwg.org/multipage/media.html#htmlmediaelement) must be ignored
+
+The nature of the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) places certain restrictions on the behavior of attributes of the associated [`HTMLMediaElement`](https://html.spec.whatwg.org/multipage/media.html#htmlmediaelement) and on the operations that can be performed on it, as shown below:
+
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Attribute Name                                                                                           | Attribute Type                                                               | Setter/Getter Behavior When Provider is a MediaStream                                                                                                                                                                    | Additional considerations                                                                                                                                                                                                                                                                                                                                              |
++==========================================================================================================+==============================================================================+==========================================================================================================================================================================================================================+========================================================================================================================================================================================================================================================================================================================================================================+
+| [`preload`](https://html.spec.whatwg.org/multipage/media.html#dom-media-preload)                         | [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)                 | On getting: `none`. On setting: ignored.                                                                                                                                                                                 | A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) cannot be preloaded.                                                                                                                                                                                                                                                  |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`buffered`](https://html.spec.whatwg.org/multipage/media.html#dom-media-buffered)                       | [`TimeRanges`](https://html.spec.whatwg.org/multipage/media.html#timeranges) | `buffered.length` *MUST* return `0`.                                                                                                                                                                                     | A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) cannot be preloaded. Therefore, the amount buffered is always an empty time range.                                                                                                                                                                                    |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`currentTime`](https://html.spec.whatwg.org/multipage/media.html#dom-media-currenttime)                 | [`double`](https://webidl.spec.whatwg.org/#idl-double)                       | Any non-negative integer. The initial value is `0` and the values increments linearly in real time whenever the element is [potentially playing](https://html.spec.whatwg.org/multipage/media.html#potentially-playing). | The value is the [official playback position](https://html.spec.whatwg.org/multipage/#official-playback-position), in seconds. Any attempt to alter it *MUST* be ignored.                                                                                                                                                                                              |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`seeking`](https://html.spec.whatwg.org/multipage/media.html#dom-media-seeking)                         | [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)                     | `false`                                                                                                                                                                                                                  | A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is not seekable. Therefore, this attribute *MUST* always return the value `false`.                                                                                                                                                                                    |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`defaultPlaybackRate`](https://html.spec.whatwg.org/multipage/media.html#dom-media-defaultplaybackrate) | [`double`](https://webidl.spec.whatwg.org/#idl-double)                       | On getting: `1.0`. On setting: ignored.                                                                                                                                                                                  | A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is not seekable. Therefore, this attribute *MUST* always return the value `1.0` and any attempt to alter it *MUST* be ignored. Note that this also means that the [`ratechange`](https://html.spec.whatwg.org/multipage/#event-media-ratechange) event will not fire. |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`playbackRate`](https://html.spec.whatwg.org/multipage/media.html#dom-media-playbackrate)               | [`double`](https://webidl.spec.whatwg.org/#idl-double)                       | On getting: `1.0`. On setting: ignored.                                                                                                                                                                                  | A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is not seekable. Therefore, this attribute *MUST* always return the value `1.0` and any attempt to alter it *MUST* be ignored. Note that this also means that the [`ratechange`](https://html.spec.whatwg.org/multipage/#event-media-ratechange) event will not fire. |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`played`](https://html.spec.whatwg.org/multipage/media.html#dom-media-played)                           | [`TimeRanges`](https://html.spec.whatwg.org/multipage/media.html#timeranges) | `played.length` *MUST* return `1`.\                                                                                                                                                                                      | A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)\'s timeline always consists of a single range, starting at 0 and extending up to the currentTime.                                                                                                                                                                     |
+|                                                                                                          |                                                                              | `played.start(0)` *MUST* return `0`.\                                                                                                                                                                                    |                                                                                                                                                                                                                                                                                                                                                                        |
+|                                                                                                          |                                                                              | `played.end(0)` *MUST* return the last known [`currentTime`](https://html.spec.whatwg.org/multipage/media.html#dom-media-currenttime).                                                                                   |                                                                                                                                                                                                                                                                                                                                                                        |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`seekable`](https://html.spec.whatwg.org/multipage/media.html#dom-media-seekable)                       | [`TimeRanges`](https://html.spec.whatwg.org/multipage/media.html#timeranges) | `seekable.length` *MUST* return `0`.                                                                                                                                                                                     | A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is not seekable.                                                                                                                                                                                                                                                      |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [`loop`](https://html.spec.whatwg.org/multipage/media.html#dom-media-loop)                               | [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)                     | `true`, `false`                                                                                                                                                                                                          | Setting the [`loop`](https://html.spec.whatwg.org/multipage/media.html#dom-media-loop) attribute has no effect since a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) has no defined end and therefore cannot be looped.                                                                                               |
++----------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+Since none of the setters listed above alter internal state of the [`HTMLMediaElement`](https://html.spec.whatwg.org/multipage/media.html#htmlmediaelement), once a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) is no longer the element\'s [assigned media provider object](https://html.spec.whatwg.org/multipage/#assigned-media-provider-object), the attributes listed will appear to resume the values they had before a stream was assigned to the element.
+
+Note
+
+A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) stops being the element\'s [assigned media provider object](https://html.spec.whatwg.org/multipage/#assigned-media-provider-object) when [`srcObject`](https://html.spec.whatwg.org/multipage/media.html#dom-media-srcobject) is assigned `null` or a non-stream object, just ahead of the [media element load algorithm](https://html.spec.whatwg.org/multipage/#media-element-load-algorithm). As a result, the [`ratechange`](https://html.spec.whatwg.org/multipage/#event-media-ratechange) event may fire (from step 7) if [`playbackRate`](https://html.spec.whatwg.org/multipage/media.html#dom-media-playbackrate) and [`defaultPlaybackRate`](https://html.spec.whatwg.org/multipage/media.html#dom-media-defaultplaybackrate) were different from before a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) was assigned.
+
+## 7. Error Handling {#x7-error-handling}
+
+Some operations throw or fire `OverconstrainedError`. This is an extension of [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException) that carries additional information related to constraints failure.
+
+### 7.1 OverconstrainedError Interface {#x7-1-overconstrainederror-interface}
+
+``` webidl
+WebIDL[Exposed=(Window,DedicatedWorker)]
+interface OverconstrainedError : DOMException {
+  constructor(DOMString constraint, optional DOMString message = "");
+  readonly attribute DOMString constraint;
+};
+```
+
+#### 7.1.1 Constructors {#x7-1-1-constructors}
+
+`OverconstrainedError`
+
+: Run the following steps:
+
+  1.  Let `constraint` be the constructor\'s first argument.
+
+  2.  Let `message` be the constructor\'s second argument.
+
+  3.  Let `e` be a new [`OverconstrainedError`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-overconstrainederror) object.
+
+  4.  Invoke the [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException) constructor of `e` with the `message` argument set to `message` and the `name` argument set to `"OverconstrainedError"`.
+
+      Note
+
+      This name does not have a mapping to a legacy code so `e`\'s `code` attribute will return 0.
+
+  5.  Set `e.constraint` to `constraint`.
+
+  6.  Return `e`.
+
+#### 7.1.2 Attributes {#x7-1-2-attributes}
+
+`constraint` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: The name of a constraint associated with this error, or `""` if no specific constraint name is revealed.
+
+## 8. Event summary {#x8-event-summary}
+
+*This section is non-normative.*
+
+The following events fire on [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) objects:
+
+| Event name | Interface | Fired when\... |
+|----|----|----|
+| addtrack | [`MediaStreamTrackEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent) | A new [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) has been added to this stream. Note that this event is not fired when the script directly modifies the tracks of a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream). |
+| removetrack | [`MediaStreamTrackEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent) | A [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) has been removed from this stream. Note that this event is not fired when the script directly modifies the tracks of a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream). |
+
+The following events fire on [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects:
+
+| Event name | Interface | Fired when\... |
+|----|----|----|
+| mute | [`Event`](https://dom.spec.whatwg.org/#event) | The [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object\'s source is temporarily unable to provide data. |
+| unmute | [`Event`](https://dom.spec.whatwg.org/#event) | The [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object\'s source is live again after having been temporarily unable to provide data. |
+| ended | [`Event`](https://dom.spec.whatwg.org/#event) | The [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) object\'s source will no longer provide any data, either because the user revoked the permissions, or because the source device has been ejected, or because the remote peer permanently stopped sending data. |
+
+The following events fire on [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) objects:
+
+| Event name | Interface | Fired when\... |
+|----|----|----|
+| devicechange | [`DeviceChangeEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent) | The set of media devices, available to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent), has changed. The current list of devices is available in the [`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-devices) attribute. |
+
+## 9. Enumerating Local Media Devices {#x9-enumerating-local-media-devices}
+
+This section describes an API that the script can use to query the User Agent about connected media input and output devices (for example a web camera or a headset).
+
+### 9.1 `Navigator` Interface Extensions {#x9-1-navigator-interface-extensions}
+
+Each [`Window`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window) has an associated `MediaDevices`, which is a [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object. Upon creation of the [`Window`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window) object, its [associated `MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-associated-mediadevices) *MUST* be set to a newly [created MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-create-a-mediadevices) object with the [`Window`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window) object\'s [relevant realm](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-realm).
+
+``` webidl
+WebIDLpartial interface Navigator {
+  [SameObject, SecureContext] readonly attribute MediaDevices mediaDevices;
+};
+```
+
+#### Attributes {#attributes-3}
+
+`mediaDevices` of type [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-mediadevices), readonly
+
+: Return [this](https://webidl.spec.whatwg.org/#this)\'s [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-associated-mediadevices).
+
+### 9.2 [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) {#x9-2-mediadevices}
+
+The `MediaDevices` object is the entry point to the API used to examine and get access to media devices available to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).
+
+To create a MediaDevices object, given `realm`, run the following steps:
+
+1.  Let `mediaDevices` be a new [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object in `realm`, initalized with the following internal slots:
+
+    - \[\[devicesLiveMap\]\], initialized to an empty [map](https://infra.spec.whatwg.org/#ordered-map).
+
+    - \[\[devicesAccessibleMap\]\], initialized to an empty [map](https://infra.spec.whatwg.org/#ordered-map).
+
+    - \[\[kindsAccessibleMap\]\], initialized to an empty [map](https://infra.spec.whatwg.org/#ordered-map).
+
+    - \[\[storedDeviceList\]\], initialized to a [list](https://infra.spec.whatwg.org/#list) of all media input and output devices available to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).
+
+    - \[\[canExposeCameraInfo\]\], initialized to `false`.
+
+    - \[\[canExposeMicrophoneInfo\]\], initialized to `false`.
+
+    - \[\[mediaStreamTrackSources\]\], initialized to an empty [set](https://infra.spec.whatwg.org/#ordered-set).
+
+2.  Let `settings` be `mediaDevices`\'s [relevant settings object](https://html.spec.whatwg.org/multipage/webappapis.html#relevant-settings-object).
+
+3.  For each kind of device, `kind`, that [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices).[`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` exposes, run the following step:
+
+    1.  Set `mediaDevices`.[`[[kindsAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kindsaccessiblemap)`[kind]` to either `true` if the [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) of the permission associated with `kind` (e.g. [`"camera"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-camera), [`"microphone"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-microphone)) for `settings` is \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\", or to `false` otherwise.
+
+4.  For each individual device that [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices).[`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` exposes, using the device\'s deviceId, `deviceId`, run the following step:
+
+    1.  Set `mediaDevices`.[`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)`[deviceId]` to `false`, and set `mediaDevices`.[`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)`[deviceId]` to either `true` if the [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) of the permission associated with the device's kind and `deviceId` for `settings`, is \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\", or to `false` otherwise.
+
+5.  Return `mediaDevices`.
+
+For each kind of device, `kind`, that [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` exposes, [whenever a transition occurs of the permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) of the permission associated with `kind` for `mediaDevices`\'s [relevant settings object](https://html.spec.whatwg.org/multipage/webappapis.html#relevant-settings-object), run the following steps:
+
+1.  If the transition is to \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\" from another value, then set `mediaDevices`.[`[[kindsAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kindsaccessiblemap)`[kind]` to `true`.
+
+2.  If the transition is from \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\" to another value, then set `mediaDevices`.[`[[kindsAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kindsaccessiblemap)`[kind]` to `false`.
+
+For each device that [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` exposes, whenever a transition occurs of the [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) of the permission associated with the device\'s kind and the device\'s deviceId, `deviceId`, for `mediaDevices`\'s [relevant settings object](https://html.spec.whatwg.org/multipage/webappapis.html#relevant-settings-object), run the following steps:
+
+1.  If the transition is to \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\" from another value, then set `mediaDevices`.[`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)`[deviceId]` to `true`, if it isn't already `true`.
+
+2.  If the transition is from \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\" to another value, and the device is currently [stopped](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped), then set `mediaDevices`.[`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)`[deviceId]` to `false`.
+
+When new media input and/or output devices are made available to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent), or any available input and/or output device becomes unavailable, or the system default for input and/or output devices of a [`MediaDeviceKind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevicekind) changed, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following device change notification steps for each [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object, `mediaDevices`, for which [device enumeration can proceed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-enumeration-can-proceed) is `true`, but for no other [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object:
+
+1.  Let `lastExposedDevices` be the result of [creating a list of device info objects](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-list-of-device-info-objects) with `mediaDevices` and `mediaDevices`.[`[[storedDeviceList]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-storeddevicelist).
+
+2.  Let `deviceList` be the list of all media input and/or output devices available to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).
+
+3.  Let `newExposedDevices` be the result of [creating a list of device info objects](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-list-of-device-info-objects) with `mediaDevices` and `deviceList`.
+
+4.  If the [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) objects in `newExposedDevices` match those in `lastExposedDevices` and have the same order, then abort these steps.
+
+    Note
+
+    Due to the [`enumerateDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices) algorithm, the above step limits firing the [devicechange](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediadevices-devicechange) event to documents [allowed to use](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use) [`enumerateDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices) to enumerate devices of a particular [`MediaDeviceKind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevicekind).
+
+5.  Set `mediaDevices`.[`[[storedDeviceList]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-storeddevicelist) to `deviceList`.
+
+6.  Queue a task that [fires an event](https://dom.spec.whatwg.org/#concept-event-fire) named [`devicechange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediadevices-devicechange), using the [`DeviceChangeEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent) constructor with [`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeeventinit-devices) initialized to `newExposedDevices`, at `mediaDevices`.
+
+    The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* combine firing multiple events into firing one event when several events are due or when multiple devices are added or removed at the same time, e.g. a camera with a microphone.
+
+Additionally, if a [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object that was traversed comes to meet the [device enumeration can proceed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-enumeration-can-proceed) criteria later (e.g. [comes into view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view)), the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* execute the [device change notification steps](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-device-change-notification-steps) on the [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object at that time.
+
+Note
+
+These events are potentially triggered simultaneously on documents of different origins. [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* add fuzzing on the timing of events to avoid cross-origin activity correlation.[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+``` webidl
+WebIDL[Exposed=Window, SecureContext]
+interface MediaDevices : EventTarget {
+  attribute EventHandler ondevicechange;
+  Promise<sequence<MediaDeviceInfo>> enumerateDevices();
+};
+```
+
+#### Attributes {#attributes-4}
+
+`ondevicechange` of type [`EventHandler`](https://html.spec.whatwg.org/multipage/webappapis.html#eventhandler)
+
+: The event type of this event handler is [devicechange](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediadevices-devicechange).
+
+#### Methods {#methods-1}
+
+`enumerateDevices`
+
+: Collects information about the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)\'s available media input and output devices.
+
+  This method returns a promise. The promise will be [fulfilled](https://webidl.spec.whatwg.org/#upon-fulfillment) with a sequence of [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) objects representing the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)\'s available media input and output devices if enumeration is successful.
+
+  Elements of this sequence that represent input devices will be of type [`InputDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-inputdeviceinfo) which extends [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo).
+
+  Camera and microphone sources *SHOULD* be enumerable. Specifications that add additional types of source will provide recommendations about whether the source type should be enumerable.
+
+  When the [`enumerateDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices)`()` method is called, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) must run the following steps:
+
+  1.  Let `p` be a new promise.
+
+  2.  Let `proceed` be the result of [device enumeration can proceed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-enumeration-can-proceed) with [this](https://webidl.spec.whatwg.org/#this).
+
+  3.  Let `mediaDevices` be [this](https://webidl.spec.whatwg.org/#this).
+
+  4.  Run the following steps in parallel:
+
+      1.  While `proceed` is `false`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* wait to proceed to the next step until a task queued to set `proceed` to the result of [device enumeration can proceed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-enumeration-can-proceed) with `mediaDevices`, would set `proceed` to `true`.
+
+      2.  Let `resultList` be the result of [creating a list of device info objects](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-list-of-device-info-objects) with `mediaDevices` and `mediaDevices`.[`[[storedDeviceList]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-storeddevicelist).
+
+      3.  [resolve](https://webidl.spec.whatwg.org/#resolve) `p` with `resultList`.
+
+  5.  Return `p`.
+
+  To perform creating a list of device info objects, given `mediaDevices` and `deviceList`, run the following steps:
+
+  1.  Let `resultList` be an empty list.
+
+  2.  Let `microphoneList`, `cameraList` and `otherDeviceList` be empty lists.
+
+  3.  Let `document` be `mediaDevices`\'s [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window).
+
+  4.  Run the following sub steps for each discovered device in `deviceList`, `device`:
+
+      1.  If `device` is not a microphone, or `document` is not [allowed to use](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use) the feature identified by [`"microphone"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-microphone), abort these sub steps and continue with the next device (if any).
+
+      2.  Let `deviceInfo` be the result of [creating a device info object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-device-info-object) to represent `device`, with `mediaDevices`.
+
+      3.  If `device` is the system default microphone, prepend `deviceInfo` to `microphoneList`. Otherwise, append `deviceInfo` to `microphoneList`.
+
+  5.  Run the following sub steps for each discovered device in `deviceList`, `device`:
+
+      1.  If `device` is not a camera, or `document` is not [allowed to use](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use) the feature identified by [`"camera"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-camera), abort these sub steps and continue with the next device (if any).
+
+      2.  Let `deviceInfo` be the result of [creating a device info object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-device-info-object) to represent `device`, with `mediaDevices`.
+
+      3.  If `device` is the system default camera, prepend `deviceInfo` to `cameraList`. Otherwise, append `deviceInfo` to `cameraList`.
+
+  6.  If [microphone information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#microphone-information-can-be-exposed) on `mediaDevices` is `false`, truncate `microphoneList` to its first item.
+
+  7.  If [camera information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#camera-information-can-be-exposed) on `mediaDevices` is `false`, truncate `cameraList` to its first item.
+
+  8.  Run the following sub steps for each discovered device in `deviceList`, `device`:
+
+      1.  If `device` is a microphone or `device` is a camera, abort these sub steps and continue with the next device (if any).
+
+      2.  Run the [exposure decision algorithm for devices other than camera and microphone](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-exposure-decision-non-camera-microphone), with `device`, `microphoneList`, `cameraList` and `mediaDevices` as input. If the result of this algorithm is `false`, abort these sub steps and continue with the next device (if any).
+
+      3.  Let `deviceInfo` be the result of [creating a device info object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-device-info-object) to represent `device`, with `mediaDevices`.
+
+      4.  Append `deviceInfo` to `otherDeviceList`.
+
+      5.  If `device` is the system default audio output, run the following sub steps:
+
+          1.  Let `defaultAudioOutputInfo` be the result of [creating a device info object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-device-info-object) to represent `device`, with `mediaDevices`.
+
+          2.  Set `defaultAudioOutputInfo`\'s [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) to \"default\".
+
+          3.  The user agent *SHOULD* update `defaultAudioOutputInfo`\'s [`label`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-label) to make it explicit that this is the system default audio output.
+
+          4.  Prepend `defaultAudioOutputInfo` to `otherDeviceList`.
+
+  9.  Append to `resultList` all devices of `microphoneList` in order.
+
+  10. Append to `resultList` all devices of `cameraList` in order.
+
+  11. Append to `resultList` all devices of `otherDeviceList` in order.
+
+  12. Return `resultList`.
+
+  Since this method returns persistent information across browsing sessions and origins via the availability of media capture devices, it adds to the fingerprinting surface exposed by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+  As long as the [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window) did not capture, this method will limit exposure to two bits of information: whether there is a camera and whether there is a microphone. A [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) may mitigate this by pretending the system has a camera and a microphone, for instance until the [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window) calls [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` with constraints deemed reasonable.[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+  After the [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window) started capture, it provides additional persistent cross-origin information via the list of all media capture devices, including their grouping and human readable labels associated with the capture devices, which further adds to the fingerprinting surface.[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+  A [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) may limit exposure by sanitizing device labels. This could for instance mean removing user names found in labels, but keeping device manufacturer or model information. It is important that the sanitized labels allow users to identify the corresponding devices.[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+#### 9.2.1 Access control model {#x9-2-1-access-control-model}
+
+The algorithm described above means that the access to media device information depends on whether or not the [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window) did capture.
+
+For camera and microphone devices, if the [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window) did not capture (i.e. [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` was not called or never resolved successfully), the [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) object will contain a valid value for [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind) but empty strings for [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid), [`label`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-label), and [`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid). Additionally, at most one device of each [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind) will be listed in [`enumerateDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices)`()` result.
+
+Otherwise, the `MediaDeviceInfo` object will contain meaningful values for [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid), [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind), [`label`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-label), and [`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid). All available devices are listed in [`enumerateDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices)`()` result.
+
+To perform creating a device info object to represent a discovered device, `device`, given `mediaDevices`, run the following steps:
+
+1.  Let `deviceInfo` be a new [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) object to represent `device`.
+
+2.  Initialize `deviceInfo`.[`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind) for `device`.
+
+3.  If `deviceInfo`.[`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind) is equal to \"videoinput\" and [camera information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#camera-information-can-be-exposed) on `mediaDevices` is `false`, return `deviceInfo`.
+
+4.  If `deviceInfo`.[`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind) is equal to \"audioinput\" and [microphone information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#microphone-information-can-be-exposed) on `mediaDevices` is `false`, return `deviceInfo`.
+
+5.  Initialize `deviceInfo`.[`label`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-label) for `device`.
+
+6.  If a stored [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) exists for `device`, initialize `deviceInfo`.[`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) to that value. Otherwise, let `deviceInfo`.[`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) be a newly generated unique identifier as described under [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid).
+
+7.  If `device` belongs to the same physical device as a device already represented for `document`, initialize `deviceInfo`.[`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid) to the [`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid) value of the existing [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) object. Otherwise, let `deviceInfo`.[`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid) be a newly generated unique identifier as described under [`groupId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid).
+
+8.  Return `deviceInfo`
+
+#### 9.2.2 Device information exposure {#x9-2-2-device-information-exposure}
+
+To perform a device enumeration can proceed check, given `mediaDevices`, run the following steps:
+
+1.  The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* return `true` if [device information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-information-can-be-exposed) on `mediaDevices`.
+
+2.  Return the result of [is in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view) with `mediaDevices`.
+
+To perform a device information can be exposed check, given `mediaDevices`, run the following steps:
+
+1.  If [camera information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#camera-information-can-be-exposed) on `mediaDevices`, return `true`.
+
+2.  If [microphone information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#microphone-information-can-be-exposed) on `mediaDevices`, return `true`.
+
+3.  Return `false`.
+
+To perform a camera information can be exposed check, given `mediaDevices`, run the following steps:
+
+1.  If any of the local devices of kind \"videoinput\" are attached to a live [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) in `mediaDevices`\'s [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window), return `true`.
+
+2.  Return `mediaDevices`.[`[[canExposeCameraInfo]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposecamerainfo).
+
+To perform a microphone information can be exposed check, given `mediaDevices`, run the following steps:
+
+1.  If any of the local devices of kind \"audioinput\" are attached to a live [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) in the [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window), return `true`.
+
+2.  Return `mediaDevices`.[`[[canExposeMicrophoneInfo]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposemicrophoneinfo).
+
+To perform an is in view check, given `mediaDevices`, run the following steps:
+
+1.  If `mediaDevices`\'s [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window) is [fully active](https://html.spec.whatwg.org/multipage/document-sequences.html#fully-active) and its [visibility state](https://html.spec.whatwg.org/multipage/interaction.html#visibility-state) is `"visible"`, return `true`. Otherwise, return `false`.
+
+To perform a has system focus check, given `mediaDevices`, run the following steps:
+
+1.  If `mediaDevices`\'s [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [navigable](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable)\'s [top-level traversable](https://html.spec.whatwg.org/multipage/document-sequences.html#top-level-traversable) has [system focus](https://html.spec.whatwg.org/multipage/#tlbc-system-focus), return `true`. Otherwise, return `false`.
+
+To perform a device exposure can be extended check, given `deviceType`, run the following steps:
+
+1.  Let `permission` be the result of reading the [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) for the descriptor whose name is `deviceType`.
+
+2.  If `permission` is \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\", return `true`.
+
+3.  If `permission` is \"[`prompt`](https://www.w3.org/TR/permissions/#dom-permissionstate-prompt)\", the User Agent *MAY* return `true` if it knows that `deviceType` access was previously granted for that origin.
+
+4.  Return `false`.
+
+#### 9.2.3 Set device information exposure {#x9-2-3-set-device-information-exposure}
+
+To set the device information exposure on `mediaDevices`, given a `requestedTypes` [set](https://infra.spec.whatwg.org/#ordered-set), and a boolean `value`, run the following steps:
+
+1.  If [`"video"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-video) is in `requestedTypes`, run the following sub-steps:
+
+    1.  Set `mediaDevices`.[`[[canExposeCameraInfo]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposecamerainfo) to `value`.
+
+    2.  If `value` is `true` and if [device exposure can be extended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-device-exposure-can-be-extended) with \"microphone\", set `mediaDevices`.[`[[canExposeMicrophoneInfo]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposemicrophoneinfo) to `true`.
+
+2.  If [`"audio"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-audio) is in `requestedTypes`, run the following sub-steps:
+
+    1.  Set `mediaDevices`.[`[[canExposeMicrophoneInfo]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposemicrophoneinfo) to `value`.
+
+    2.  If `value` is `true` and if [device exposure can be extended](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-device-exposure-can-be-extended) with \"camera\", set `mediaDevices`.[`[[canExposeCameraInfo]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposecamerainfo) to `true`.
+
+Note
+
+A [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* at any point set the device information exposure back to `false`, for instance if the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) decides to revoke device access on a given [`Document`](https://dom.spec.whatwg.org/#document).
+
+#### 9.2.4 Exposure decision algorithm for devices other than camera and microphone {#x9-2-4-exposure-decision-algorithm-for-devices-other-than-camera-and-microphone}
+
+The exposure decision algorithm for devices other than camera and microphone takes a `device`, `microphoneList`, `cameraList` and `mediaDevices` as input and returns a boolean to decide whether to expose information about `device` to the web page or not.
+
+By default, it returns `false`.
+
+Other specifications can define the algorithm for specific device types.
+
+#### 9.2.5 Context capturing state {#x9-2-5-context-capturing-state}
+
+To perform a context is capturing check for `globalObject`, run the following steps:
+
+1.  If `globalObject` is not a [`Window`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#window), then return false.
+
+2.  Let `mediaDevices` be `globalObject`\'s [associated `MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-associated-mediadevices).
+
+3.  For each `source` in `mediaDevices`.[`[[mediaStreamTrackSources]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtracksources), run the following sub steps:
+
+    1.  If `source` is [stopped](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped) or [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted-0), abort these steps.
+
+    2.  Let `deviceId` be `source`\'s device\'s deviceId.
+
+    3.  If `mediaDevices`.[`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)\[`deviceId`\] is `true`, return `true`.
+
+4.  Return `false`.
+
+Note
+
+This algorithm covers all capture tracks, including microphone, camera and display.
+
+### 9.3 Device Info {#x9-3-device-info}
+
+``` webidl
+WebIDL[Exposed=Window, SecureContext]
+interface MediaDeviceInfo {
+  readonly attribute DOMString deviceId;
+  readonly attribute MediaDeviceKind kind;
+  readonly attribute DOMString label;
+  readonly attribute DOMString groupId;
+  [Default] object toJSON();
+};
+```
+
+#### Attributes {#attributes-5}
+
+`deviceId` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: The identifier of the represented device. The device *MUST* be uniquely identified by its identifier and its [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind).
+
+  To ensure stored identifiers are recognized, the identifier *MUST* be the same in [`Document`](https://dom.spec.whatwg.org/#document)s of the [same origin](https://html.spec.whatwg.org/multipage/browsers.html#same-origin) in [top-level traversables](https://html.spec.whatwg.org/multipage/document-sequences.html#top-level-traversable). In [child navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#child-navigable), the decision of whether or not the identifier is the same across documents, *MUST* follow the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)\'s partitioning rules for storage (such as [`localStorage`](https://html.spec.whatwg.org/multipage/webstorage.html#dom-localstorage)), if any, to not interfere with mitigations for cross-site correlation. If the identifier can uniquely identify the user, then it *MUST* be un-guessable in documents from other origins to prevent the identifier from being used to correlate the same user across different origins. An identifier can be reused across origins as long as it is not tied to the user and can be guessed by other means, like the User-Agent string.
+
+  If any local devices have been attached to a live [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) in a page from this origin, or [stored permission](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stored-permissions) to access local devices has been granted to this origin, then this identifier *MUST* be persisted, except as detailed below. Unique and stable identifiers let the application save, identify the availability of, and directly request specific sources, across multiple visits.
+
+  However, as long as no local device has been attached to a live MediaStreamTrack in a page from this origin, and no [stored permission](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stored-permissions) to access local devices has been granted to this origin, then the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* clear this identifier once the last browsing session from this origin has been closed. If the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) chooses not to clear the identifier in this condition, then it *MUST* provide for the user to visibly inspect and delete the identifier, like a cookie.
+
+  Since [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) may persist across browsing sessions and to reduce its potential as a fingerprinting mechanism, [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) is to be treated as other persistent storage mechanisms such as cookies \[[COOKIES](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-cookies "HTTP State Management Mechanism")\], in that [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST NOT* persist device identifiers for sites that are blocked from using cookies, and [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* rotate per-origin device identifiers when other persistent storage are cleared.[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+`kind` of type [`MediaDeviceKind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevicekind), readonly
+
+: The kind of the represented device.
+
+`label` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: A label describing this device (for example \"External USB Webcam\"). This label is intended to allow the end user to tell the difference between devices. Applications can't assume that the label contains any specific information, such as the device type or model. If the device has no associated label, then this attribute *MUST* return the empty string.
+
+`groupId` of type [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString), readonly
+
+: The group identifier of the represented device. Two devices have the same group identifier if they belong to the same physical device. For example, the audio input and output devices representing the speaker and microphone of the same headset have the same groupId.
+
+  The group identifier *MUST* be uniquely generated for each [document](https://dom.spec.whatwg.org/#concept-document).
+
+#### Methods {#methods-2}
+
+`toJSON`
+: When called, run \[[WEBIDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-webidl "Web IDL Standard")\]\'s [default toJSON steps](https://webidl.spec.whatwg.org/#default-tojson-steps).
+
+``` webidl
+WebIDLenum MediaDeviceKind {
+  "audioinput",
+  "audiooutput",
+  "videoinput"
+};
+```
+
++-----------------------+----------------------------------------------------------------------+
+| `MediaDeviceKind` Enumeration description                                                    |
++-----------------------+----------------------------------------------------------------------+
+| `audioinput`          | Represents an audio input device; for example a microphone.          |
++-----------------------+----------------------------------------------------------------------+
+| `audiooutput`         | Represents an audio output device; for example a pair of headphones. |
++-----------------------+----------------------------------------------------------------------+
+| `videoinput`          | Represents a video input device; for example a webcam.               |
++-----------------------+----------------------------------------------------------------------+
+
+### 9.4 Input-specific Device Info {#x9-4-input-specific-device-info}
+
+The `InputDeviceInfo` interface gives access to the capabilities of the input device it represents.
+
+``` webidl
+WebIDL[Exposed=Window, SecureContext]
+interface InputDeviceInfo : MediaDeviceInfo {
+  MediaTrackCapabilities getCapabilities();
+};
+```
+
+#### Methods {#methods-3}
+
+`getCapabilities`
+
+: Returns a [`MediaTrackCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities) object describing the primary audio or video track of a device\'s [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) (according to its [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind) value), in the absence of any user-supplied constraints. These capabilities *MUST* be identical to those that would have been obtained by calling [`getCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getcapabilities)`()` on the first [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) of this type in a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) returned by `getUserMedia({deviceId: `*`id`*`})` where `id` is the value of the [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) attribute of this [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo).
+
+  If no access has been granted to any local devices and this [`InputDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-inputdeviceinfo) has been filtered with respect to unique identifying information (see above description of [`enumerateDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices)`()` result), then this method returns an empty dictionary.
+
+### 9.5 [`DeviceChangeEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent) {#x9-5-devicechangeevent}
+
+The [`devicechange`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediadevices-devicechange) event uses the [`DeviceChangeEvent`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent) interface.
+
+``` webidl
+WebIDL[Exposed=Window]
+interface DeviceChangeEvent : Event {
+  constructor(DOMString type, optional DeviceChangeEventInit eventInitDict = {});
+  [SameObject] readonly attribute FrozenArray<MediaDeviceInfo> devices;
+  [SameObject] readonly attribute FrozenArray<MediaDeviceInfo> userInsertedDevices;
+};
+```
+
+#### Constructors {#constructors-2}
+
+`constructor()`
+
+: Initialize [this](https://webidl.spec.whatwg.org/#this).[`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-devices) to the result of [creating a frozen array](https://webidl.spec.whatwg.org/#dfn-create-frozen-array) from `eventInitDict`.[`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeeventinit-devices).
+
+#### Attributes {#attributes-6}
+
+`devices` of type FrozenArray\<[`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo)\>, readonly
+
+: The [`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-devices) attribute returns an array of [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) objects representing the list of available devices at this time.
+
+`userInsertedDevices` of type FrozenArray\<[`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo)\>, readonly
+
+: The [`userInsertedDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-userinserteddevices) attribute returns an array containing only those [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) objects from [`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-devices) that the user physically inserted or activated recently and are newly exposed with this event as a result. Otherwise, an empty list is returned.
+
+  The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* include devices the user inserted or activated before [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` was called, provided this event marks their first exposure, and the user did not choose devices in [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`.
+
+  The [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) objects, if any, *MUST* also exist in [`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-devices).
+
+  Note
+
+  A user inserting a device during (or immediately ahead of) a call can be a strong signal that they wish to use the device immediately.
+
+  Applications are encouraged to rely on this attribute to disambiguate this signal from differences in [`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-devices) that might happen from changes in device information exposure.
+
+  Note
+
+  If the attribute is missing, it means that this UA has not been upgraded to implement this version of the specification.
+
+``` webidl
+WebIDLdictionary DeviceChangeEventInit : EventInit {
+  sequence<MediaDeviceInfo> devices = [];
+};
+```
+
+#### Dictionary `DeviceChangeEventInit` Members
+
+`devices` of type sequence\<[`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo)\>, defaulting to `[]`
+
+: The [`devices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeeventinit-devices) member is an array of [`MediaDeviceInfo`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) objects representing the available devices.
+
+## 10. Obtaining local multimedia content {#x10-obtaining-local-multimedia-content}
+
+This section extends [`Navigator`](https://html.spec.whatwg.org/multipage/system-state.html#navigator) and [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) with APIs to request permission to access media input devices available to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent).
+
+Alternatively, a local [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) can be captured from certain types of DOM elements, such as the video element \[[mediacapture-fromelement](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-mediacapture-fromelement "Media Capture from DOM Elements")\]. This can be useful for automated testing.
+
+### 10.1 [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) Interface Extensions {#x10-1-mediadevices-interface-extensions}
+
+Note
+
+The definition of [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-getusermedia)`()` in this section reflects two major changes from the method definition that has existed under [`Navigator`](https://html.spec.whatwg.org/multipage/system-state.html#navigator) for many months.
+
+First, the official definition for the [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` method, and the one which developers are encouraged to use, is now the one defined here under [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices). This decision reflected consensus as long as the original API remained available at [`Navigator.getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-getusermedia) under the [`Navigator`](https://html.spec.whatwg.org/multipage/system-state.html#navigator) object for backwards compatibility reasons, since the working group acknowledges that early users of these APIs have been encouraged to define getUserMedia as \"var getUserMedia = navigator.getUserMedia \|\| navigator.webkitGetUserMedia \|\| navigator.mozGetUserMedia;\" in order for their code to be functional both before and after official implementations of getUserMedia() in popular [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent). To ensure functional equivalence, the getUserMedia() method under [`Navigator`](https://html.spec.whatwg.org/multipage/system-state.html#navigator) is defined in terms of the method here.
+
+Second, the method defined here is Promises-based, while the one defined under [`Navigator`](https://html.spec.whatwg.org/multipage/system-state.html#navigator) is currently still callback-based. Developers expecting to find getUserMedia() defined under Navigator are strongly encouraged to read the detailed Note given there.
+
+The [`getSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getsupportedconstraints) method is provided to allow the application to determine which constraints the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) recognizes. Applications may need this information to use [required constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) reliably or get predictable results from combinatory logic in [advanced constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-advanced-constraints).
+
+``` webidl
+WebIDLpartial interface MediaDevices {
+  MediaTrackSupportedConstraints getSupportedConstraints();
+  Promise<MediaStream> getUserMedia(optional MediaStreamConstraints constraints = {});
+};
+```
+
+#### Methods {#methods-4}
+
+`getSupportedConstraints`
+
+: Returns a dictionary whose members are the constrainable properties known to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent). A supported constrainable property *MUST* be represented and any constrainable properties not supported by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST NOT* be present in the returned dictionary. The values returned represent what the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) implements and will not change during a browsing session.
+
+getUserMedia
+
+: Prompts the user for permission to use their Web cam or other video or audio input.
+
+  The `constraints` argument is a dictionary of type [`MediaStreamConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints).
+
+  This method returns a promise. The promise will be [fulfilled](https://webidl.spec.whatwg.org/#upon-fulfillment) with a suitable [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object if the user accepts valid tracks as described below.
+
+  The promise will be [rejected](https://webidl.spec.whatwg.org/#reject) if there is a failure in finding valid tracks or if the user denies permission, as described below.
+
+  When the `getUserMedia()` method is called, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+  1.  Let `constraints` be the method\'s first argument.
+
+  2.  Let `requestedMediaTypes` be the set of media types in `constraints` with either a dictionary value or a value of `true`.
+
+  3.  If `requestedMediaTypes` is the empty set, return a promise [rejected](https://webidl.spec.whatwg.org/#reject) with a [`TypeError`](https://webidl.spec.whatwg.org/#exceptiondef-typeerror). The word \"optional\" occurs in the WebIDL due to WebIDL rules, but the argument *MUST* be supplied in order for the call to succeed.
+
+  4.  Let `document` be the [relevant global object](https://html.spec.whatwg.org/multipage/webappapis.html#concept-relevant-global)\'s [associated `Document`](https://html.spec.whatwg.org/multipage/nav-history-apis.html#concept-document-window).
+
+  5.  If `document` is NOT [fully active](https://html.spec.whatwg.org/multipage/document-sequences.html#fully-active), return a promise [rejected](https://webidl.spec.whatwg.org/#reject) with a [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException) object whose [`name`](https://webidl.spec.whatwg.org/#dom-domexception-name) attribute has the value \"[`InvalidStateError`](https://webidl.spec.whatwg.org/#invalidstateerror)\".
+
+  6.  If `requestedMediaTypes` contains \"audio\" and `document` is not [allowed to use](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use) the feature identified by the \"microphone\" permission name, jump to the step labeled *Permission Failure* below.
+
+  7.  If `requestedMediaTypes` contains \"video\" and `document` is not [allowed to use](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use) the feature identified by the \"camera\" permission name, jump to the step labeled *Permission Failure* below.
+
+  8.  Let `mediaDevices` be [this](https://webidl.spec.whatwg.org/#this).
+
+  9.  Let `isInView` be the result of the [is in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view) algorithm.
+
+  10. Let `p` be a new promise.
+
+  11. Run the following steps in parallel:
+
+      1.  While `isInView` is `false`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* wait to proceed to the next step until a task queued to set `isInView` to the result of the [is in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view) algorithm, would set `isInView` to `true`.
+
+      2.  Let `finalSet` be an (initially) empty set.
+
+      3.  For each media type `kind` in `requestedMediaTypes`, run the following steps:
+
+          1.  For each possible configuration of each possible source device of media of type `kind`, conceive a candidate as a placeholder for an eventual [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) holding a source device and configured with a [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) comprised of its specific settings.
+
+              Call this set of candidates the `candidateSet`.
+
+              If `candidateSet` is the empty set, jump to the step labeled *NotFound Failure* below.
+
+          2.  If the value of the `kind` entry of `constraints` is `true`, set `CS` to the empty constraint set (no constraint). Otherwise, continue with `CS` set to the value of the `kind` entry of `constraints`.
+
+          3.  Remove any constrainable property inside of `CS` that are not defined for [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) objects of type `kind`. This means that audio-only constraints inside of [`"video"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-video) and video-only constraints inside of [`"audio"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-audio) are simply ignored rather than causing `OverconstrainedError`.
+
+          4.  If `CS` contains a member that is a [required constraint](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) and whose name is not in the list of [allowed required constraints for device selection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-allowed-required-constraints-for-device-selection), then [reject](https://webidl.spec.whatwg.org/#reject) `p` with a [`TypeError`](https://webidl.spec.whatwg.org/#exceptiondef-typeerror), and abort these steps.
+
+          5.  Run the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm on each candidate in `candidateSet` with `CS` as the constraint set. If the algorithm returns `undefined`, remove the candidate from `candidateSet`. This eliminates devices unable to satisfy the constraints, by verifying that at least one settings dictionary exists that satisfies the constraints.
+
+              If `candidateSet` is the empty set, let `failedConstraint` be any [required constraint](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) whose fitness distance was infinity for all settings dictionaries examined while executing the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm, or `""` if there isn\'t one, and jump to the step labeled *Constraint Failure* below.
+
+              This error gives information about what the underlying device is not capable of producing, before the user has given any authorization to any device, and can thus be used as a fingerprinting surface.[(This is a fingerprinting vector.)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/images/fingerprint.png)
+
+          6.  Read the current [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) for all candidate devices in `candidateSet` that are not attached to a live [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) in the current [`Document`](https://dom.spec.whatwg.org/#document). Remove from `candidateSet` any candidate whose device\'s permission state is \"[`denied`](https://www.w3.org/TR/permissions/#dom-permissionstate-denied)\".
+
+              If `candidateSet` is now empty, indicating that all devices of this type are in state \"[`denied`](https://www.w3.org/TR/permissions/#dom-permissionstate-denied)\", jump to the step labeled *PermissionFailure* below.
+
+          7.  Optionally, e.g., based on a previously-established user preference, for security reasons, or due to platform limitations, jump to the step labeled *Permission Failure* below.
+
+          8.  Add all candidates from `candidateSet` to `finalSet`.
+
+      4.  Let `stream` be a new and empty [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object.
+
+      5.  For each media type `kind` in `requestedMediaTypes`, run the following sub steps, preferably at the same time:
+
+          Note
+
+          [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) are encouraged to bundle concurrent requests for different kinds of media into a single user-facing permission prompt.
+
+          1.  [Request permission to use](https://www.w3.org/TR/permissions/#dfn-request-permission-to-use) a [`PermissionDescriptor`](https://www.w3.org/TR/permissions/#dom-permissiondescriptor) with its [`name`](https://www.w3.org/TR/permissions/#dom-permissiondescriptor-name) member set to the permission name associated with `kind` (e.g. [`"camera"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-camera) for [`"video"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-video), [`"microphone"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-microphone) for [`"audio"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-audio)), while considering all devices attached to a live and [same-permission](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-same-permission) [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) in the current [`Document`](https://dom.spec.whatwg.org/#document) to have permission status \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\", resulting in a set of provided media. Same-permission in this context means a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) that required the same level of permission to obtain as what is being requested (e.g. not isolated).
+
+              When asking the user's permission, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* disclose whether permission will be granted only to the device chosen, or to all devices of that `kind`.
+
+              Note
+
+              If the user never responds, this algorithm stalls on this step.
+
+          2.  If the result of the request is \"[`denied`](https://www.w3.org/TR/permissions/#dom-permissionstate-denied)\", jump to the step labeled *Permission Failure* below.
+
+      6.  Let `hasSystemFocus` be `false`.
+
+      7.  While `hasSystemFocus` is `false`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* wait to proceed to the next step until a task queued to set `hasSystemFocus` to the result of the [has system focus](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-has-system-focus) algorithm, would set `hasSystemFocus` to `true`.
+
+      8.  [Set the device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#set-device-information-exposure) on `mediaDevices` with `requestedMediaTypes` and `true`.
+
+      9.  For each media type `kind` in `requestedMediaTypes`, run the following sub steps:
+
+          1.  Let `finalCandidate` be the provided media, which *MUST* be precisely one [candidate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-candidate) of type `kind` from `finalSet`. The decision of which candidate to choose from the `finalSet` is completely up to the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) and may be determined by asking the user.
+
+              The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *SHOULD* use the value of the computed [fitness distance](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fitness-distance) from the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm as an input to the selection algorithm. However, it *MAY* also use other internally-available information about the devices, such as user preference.
+
+              Note
+
+              This means that non-[required constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) values are not guaranteed.
+
+              [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) are encouraged to default to using the user\'s primary or system default device for `kind` (when possible). [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* allow users to use any media source, including pre-recorded media files.
+
+          2.  The result of the request is \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\". If a hardware error such as an OS/program/webpage lock prevents access, remove the corresponding candidate from `finalSet`. If `finalSet` has no candidates of type `kind`, [reject](https://webidl.spec.whatwg.org/#reject) `p` with a new [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException) object whose [`name`](https://webidl.spec.whatwg.org/#dom-domexception-name) attribute has the value \"[`NotReadableError`](https://webidl.spec.whatwg.org/#notreadableerror)\" and abort these steps. Otherwise, restart these sub steps with the updated `finalSet`.
+
+              If device access fails for any reason other than those listed above, remove the corresponding candidate from `finalSet`. If `finalSet` has no candidates of type `kind`, [reject](https://webidl.spec.whatwg.org/#reject) `p` with a new [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException) object whose [`name`](https://webidl.spec.whatwg.org/#dom-domexception-name) attribute has the value \"[`AbortError`](https://webidl.spec.whatwg.org/#aborterror)\" and abort these steps. Otherwise, restart these sub steps with the updated `finalSet`.
+
+          3.  Let `grantedDevice` be `finalCandidate`\'s source device.
+
+          4.  Using `grantedDevice`\'s deviceId, `deviceId`, set `mediaDevices`.[`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)\[`deviceId`\] to `true`, if it isn't already `true`, and set `mediaDevices`.[`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)\[`deviceId`\] to `true`, if it isn't already `true`.
+
+          5.  Let `track` be the result of [creating a MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-create-a-mediastreamtrack) with `grantedDevice` and `mediaDevices`. The source of the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) *MUST NOT* change.
+
+          6.  Add `track` to `stream`\'s track set.
+
+      10. Run the [ApplyConstraints algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm) on all tracks in `stream` with the appropriate constraints. If any of them returns something other than `undefined`, let `failedConstraint` be that result and jump to the step labeled *Constraint Failure* below.
+
+      11. For each `track` in `stream`, [tie track source to `MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-tie-track-source-to-mediadevices) with `track`.[`[[Source]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source-0) and `mediaDevices`.
+
+      12. [Resolve](https://webidl.spec.whatwg.org/#resolve) `p` with `stream` and abort these steps.
+
+      13. *NotFound Failure*:
+
+          1.  If [getUserMedia specific failure is allowed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#getUserMedia-specific-failure-is-allowed) given `requestedMediaTypes` returns `false`, jump to the step labeled *Permission Failure* below.
+
+          2.  [Reject](https://webidl.spec.whatwg.org/#reject) `p` with a new [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException) object whose [`name`](https://webidl.spec.whatwg.org/#dom-domexception-name) attribute has the value \"[`NotFoundError`](https://webidl.spec.whatwg.org/#notfounderror)\".
+
+      14. *Constraint Failure*:
+
+          1.  If [getUserMedia specific failure is allowed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#getUserMedia-specific-failure-is-allowed) given `requestedMediaTypes` returns `false`, jump to the step labeled *Permission Failure* below.
+
+          2.  Let `message` be either `undefined` or an informative human-readable message, let `constraint` be `failedConstraint` if [device information can be exposed](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-information-can-be-exposed) is `true`, or `""` otherwise.
+
+          3.  [Reject](https://webidl.spec.whatwg.org/#reject) `p` with a new `OverconstrainedError` created by calling `OverconstrainedError(``constraint``, ``message``)`.
+
+      15. *Permission Failure*: [Reject](https://webidl.spec.whatwg.org/#reject) `p` with a new [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException) object whose [`name`](https://webidl.spec.whatwg.org/#dom-domexception-name) attribute has the value \"[`NotAllowedError`](https://webidl.spec.whatwg.org/#notallowederror)\".
+
+  12. Return `p`.
+
+To check whether getUserMedia specific failure is allowed, given `requestedMediaTypes`, run the following steps:
+
+1.  If `requestedMediaTypes` contains \"audio\", read the [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) for the descriptor whose name is \"microphone\". If the result of the request is \"[`denied`](https://www.w3.org/TR/permissions/#dom-permissionstate-denied)\", return `false`.
+
+2.  If `requestedMediaTypes` contains \"video\", read the [permission state](https://www.w3.org/TR/permissions/#dfn-permission-state) for the descriptor whose name is \"camera\". If the result of the request is \"[`denied`](https://www.w3.org/TR/permissions/#dom-permissionstate-denied)\", return `false`.
+
+3.  Return `true`.
+
+Note
+
+In the algorithm above, constraints are checked twice - once at device selection, and once after access approval. Time may have passed between those checks, so it is conceivable that the selected device is no longer suitable. In this case, a NotReadableError will result.
+
+The allowed required constraints for device selection contains the following constraint names: [width](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-width), [height](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-height), [aspectRatio](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-aspectratio), [frameRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-framerate), [facingMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-facingmode), [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-resizemode), [sampleRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-samplerate), [sampleSize](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-samplesize), [echoCancellation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-echocancellation), [autoGainControl](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-autogaincontrol), [noiseSuppression](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-noisesuppression), [latency](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-latency), [channelCount](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-channelcount), [deviceId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceid), [groupId](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-groupid).
+
+### 10.2 [`MediaStreamConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints) {#x10-2-mediastreamconstraints}
+
+The `MediaStreamConstraints` dictionary is used to instruct the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) what sort of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s to include in the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) returned by [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()`.
+
+``` webidl
+WebIDLdictionary MediaStreamConstraints {
+  (boolean or MediaTrackConstraints) video = false;
+  (boolean or MediaTrackConstraints) audio = false;
+};
+```
+
+#### Dictionary [`MediaStreamConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints) Members
+
+`video` of type `(`[`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)` or `[`MediaTrackConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraints)`)`, defaulting to `false`
+
+: If `true`, it requests that the returned [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) contain a video track. If a [`Constraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) structure is provided, it further specifies the nature and settings of the video Track. If `false`, the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) *MUST NOT* contain a video Track.
+
+`audio` of type `(`[`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)` or `[`MediaTrackConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraints)`)`, defaulting to `false`
+
+: If `true`, it requests that the returned [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) contain an audio track. If a [`Constraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) structure is provided, it further specifies the nature and settings of the audio Track. If `false`, the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) *MUST NOT* contain an audio Track.
+
+### 10.3 Legacy GetUserMedia interface {#x10-3-legacy-getusermedia-interface}
+
+*This section is non-normative.*
+
+Note
+
+The definition of getUserMedia() in this section reflects the call format that was originally proposed; it is only documented here for browsers that wish to retain backwards compatibility. It differs from the recommended interface in two important ways.
+
+First, the official definition for the getUserMedia() method, and the one which developers are encouraged to use, is now at [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices). This decision reflected consensus as long as the original API remained available here under the Navigator object for backwards compatibility reasons, since the working group acknowledges that early users of these APIs have been encouraged to define getUserMedia as \"var getUserMedia = navigator.getUserMedia \|\| navigator.webkitGetUserMedia \|\| navigator.mozGetUserMedia;\" in order for their code to be functional both before and after official implementations of getUserMedia() in popular browsers. To ensure functional equivalence, the getUserMedia() method here is defined in terms of the method under MediaDevices.
+
+Second, the decision to change all other callback-based methods in the specification to be based on Promises instead required that the navigator.getUserMedia() definition reflect this in its use of navigator.mediaDevices.getUserMedia(). Because navigator.getUserMedia() is now the only callback-based method remaining in the specification, there is ongoing discussion as to a) whether it still belongs in the specification, and b) if it does, whether its syntax should remain callback-based or change in some way to use Promises. Input on these questions is encouraged, particularly from developers actively using today\'s implementations of this functionality.
+
+Note that the other methods that changed from a callback-based syntax to a Promises-based syntax were not considered to have been implemented widely enough in any form to have to consider legacy usage.
+
+Implementations do not need to implement this interface in order to be considered compliant.
+
+#### 10.3.1 Interface definition {#x10-3-1-interface-definition}
+
+``` webidl
+WebIDLpartial interface Navigator {
+  [SecureContext] undefined getUserMedia(MediaStreamConstraints constraints,
+                                    NavigatorUserMediaSuccessCallback successCallback,
+                                    NavigatorUserMediaErrorCallback errorCallback);
+};
+```
+
+##### Methods {#methods-5}
+
+`getUserMedia`
+
+: Prompts the user for permission to use their Web cam or other video or audio input.
+
+  The `constraints` argument is a dictionary of type [`MediaStreamConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints).
+
+  The `successCallback` will be invoked with a suitable [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object as its argument if the user accepts valid tracks as described in [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` on [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-mediadevices).
+
+  The `errorCallback` will be invoked if there is a failure in finding valid tracks or if the user denies permission, as described in [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` on [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-mediadevices).
+
+  When the [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-getusermedia)`()` method is called, the User Agent *MUST* run the following steps:
+
+  1.  Let `constraints` be the method\'s first argument.
+
+  2.  Let `successCallback` be the callback indicated by the method\'s second argument.
+
+  3.  Let `errorCallback` be the callback indicated by the method\'s third argument.
+
+  4.  Run the steps specified by the [getUserMedia() algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) with `constraints` as the argument, and let `p` be the resulting promise.
+
+  5.  [Upon fulfillment](https://webidl.spec.whatwg.org/#upon-fulfillment) of `p` with value `stream`, run the following step:
+
+      1.  Invoke `successCallback` with `stream` as the argument.
+
+  6.  [Upon rejection](https://webidl.spec.whatwg.org/#upon-rejection) of `p` with reason `r`, run the following step:
+
+      1.  Invoke `errorCallback` with `r` as the argument.
+
+#### 10.3.2 `NavigatorUserMediaSuccessCallback` {#x10-3-2-navigatorusermediasuccesscallback}
+
+``` webidl
+WebIDLcallback NavigatorUserMediaSuccessCallback = undefined (MediaStream stream);
+```
+
+##### Callback [`NavigatorUserMediaSuccessCallback`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigatorusermediasuccesscallback) Parameters
+
+stream of type [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream)
+: [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) object representing the stream to which the user granted permission as described in the [`Navigator`](https://html.spec.whatwg.org/multipage/system-state.html#navigator).[`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-getusermedia) algorithm.
+
+#### 10.3.3 `NavigatorUserMediaErrorCallback` {#x10-3-3-navigatorusermediaerrorcallback}
+
+``` webidl
+WebIDLcallback NavigatorUserMediaErrorCallback = undefined (DOMException error);
+```
+
+##### Callback [`NavigatorUserMediaErrorCallback`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigatorusermediaerrorcallback) Parameters
+
+error of type [`DOMException`](https://webidl.spec.whatwg.org/#idl-DOMException)
+: Error in obtaining a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) as described in the failure steps of the [`Navigator`](https://html.spec.whatwg.org/multipage/system-state.html#navigator).[`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-getusermedia) algorithm.
+
+### 10.4 Implementation Suggestions {#x10-4-implementation-suggestions}
+
+*This section is non-normative.*
+
+[Best Practice 1](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#resource-reservation): Resource reservation
+
+The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) is encouraged to reserve resources when it has determined that a given call to [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` will be successful. It is preferable to reserve the resource prior to resolving the returned promise. Subsequent calls to [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` (in this page or any other) should treat the resource that was previously allocated, as well as resources held by other applications, as busy. Resources marked as busy should not be provided as sources to the current web page, unless specified by the user. Optionally, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) may choose to provide a stream sourced from a busy source but only to a page whose origin matches the owner of the original stream that is keeping the source busy.
+
+This document recommends that in the permission grant dialog or device selection interface (if one is present), the user be allowed to select any available hardware as a source for the stream requested by the page (provided the resource is able to fulfill any specified [required constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints)). Although not specifically recommended as best practice, note that some [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) may support the ability to substitute a video or audio source with local files and other media. A file picker may be used to provide this functionality to the user.
+
+This document also recommends that the user be shown all resources that are currently busy as a result of prior calls to [getUserMedia()](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) (in this page or any other page that is still alive) and be allowed to terminate that stream and utilize the resource for the current page instead. If possible in the current operating environment, it is also suggested that resources currently held by other applications be presented and treated in the same manner. If the user chooses this option, the track corresponding to the resource that was provided to the page whose stream was affected must be removed.
+
+[Best Practice 2](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stored-permissions): Stored Permission s
+
+When permission is requested for a device, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) may choose to store this permission for later use by the same origin, so that the user does not need to grant permission again at a later time. It is a [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) choice whether it offers functionality to store permission to each device separately, all devices of a given class, or all devices; the choice needs to be apparent to the user, and permission must have been granted for the entire set whose permission is being stored, e.g., to store permission to use all cameras the user must have given permission to use all cameras and not just one.
+
+As described, this specification does not dictate whether or not granting permission results in a stored permission. When permission is not stored, permission will last only until such time as all MediaStreamTracks sourced from that device have been stopped.
+
+[Best Practice 3](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#handling-devices): Handling multiple devices
+
+A [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) may contain more than one video and audio track. This makes it possible to include video from two or more webcams in a single stream object, for example. However, the current API does not allow a page to express a need for multiple video streams from independent sources.
+
+It is recommended for multiple calls to [getUserMedia()](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) from the same page to be allowed as a way for pages to request multiple discrete video and/or audio streams.
+
+Note also that if multiple [getUserMedia()](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) calls are done by a page, the order in which they request resources, and the order in which they complete, is not constrained by this specification.
+
+A single call to [getUserMedia()](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) will always return a stream with either zero or one audio tracks, and either zero or one video tracks. If a script calls [getUserMedia()](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) multiple times before reaching a stable state, this document advises the UI designer that the permission dialogs should be merged, so that the user can give permission for the use of multiple cameras and/or media sources in one dialog interaction. The constraints on each getUserMedia call can be used to decide which stream gets which media sources.
+
+[Best Practice 4](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#generating-deviceids): Generating deviceIds
+
+An efficient practice for generating a [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) is to generate a cryptographic hash from a private key + (origin or origin + top-level origin, based on the user agents\' partitioning rules) + salt + device\'s underlying (hardware) id in the driver, and present the resulting hash as an alphanumeric string. Using 32 bits or fewer for the hash is recommended, but not much lower, to avoid risk of collision.
+
+A lower-entropy alternative, at the cost of storage, is to assign the numbers 0 through 255 randomly to each new device encountered for each origin or origin + top-level origin, based on the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)\'s partitioning rules, retiring the number that hasn\'t been seen the longest if numbers run out.
+
+[Best Practice 5](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#muting-devices): Device muting initiated by [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)
+
+A track sourced by a camera or microphone may be forcibly [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) by a [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) at any time, in order to manage a user\'s privacy. However, doing so may create web compatibility issues, as well as leak information about user activity, so caution is advised.
+
+Best practice is to [mute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-mute) a camera or microphone track in the following instances:
+
+- An OS-level event for which the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) already suspends media playback globally, but JavaScript is not suspended. The rationale is users may otherwise be surprised if capture were to continue in this situation (unless they\'ve intentionally configured it this way). If the OS-level event already causes frames to stop coming in on the track, then no new information of user activity is revealed by this. Even when this is not the case, revealing that capture is ending seems like a reasonable privacy tradeoff compared to continuing capture in situations that may surprise users.
+
+- A web page not [in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view) [re-enables](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled) a track when all tracks from that source are [disabled](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled), in order to delay resumption of capture until the page [is in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view).
+
+Best practice is to [unmute](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) a camera or microphone track it previously [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted), in the following instances:
+
+- An OS-level event for which the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) already resumes media playback globally, *and* the page is visible to the user (e.g. not during a lock screen). [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) may defer such action if it determines significant time has passed that may jeopardize a user\'s awareness of the earlier capture session.
+
+- A web page comes [into view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view) and has one or more [enabled](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled) tracks that are also [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted).
+
+## 11. Constrainable Pattern {#x11-constrainable-pattern}
+
+The Constrainable pattern allows applications to inspect and adjust the properties of objects implementing it (the constrainable object). It is broken out as a separate set of definitions so that it can be referred to by other specifications. The core concept is the Capability, which consists of a constrainable property of an object and the set of its possible values, which may be specified either as a range or as an enumeration. For example, a camera might be capable of framerates (a property) between 20 and 50 frames per second (a range) and may be able to be positioned (a property) facing towards the user, away from the user, or to the left or right of the user (an enumerated set). The application can examine a constrainable property\'s supported Capabilities via the `getCapabilities()` accessor.
+
+The application can select the (range of) values it wants for an object\'s Capabilities by means of basic and/or advanced ConstraintSets and the `applyConstraints()` method. A ConstraintSet consists of the names of one or more properties of the object plus the desired value (or a range of desired values) for each property. Each of those property/value pairs can be considered to be an individual constraint. For example, the application may set a ConstraintSet containing two constraints, the first stating that the framerate of a camera be between 30 and 40 frames per second (a range) and the second that the camera should be facing the user (a specific value). How the individual constraints interact depends on whether and how they are given in the basic Constraint structure, which is a ConstraintSet with an additional \'advanced\' property, or whether they are in a ConstraintSet in the advanced list. The behavior is as follows: all \'min\', \'max\', and \'exact\' constraints in the basic Constraint structure are together treated as the [required constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints), and if it is not possible to satisfy simultaneously all of those individual constraints for the indicated property names, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* [reject](https://webidl.spec.whatwg.org/#reject) the returned promise. Otherwise, it must apply the required constraints. Next, it will consider any ConstraintSets given in the [`advanced`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints-advanced) list, in the order in which they are specified, and will try to satisfy/apply each complete ConstraintSet (i.e., all constraints in the ConstraintSet together), but will skip a ConstraintSet if and only if it cannot satisfy/apply it in its entirety. Next, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* attempt to apply, individually, any \'ideal\' constraints or a constraint given as a bare value for the property (referred to as [optional basic constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-optional-basic-constraints)). Of these properties, it *MUST* satisfy the largest number that it can, in any order. Finally, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* [resolve](https://webidl.spec.whatwg.org/#resolve) the returned promise.
+
+Note
+
+Any constraint provided via this API will only be considered if the given constrainable property is supported by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent). JavaScript application code is expected to first check, via `getSupportedConstraints()`, that all the named properties that are used are supported by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent). The reason for this is that WebIDL drops any unsupported names from the dictionary holding the constraints, so the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) does not see them and the unsupported names end up being silently ignored. This will cause confusing programming errors as the JavaScript code will be setting constraints but the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) will be ignoring them. [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) that support (recognize) the name of a required constraint but cannot satisfy it will generate an error, while [User Agents](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) that do not support the constrainable property will not generate an error.
+
+The following examples may help to understand how constraints work. The first shows a basic Constraint structure. Three constraints are given, each of which the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) will attempt to satisfy individually. Depending upon the resolutions available for this camera, it is possible that not all three constraints can be satisfied at the same time. If so, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) will satisfy two if it can, or only one if not even two constraints can be satisfied together. Note that if not all three can be satisfied simultaneously, it is possible that there is more than one combination of two constraints that could be satisfied. If so, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) will choose.
+
+[Example 1](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-1)
+
+``` text
+const stream = await navigator.mediaDevices.getUserMedia({
+  video: {
+    width: 1280,
+    height: 720,
+    aspectRatio: 3/2
+  }
+});
+```
+
+This next example adds a small bit of complexity. The ideal values are still given for width and height, but this time with minimum requirements on each as well as a minimum frameRate that must be satisfied. If it cannot satisfy the frameRate, width or height minimum it will [reject](https://webidl.spec.whatwg.org/#reject) the promise. Otherwise, it will try to satisfy the width, height, and aspectRatio target values as well and then [resolve](https://webidl.spec.whatwg.org/#resolve) the promise.
+
+[Example 2](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-2)
+
+``` text
+try {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      width: {min: 640, ideal: 1280},
+      height: {min: 480, ideal: 720},
+      aspectRatio: 3/2,
+      frameRate: {min: 20}
+    }
+  });
+} catch (error) {
+  if (error.name != "OverconstrainedError") {
+    throw error;
+  }
+  // Overconstrained. Try again with a different combination (no prompt was shown)
+}
+```
+
+This example illustrates the full control possible with the Constraints structure by adding the \'advanced\' property. In this case, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) behaves the same way with respect to the required constraints, but before attempting to satisfy the ideal values it will process the \'advanced\' list. In this example the \'advanced\' list contains two ConstraintSets. The first specifies width and height constraints, and the second specifies an aspectRatio constraint. Note that in the advanced list, these bare values are treated as \'exact\' values. This example represents the following: \"I need my video to be at least 640 pixels wide and at least 480 pixels high. My preference is for precisely 1920x1280, but if you can\'t give me that, give me an aspectRatio of 4x3 if at all possible. If even that is not possible, give me a resolution as close to 1280x720 as possible.\"
+
+[Example 3](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-3)
+
+``` text
+try {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      width: {min: 640, ideal: 1280},
+      height: {min: 480, ideal: 720},
+      frameRate: {min: 30},
+      advanced: [
+        {width: 1920, height: 1280},
+        {aspectRatio: 4/3},
+        {frameRate: {min: 50}},
+        {frameRate: {min: 40}}
+      ]
+    }
+  });
+} catch (error) {
+  if (error.name != "OverconstrainedError") {
+    throw error;
+  }
+  // Overconstrained. Try again with a different combination (no prompt was shown)
+}
+```
+
+The ordering of advanced ConstraintSets is significant. In the preceding example it is impossible to satisfy both the 1920x1280 ConstraintSet and the 4x3 aspect ratio ConstraintSet at the same time. Since the 1920x1280 occurs first in the list, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) will attempt to satisfy it first. Application authors can therefore implement a backoff strategy by specifying multiple advanced ConstraintSets for the same property. The application also specifies two more advanced ConstraintSets, the first asking for a frame rate greater than 50, the second asking for a frame rate greater than 40. If the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) is capable of setting a frame rate greater than 50, it will (and the subsequent ConstraintSet will be trivially satisfied). However, if the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) cannot set the frame rate above 50, it will skip that ConstraintSet and attempt to set the frame rate above 40. In case the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) cannot satisfy either of the two ConstraintSets, the \'min\' value in the basic ConstraintSet insists on 30 as a lower bound. In other words, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) would fail altogether if it couldn\'t get a value over 30, but would choose a value over 50 if possible, then try for a value over 40.
+
+Note that, unlike basic constraints, the constraints within a ConstraintSet in the advanced list must be satisfied together or skipped together. Thus, {width: 1920, height: 1280} is a request for that specific resolution, not a request for that width or that height. One can think of the basic constraints as requesting an \'or\' (non-exclusive) of the individual constraints, while each advanced ConstraintSet is requesting an \'and\' of the individual constraints in the ConstraintSet. An application may inspect the full set of Constraints currently in effect via the `getConstraints()` accessor.
+
+The specific value that the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) chooses for a constrainable property is referred to as a Setting. For example, if the application applies a ConstraintSet specifying that the frameRate must be at least 30 frames per second, and no greater than 40, the Setting can be any intermediate value, e.g., 32, 35, or 37 frames per second. The application can query the current settings of the object\'s constrainable properties via the [`getSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getsettings)`()` accessor.
+
+### 11.1 Interface Definition {#x11-1-interface-definition}
+
+Although this specification formally defines `ConstrainablePattern` as a WebIDL interface, it is actually a template or pattern for other interfaces and cannot be inherited directly since the return values of the methods need to be extended, something WebIDL cannot do. Thus, each interface that wishes to make use of the functionality defined here will have to provide its own copy of the WebIDL for the functions and interfaces given here. However it can refer to the semantics defined here, which will not change. See [MediaStreamTrack Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-stream-track-interface-definition) for an example of this.
+
+This pattern relies on the [constrainable object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object) defining three internal slots:
+
+1.  A \[\[Capabilities\]\] internal slot, initialized to a `Capabilities` dictionary describing the aggregate allowable values for each constrainable property exposed, as explained under [Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-capabilities), or an empty dictionary if it has none.
+
+2.  A \[\[Constraints\]\] internal slot, initialized to an empty `Constraints` dictionary.
+
+3.  A \[\[Settings\]\] internal slot, initialized to a `Settings` dictionary describing the currently active settings values for each constrainable property exposed, as explained under [Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-settings), or an empty dictionary if it has none.
+
+Template:
+
+``` webidl
+WebIDL[Exposed=Window]
+interface ConstrainablePattern {
+  Capabilities  getCapabilities();
+  Constraints   getConstraints();
+  Settings      getSettings();
+  Promise<undefined> applyConstraints(optional Constraints constraints = {});
+};
+```
+
+#### Methods {#methods-6}
+
+getCapabilities
+
+: The `getCapabilities()` method returns the dictionary of the names of the constrainable properties that the object supports. When invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* return the value of the [\[\[Capabilities\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities-0) internal slot.
+
+  Note
+
+  It is possible that the underlying hardware may not exactly map to the range defined for the constrainable property. Where this is possible, the entry *SHOULD* define how to translate and scale the hardware\'s setting onto the values defined for the property. For example, suppose that a hypothetical fluxCapacitance property ranges from -10 (min) to 10 (max), but there are common hardware devices that support only values of \"off\" \"medium\" and \"full\". The constrainable property definition might specify that for such hardware, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) should map the range value of -10 to \"off\", 10 to \"full\", and 0 to \"medium\". It might also indicate that given a ConstraintSet imposing a strict value of 3, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) should attempt to set the value of \"medium\" on the hardware, and that [`getSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getsettings)`()` should return a fluxCapacitance of 0, since that is the value defined as corresponding to \"medium\".
+
+[`getConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getconstraints)
+
+: The `getConstraints()` method returns the Constraints that were the argument to the most recent successful invocation of the [ApplyConstraints algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm) on the object, maintaining the order in which they were specified. Note that some of the advanced ConstraintSets returned may not be currently satisfied. To check which ConstraintSets are currently in effect, the application should use [`getSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getsettings). Instead of returning the exact constraints as described above, the UA *MAY* return a constraint set that has the identical effect in all situations as the applied constraints. When invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* return the value of the [\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints) internal slot.
+
+getSettings
+
+: The `getSettings()` method returns the current settings of all the constrainable properties of the object, whether they are platform defaults or have been set by the [ApplyConstraints algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm). Note that a setting is a target value that complies with constraints, and therefore may differ from measured performance at times. When invoked, the User Agent *MUST* return the value of the [\[\[Settings\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0) internal slot.
+
+applyConstraints
+
+: When the applyConstraints template method is invoked, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+  1.  Let `object` be the object on which this method was invoked.
+
+  2.  Let `newConstraints` be the argument to this method.
+
+  3.  Let `p` be a new promise.
+
+  4.  Run the following steps in parallel, maintaining the order of invocations if this method is called multiple times:
+
+      1.  Let `failedConstraint` be the result of running the [ApplyConstraints algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm) with `newConstraints` as the argument.
+
+      2.  Let `successfulSettings` be the `object`\'s current settings after the algorithm in the above step has finished.
+
+      3.  Queue a task that runs the following steps:
+
+          1.  If `failedConstraint` is not `undefined`, let `message` be either `undefined` or an informative human-readable message, [reject](https://webidl.spec.whatwg.org/#reject) `p` with a new `OverconstrainedError` created by calling `OverconstrainedError(``failedConstraint``, ``message``)`, and abort these steps. The existing constraints remain in effect in this case.
+
+          2.  Set `object`\'s [\[\[Constraints\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints) internal slot to `newConstraints` or a `Constraints` dictionary that has the identical effect in all situations as `newConstraints`.
+
+          3.  Set `object`\'s [\[\[Settings\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0) internal slot to `successfulSettings`.
+
+          4.  [resolve](https://webidl.spec.whatwg.org/#resolve) `p` with `undefined`.
+
+  5.  Return `p`.
+
+  The [ApplyConstraints algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm) for applying constraints is stated below. Here are some preliminary definitions that are used in the statement of the algorithm:
+
+  We use the term settings dictionary for the set of values that might be applied as settings to the object.
+
+  For string valued constraints, we define \"==\" below to be true if one of the values in the sequence is exactly the same as the value being compared against.
+
+  We define the fitness distance between a [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) and a constraint set `CS` as the sum, for each member (represented by a `constraintName` and `constraintValue` pair) which [exist](https://infra.spec.whatwg.org/#map-exists)s in `CS`, of the following values:
+
+  1.  If `constraintName` is not supported by the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent), the fitness distance is 0.
+
+  2.  If the constraint is required (`constraintValue` either contains one or more members named \'min\', \'max\', or \'exact\', or is itself a bare value in an advanced ConstraintSet), and the [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary)\'s `constraintName` member\'s value does not satisfy the constraint or doesn\'t [exist](https://infra.spec.whatwg.org/#map-exists), the fitness distance is positive infinity.
+
+  3.  If the constraint does not apply for this type of object, the fitness distance is 0 (that is, the constraint does not influence the fitness distance).
+
+  4.  If `constraintValue` is a boolean, but the constrainable property is not, then the fitness distance is based on whether the [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary)\'s `constraintName` member [exists](https://infra.spec.whatwg.org/#map-exists) or not, from the formula
+
+      ``` text
+      (constraintValue == exists) ? 0 : 1
+      ```
+
+  5.  If the [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary)\'s `constraintName` member does [not exist](https://infra.spec.whatwg.org/#map-exists), the fitness distance is 1.
+
+  6.  If no ideal value is specified (`constraintValue` either contains no member named \'ideal\', or, if bare values are to be treated as \'ideal\', isn\'t a bare value), the fitness distance is 0.
+
+  7.  For all positive numeric constraints (such as height, width, frameRate, aspectRatio, sampleRate and sampleSize), the fitness distance is the result of the formula
+
+      ``` text
+      (actual == ideal) ? 0 : |actual - ideal| / max(|actual|, |ideal|)
+      ```
+
+  8.  For all string, enum and boolean constraints (e.g. deviceId, groupId, facingMode, resizeMode, echoCancellation), the fitness distance is the result of the formula
+
+      ``` text
+      (actual == ideal) ? 0 : 1
+      ```
+
+  More definitions:
+
+  - We refer to each element of a ConstraintSet (other than the special term \'advanced\') as a \'constraint\' since it is intended to constrain the acceptable settings for the given property from the full list or range given in the corresponding Capability of the ConstrainablePattern object to a value that is within the range or list of values it specifies.
+  - We refer to the \"effective Capability\" C of an object O as the possibly proper subset of the possible values of C (as returned by getCapabilities) taking into consideration environmental limitations and/or restrictions placed by other constraints. For example given a ConstraintSet that constrains the aspectRatio, height, and width properties, the values assigned to any two of the properties limit the effective Capability of the third. The set of effective Capabilities may be platform dependent. For example, on a resource-limited device it may not be possible to set properties P1 and P2 both to \'high\', while on another less limited device, this may be possible.
+  - A settings dictionary, which is a set of values for the constrainable properties of an object O, satisfies ConstraintSet CS if the [fitness distance](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fitness-distance) between the set and CS is less than infinity.
+  - A set of ConstraintSets CS1\...CSn (n \>= 1) can be satisfied by an object O if it is possible to find a settings dictionary of O that satisfies CS1\...CSn simultaneously.
+  - To apply a set of ConstraintSets CS1\...CSn to object O is to choose such a sequence of values that satisfy CS1\...CSn and assign them as the settings for the properties of O.
+
+  We define the SelectSettings algorithm as follows:
+
+  1.  Each [constraint](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraint) specifies one or more values (or a range of values) for its property. A property *MAY* appear more than once in the list of \'advanced\' ConstraintSets. If an empty list has been given as the value for a constraint, it *MUST* be interpreted as if the constraint were not specified (in other words, an empty constraint == no constraint).
+
+      Note that unknown properties are discarded by WebIDL, which means that unknown/unsupported required constraints will silently disappear. To avoid this being a surprise, application authors are expected to first use the [`getSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getsupportedconstraints)`()` method as shown in the Examples below.
+
+  2.  Let `object` be the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) object on which this algorithm is applied. Let `copy` be an unconstrained copy of `object` (i.e., `copy` should behave as if it were `object` with all ConstraintSets removed.)
+
+  3.  For every possible [settings dictionary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) of `copy` compute its [fitness distance](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fitness-distance), treating bare values of properties as ideal values. Let `candidates` be the set of [settings dictionaries](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) for which the fitness distance is finite.
+
+  4.  If `candidates` is empty, return `undefined` as the result of the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm.
+
+  5.  Iterate over the \'advanced\' ConstraintSets in `newConstraints` in the order in which they were specified. For each ConstraintSet:
+      1.  compute the [fitness distance](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fitness-distance) between it and each settings dictionary in `candidates`, treating bare values of properties as exact.
+
+      2.  If the fitness distance is finite for one or more settings dictionaries in `candidates`, keep those settings dictionaries in `candidates`, discarding others.
+
+          If the fitness distance is infinite for all settings dictionaries in `candidates`, ignore this ConstraintSet.
+
+  6.  Select one settings dictionary from `candidates`, and return it as the result of the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* use one with the smallest [fitness distance](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fitness-distance), as calculated in step 3. If more than one settings dictionary have the smallest fitness distance, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) chooses one of them based on system default property values and [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) default property values.
+
+  For any property with a system default value for the selected device, the system default value *SHOULD* be used if compatible with the above algorithm. This is usually the case for properties like [sampleRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleRate) or [sampleSize](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-sampleSize). Other properties, like [echoCancellation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-echoCancellation) or [resizeMode](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-resizeMode) do not usually have system default values. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) defines its own default values for these properties. Implementors need to be cautious to select good default values since they will often have an impact on how media content is generated.
+
+  Note
+
+  It is recommended to look at existing implementations to select meaningful default values. Note that default values may differ based on the system, for instance desktop vs. mobile. At time of writing, [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) implementations tend to use the following default values, which were chosen for their suitability for using RTCPeerConnection as a sink:
+
+  1.  [width](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-width) set to 640.
+
+  2.  [height](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-height) set to 480.
+
+  3.  [frameRate](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-frameRate) set to 30.
+
+  4.  [echoCancellation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-echoCancellation) set to `true`.
+
+  To apply the ApplyConstraints algorithm to an `object`, given `newConstraints` as an argument, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* run the following steps:
+
+  1.  Let `successfulSettings` be the result of running the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm with `newConstraints` as the constraint set.
+
+  2.  If `successfulSettings` is `undefined`, let `failedConstraint` be any [required constraint](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints) whose fitness distance was infinity for all settings dictionaries examined while executing the [SelectSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings) algorithm, or `""` if there isn\'t one, and then return `failedConstraint` and abort these steps.
+
+  3.  In a single operation, remove the existing constraints from `object`, apply `newConstraints`, and apply `successfulSettings` as the current settings.
+
+  4.  Return `undefined`.
+
+  Note
+
+  If the UA [relinquished the device](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-relinquish-the-device), for instance if the track is [muted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted), applying the settings does not mean changing the device configuration. Instead, the UA will configure the device to match the track settings at the time the UA is reacquiring the device, for instance when the track gets [unmuted](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted).
+
+  Note
+
+  Any implementation that has the same result as the algorithm above is an allowed implementation. For instance, the implementation may choose to keep track of the maximum and minimum values for a setting that are OK under the constraints considered, rather than keeping track of all possible values for the setting.
+
+  Note
+
+  When picking a settings dictionary, the UA can use any information available to it. Examples of such information may be whether the selection is done as part of device selection in getUserMedia, whether the energy usage of the camera varies between the settings dictionaries, or whether using a settings dictionary will cause the device driver to apply resampling.
+
+  The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MAY* choose new settings for the constrainable properties of the object at any time. When it does so it *MUST* attempt to satisfy all current Constraints, in the manner described in the algorithm above, let `successfulSettings` be the resulting new settings, and queue a task to run the following steps:
+
+  1.  Let `object` be the [`ConstrainablePattern`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) object on which new settings for one or more constrainable properties have changed.
+
+  2.  Set `object`\'s [\[\[Settings\]\]](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0) internal slot to `successfulSettings`.
+
+An example of Constraints that could be passed into [`applyConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-applyconstraints)`()` or returned as a value of [`constraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) is below. It uses the [constrainable properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-properties) defined for camera-sourced [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack)s. In this example, all constraints are ideal values, which means results are \"best effort\" based on the user\'s specific camera:
+
+[Example 4](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-4)
+
+``` javascript
+await track.applyConstraints({
+  width: 1920,
+  height: 1080,
+  frameRate: 30,
+});
+const {width, height, frameRate} = track.getSettings();
+
+console.log(`${width}x${height}x${frameRate}`); // 1920x1080x30, or it might be e.g.
+                                                // 1280x720x30 as best effort
+```
+
+For finer control, an application can insist on an exact match, provided it\'s prepared to handle failure:
+
+[Example 5](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-5)
+
+``` javascript
+try {
+  await track.applyConstraints({
+    width: {exact: 1920},
+    height: {exact: 1080},
+    frameRate: {min: 25, ideal: 30, max: 30},
+  });
+  const {width, height, frameRate} = track.getSettings();
+
+  console.log(`${width}x${height}x${frameRate}`); // 1920x1080x25-30!
+
+} catch (error) {
+  if (error.name != "OverconstrainedError") {
+    throw error;
+  }
+  console.log(`This camera cannot produce the requested ${error.constraint}.`);
+}
+```
+
+Constraints can also be passed into [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia), not just as an initialization convenience, but to influence device selection. In this case, [inherent constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#list-of-inherent-constrainable-track-properties) are also available.
+
+Here\'s an example of using constraints to prefer a specific camera and microphone from a previous visit, with requirements on dimensions and a preference for stereo, to be applied once granted, and to help find suitable replacements in case the requested devices are no longer available (or in some user agents, overriden by the user).
+
+[Example 6](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-6)
+
+``` text
+try {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      deviceId: localStorage.camId,
+      width: {min: 800, ideal: 1024, max: 1280},
+      height: {min: 600}
+    },
+    audio: {
+      deviceId: localStorage.micId,
+      channelCount: 2
+    }
+  });
+
+  // Granted. Store deviceIds for next time
+  localStorage.camId = stream.getVideoTracks()[0].getSettings().deviceId;
+  localStorage.micId = stream.getAudioTracks()[0].getSettings().deviceId;
+
+} catch (error) {
+  if (error.name != "OverconstrainedError") {
+    throw error;
+  }
+  // Overconstrained. No suitable replacements found
+}
+```
+
+Note
+
+The above example avoids using `{exact: deviceId}`, so that browsers can use internally-available information about the devices, such as user preference or absence of a device, over the provided `deviceId`.
+
+The example also stores the `deviceId`s on every grant, in case they represent a new choice.
+
+In contrast, here\'s an example of using constraints to implement an in-content camera picker. In this case, we use `exact` and rely solely on a `deviceId` that comes from the user picking from a list of choices:
+
+[Example 7](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-7)
+
+``` javascript
+async function switchCameraTrack(freshlyChosenDeviceId, oldTrack) {
+  if (isMobile) {
+    oldTrack.stop(); // Some platforms can only open one camera at a time.
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      deviceId: {exact: freshlyChosenDeviceId}
+    }
+  });
+  const [track] = stream.getVideoTracks();
+  localStorage.camId = track.getSettings().deviceId;
+  return track;
+}
+```
+
+Here\'s an example asking for a back camera on a phone, ideally in 720p, but accepting anything close to that. Note how constraints on dimensions are specified in landscape mode:
+
+[Example 8](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-8)
+
+``` text
+async function getBackCamera() {
+  return await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: {exact: 'environment'},
+      width: 1280,
+      height: 720
+    }
+  });
+}
+```
+
+Here\'s an example of \"I want a native 16:9 resolution near 720p, but with an exact frame rate of 10 even if not natively available\". This needs to be done in two steps: One to discover the native mode, and a second step to apply the custom frame rate. This also shows how to derive constraints from current settings, which may be rotated:
+
+[Example 9](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-9)
+
+``` javascript
+async function nativeResolutionButDecimatedFrameRate() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: {
+      resizeMode: 'none', // means native resolution and frame rate
+      width: 1280,
+      height: 720,
+      aspectRatio: 16 / 9 // aspect ratios may not be exactly accurate
+    }
+  });
+  const [track] = stream.getVideoTracks();
+  let {width, height, aspectRatio} = track.getSettings();
+
+  // Constraints are in landscape, while settings may be rotated (portrait)
+  if (width < height) {
+    [width, height] = [height, width];
+    aspectRatio = 1 / aspectRatio;
+  }
+
+  await track.applyConstraints({
+    resizeMode: 'crop-and-scale',
+    width: {exact: width},
+    height: {exact: height},
+    frameRate: {exact: 10},
+    aspectRatio,
+  });
+
+  return stream;
+}
+```
+
+Note
+
+The above example assumes the [primary orientation](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-primary-orientation) is landscape.
+
+Here\'s an example showing how to use [`getSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getsupportedconstraints), for cases where a constraint being ignored due to lack of support in a user agent is not tolerated by the application:
+
+[Example 10](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-10)
+
+``` javascript
+async function getFrontCameraRes() {
+  const supports = navigator.mediaDevices.getSupportedConstraints();
+
+  for (const constraint of ["facingMode", "aspectRatio", "resizeMode"]) {
+    if (!(constraint in supports) {
+      throw new OverconstrainedError(constraint, "Not supported");
+    }
+  }
+  return await navigator.mediaDevices.getUserMedia({
+    video: {
+      facingMode: {exact: 'user'},
+      advanced: [
+        {aspectRatio: 16/9, height: 1080, resizeMode: "none"},
+        {aspectRatio: 4/3, width: 1280, resizeMode: "none"}
+      ]
+    }
+  });
+}
+```
+
+### 11.2 Constraint Types {#x11-2-constraint-types}
+
+The syntax for the specification of the set of valid inputs depends on the type of the values. In addition to the standard atomic types (boolean, long, double, DOMString), valid values include lists of any of the atomic types, plus min-max ranges, as defined below.
+
+List values *MUST* be interpreted as disjunctions. For example, if a property \'facingMode\' for a camera is defined as having valid values \[\"left\", \"right\", \"user\", \"environment\"\], this means that \'facingMode\' can have the values \"left\", \"right\", \"environment\", and \"user\". Similarly [`Constraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) restricting \'facingMode\' to \[\"user\", \"left\", \"right\"\] would mean that the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) should select a camera (or point the camera, if that is possible) so that \"facingMode\" is either \"user\", \"left\", or \"right\". This Constraint would thus request that the camera not be facing away from the user, but would allow the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) to allow the user to choose other directions.
+
+``` webidl
+WebIDLdictionary DoubleRange {
+  double max;
+  double min;
+};
+```
+
+#### Dictionary `DoubleRange` Members
+
+`max` of type [`double`](https://webidl.spec.whatwg.org/#idl-double)
+
+: The maximum valid value of this property.
+
+`min` of type [`double`](https://webidl.spec.whatwg.org/#idl-double)
+
+: The minimum value of this Property.
+
+``` webidl
+WebIDLdictionary ConstrainDoubleRange : DoubleRange {
+  double exact;
+  double ideal;
+};
+```
+
+#### Dictionary `ConstrainDoubleRange` Members
+
+`exact` of type [`double`](https://webidl.spec.whatwg.org/#idl-double)
+
+: The exact required value for this property.
+
+`ideal` of type [`double`](https://webidl.spec.whatwg.org/#idl-double)
+
+: The ideal (target) value for this property.
+
+``` webidl
+WebIDLdictionary ULongRange {
+  [Clamp] unsigned long max;
+  [Clamp] unsigned long min;
+};
+```
+
+#### Dictionary `ULongRange` Members
+
+`max` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+
+: The maximum valid value of this property.
+
+`min` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+
+: The minimum value of this property.
+
+``` webidl
+WebIDLdictionary ConstrainULongRange : ULongRange {
+  [Clamp] unsigned long exact;
+  [Clamp] unsigned long ideal;
+};
+```
+
+#### Dictionary `ConstrainULongRange` Members
+
+`exact` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+
+: The exact required value for this property.
+
+`ideal` of type [`unsigned long`](https://webidl.spec.whatwg.org/#idl-unsigned-long)
+
+: The ideal (target) value for this property.
+
+``` webidl
+WebIDLdictionary ConstrainBooleanParameters {
+  boolean exact;
+  boolean ideal;
+};
+```
+
+#### Dictionary `ConstrainBooleanParameters` Members
+
+`exact` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)
+
+: The exact required value for this property.
+
+`ideal` of type [`boolean`](https://webidl.spec.whatwg.org/#idl-boolean)
+
+: The ideal (target) value for this property.
+
+``` webidl
+WebIDLdictionary ConstrainDOMStringParameters {
+  (DOMString or sequence<DOMString>) exact;
+  (DOMString or sequence<DOMString>) ideal;
+};
+```
+
+#### Dictionary `ConstrainDOMStringParameters` Members
+
+`exact` of type `(`[`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)` or sequence<`[`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)`>)`
+
+: The exact required value for this property.
+
+`ideal` of type `(`[`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)` or sequence<`[`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString)`>)`
+
+: The ideal (target) value for this property.
+
+``` webidl
+WebIDLdictionary ConstrainBooleanOrDOMStringParameters {
+  (boolean or DOMString) exact;
+  (boolean or DOMString) ideal;
+};
+```
+
+#### Dictionary `ConstrainBooleanOrDOMStringParameters` Members
+
+`exact` of type ([`boolean`](https://webidl.spec.whatwg.org/#idl-boolean) or [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString))
+
+: The exact required value for this property.
+
+`ideal` of type ([`boolean`](https://webidl.spec.whatwg.org/#idl-boolean) or [`DOMString`](https://webidl.spec.whatwg.org/#idl-DOMString))
+
+: The ideal (target) value for this property.
+
+``` webidl
+WebIDLtypedef ([Clamp] unsigned long or ConstrainULongRange) ConstrainULong;
+```
+
+Throughout this specification, the identifier `ConstrainULong` is used to refer to the (\[Clamp\] unsigned long or ConstrainULongRange) type.
+
+``` webidl
+WebIDLtypedef (double or ConstrainDoubleRange) ConstrainDouble;
+```
+
+Throughout this specification, the identifier `ConstrainDouble` is used to refer to the (double or ConstrainDoubleRange) type.
+
+``` webidl
+WebIDLtypedef (boolean or ConstrainBooleanParameters) ConstrainBoolean;
+```
+
+Throughout this specification, the identifier `ConstrainBoolean` is used to refer to the (boolean or ConstrainBooleanParameters) type.
+
+``` webidl
+WebIDLtypedef (DOMString or
+         sequence<DOMString> or
+         ConstrainDOMStringParameters) ConstrainDOMString;
+```
+
+Throughout this specification, the identifier `ConstrainDOMString` is used to refer to the (DOMString or sequence\<DOMString\> or ConstrainDOMStringParameters) type.
+
+``` webidl
+WebIDLtypedef (boolean or DOMString or ConstrainBooleanOrDOMStringParameters) ConstrainBooleanOrDOMString;
+```
+
+Throughout this specification, the identifier `ConstrainBooleanOrDOMString` is used to refer to the (boolean or DOMString or ConstrainBooleanOrDOMStringParameters) type.
+
+### 11.3 Capabilities {#x11-3-capabilities}
+
+`Capabilities` is a dictionary containing one or more key-value pairs, where each key *MUST* be a constrainable property, and each value *MUST* be a subset of the set of values allowed for that property. The exact syntax of the value expression depends on the type of the property. The Capabilities dictionary specifies which constrainable properties that can be applied, as constraints, to the [constrainable object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object). Note that the Capabilities of a [constrainable object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object) *MAY* be a subset of the properties defined in the Web platform, with a subset of the set values for those properties. Note that Capabilities are returned from the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) to the application, and cannot be specified by the application. However, the application can control the Settings that the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) chooses for constrainable properties by means of Constraints.
+
+An example of a Capabilities dictionary is shown below. In this case, the [constrainable object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object) is a video source with a very limited set of Capabilities.
+
+[Example 11](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-11)
+
+``` text
+{
+  frameRate: {min: 1.0, max: 60.0},
+  facingMode: ['user', 'left']
+}
+```
+
+The next example below points out that capabilities for range values provide ranges for individual constrainable properties, not combinations. This is particularly relevant for video width and height, since the ranges for width and height are reported separately. In the example, if the [constrainable object](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object) can only provide 640x480 and 800x600 resolutions the relevant capabilities returned would be:
+
+[Example 12](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-12)
+
+``` text
+{
+  width: {min: 640, max: 800},
+  height: {min: 480, max: 600},
+  aspectRatio: {min: 4/3, max: 4/3}
+}
+```
+
+Note in the example above that the aspectRatio would make clear that arbitrary combination of widths and heights are not possible, although it would still suggest that more than two resolutions were available.
+
+A specification using the Constrainable Pattern should not subclass the below dictionary, but instead provide its own definition. See [`MediaTrackCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities) for an example.
+
+Template:
+
+``` webidl
+WebIDLdictionary Capabilities {};
+```
+
+### 11.4 Settings {#x11-4-settings}
+
+`Settings` is a dictionary containing one or more key-value pairs. It *MUST* contain each key returned in `getCapabilities()` for which the property is defined on the object type it\'s returned on; for instance, an audio [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) has no \"width\" property. There *MUST* be a single value for each key and the value *MUST* be a member of the set defined for that property by `getCapabilities()`. The `Settings` dictionary contains the actual values that the User Agent has chosen for the object\'s constrainable properties. The exact syntax of the value depends on the type of the property.
+
+A conforming [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* support all the constrainable properties defined in this specification.
+
+An example of a Settings dictionary is shown below. This example is not very realistic in that a [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) would actually be required to support more constrainable properties than just these.
+
+[Example 13](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-13)
+
+``` text
+{
+  frameRate: 30.0,
+  facingMode: 'user'
+}
+```
+
+A specification using the Constrainable Pattern should not subclass the below dictionary, but instead provide its own definition. See [`MediaTrackSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings) for an example.
+
+Template:
+
+``` webidl
+WebIDLdictionary Settings {};
+```
+
+### 11.5 Constraints and ConstraintSet {#x11-5-constraints-and-constraintset}
+
+Due to the limitations of WebIDL, interfaces implementing the Constrainable Pattern cannot simply subclass Constraints and ConstraintSet as they are defined here. Instead they must provide their own definitions that follow this pattern. See [MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-track-constraints) for an example of this.
+
+Template:
+
+``` webidl
+WebIDLdictionary ConstraintSet {};
+```
+
+Each member of a `ConstraintSet` corresponds to a constrainable property and specifies a subset of the property\'s valid Capability values. Applying a ConstraintSet instructs the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) to restrict the settings of the corresponding constrainable properties to the specified values or ranges of values. A given property *MAY* occur both in the basic Constraints set and in the advanced ConstraintSets list, and *MAY* occur at most once in each ConstraintSet in the advanced list.
+
+Template:
+
+``` webidl
+WebIDLdictionary Constraints : ConstraintSet {
+  sequence<ConstraintSet> advanced;
+};
+```
+
+#### 11.5.1 Dictionary `Constraints` Members {#x11-5-1-dictionary-constraints-members}
+
+`advanced` of type sequence\<[`ConstraintSet`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraintset)\>
+
+: This is the list of ConstraintSets that the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* attempt to satisfy, in order, skipping only those that cannot be satisfied. The order of these ConstraintSets is significant. In particular, when they are passed as an argument to `applyConstraints`, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* try to satisfy them in the order that is specified. Thus if advanced ConstraintSets C1 and C2 can be satisfied individually, but not together, then whichever of C1 and C2 is first in this list will be satisfied, and the other will not. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* attempt to satisfy all ConstraintSets in the list, even if some cannot be satisfied. Thus, in the preceding example, if constraint C3 is specified after C1 and C2, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) will attempt to satisfy C3 even though C2 cannot be satisfied. Note that a given property name may occur only once in each ConstraintSet but may occur in more than one ConstraintSet.
+
+## 12. Examples {#x12-examples}
+
+This sample code exposes a button. When clicked, the button is disabled and the user is prompted to offer a stream. The user can cause the button to be re-enabled by providing a stream (e.g., giving the page access to the local camera) and then disabling the stream (e.g., revoking that access).
+
+[Example 14](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-14)
+
+``` text
+<button id="startBtn">Start</button>
+<script>
+const startBtn = document.getElementById('startBtn');
+
+startBtn.onclick = async () => {
+  try {
+    startBtn.disabled = true;
+    const constraints = {
+      audio: true,
+      video: true
+    };
+
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+
+    for (const track of stream.getTracks()) {
+      track.onended = () => {
+        startBtn.disabled = stream.getTracks().some((t) => t.readyState == 'live');
+      };
+    }
+  } catch (err) {
+    console.error(err);
+  }
+};
+</script>
+```
+
+This example allows people to take photos of themselves from the local video camera. Note that the Image Capture specification \[[image-capture](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-image-capture "MediaStream Image Capture")\] provides a simpler way to accomplish this.
+
+[Example 15](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#example-15)
+
+``` text
+<script>
+window.onload = async () => {
+  const video = document.getElementById('monitor');
+  const canvas = document.getElementById('photo');
+  const shutter = document.getElementById('shutter');
+
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({video: true});
+
+    await new Promise(resolve => video.onloadedmetadata = resolve);
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    document.getElementById('splash').hidden = true;
+    document.getElementById('app').hidden = false;
+
+    shutter.onclick = () => canvas.getContext('2d').drawImage(video, 0, 0);
+  } catch (err) {
+    console.error(err);
+  }
+};
+</script>
+
+<h1>Snapshot Kiosk</h1>
+
+<section id="splash">
+  <p id="errorMessage">Loading...</p>
+</section>
+
+<section id="app" hidden>
+  <video id="monitor" autoplay></video>
+  <button id="shutter">&#x1F4F7;</button>
+  <canvas id="photo"></canvas>
+</section>
+```
+
+## 13. Permissions Integration
+
+This specification defines two [powerful features](https://www.w3.org/TR/permissions/#dfn-powerful-feature) identified by the [names](https://www.w3.org/TR/permissions/#dfn-name) `"camera"` and `"microphone"`.
+
+It defines the following types and algorithms:
+
+[permission descriptor type](https://www.w3.org/TR/permissions/#dfn-permission-descriptor-type)
+
+: ``` webidl
+  WebIDLdictionary CameraDevicePermissionDescriptor : PermissionDescriptor {
+    boolean panTiltZoom = false;
+  };
+  ```
+
+  A permission covers access to at least one device of a kind.
+
+  The semantics of the descriptor is that it queries for access to any device of that kind. Thus, if a query for the [`"camera"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-camera) permission returns \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\", the client knows that it will get access to one camera without a permission prompt, and if \"[`denied`](https://www.w3.org/TR/permissions/#dom-permissionstate-denied)\" is returned, it knows that no getUserMedia request for a camera will succeed.
+
+  If the User Agent considers permission given to some, but not all, devices of a kind, a query will return \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\".
+
+  If the User Agent considers permission denied to all devices of a kind, a query will return \"[`denied`](https://www.w3.org/TR/permissions/#dom-permissionstate-denied)\".
+
+  `{name: "camera", panTiltZoom: true}` is [stronger than](https://www.w3.org/TR/permissions/#dfn-stronger-than) `{name: "camera", panTiltZoom: false}`.
+
+  Note
+
+  A \"[`granted`](https://www.w3.org/TR/permissions/#dom-permissionstate-granted)\" permission is no guarantee that getUserMedia will succeed. It only indicates that the user will not be prompted for permission. There are many other things (such as constraints or the camera being in use) that can cause getUserMedia to fail.
+
+[permission revocation algorithm](https://www.w3.org/TR/permissions/#dfn-permission-revocation-algorithm)
+: This is the result of calling the [device permission revocation algorithm](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-device-permission-revocation-algorithm) passing [`name`](https://www.w3.org/TR/permissions/#dom-permissiondescriptor-name) as argument.
+
+## 14. Permissions Policy Integration
+
+This specification defines two [policy-controlled features](https://www.w3.org/TR/permissions-policy-1/#policy-controlled-feature) identified by the strings [`"camera"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-camera) and [`"microphone"`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-microphone). Both have a [default allowlist](https://www.w3.org/TR/permissions-policy-1/#policy-controlled-feature-default-allowlist) of `"self"`.
+
+Note
+
+A [document](https://dom.spec.whatwg.org/#concept-document)\'s [permissions policy](https://html.spec.whatwg.org/multipage/dom.html#concept-document-permissions-policy) determines whether any content in that document is allowed to use [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) to request camera or microphone respectively. If disabled in any document, no content in the document will be [allowed to use](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use) [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) to request the camera or microphone respectively. This is enforced by the [request permission to use](https://www.w3.org/TR/permissions/#dfn-request-permission-to-use) algorithm.
+
+Additionally, [`enumerateDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices) will only enumerate devices the document is [allowed to use](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#allowed-to-use).
+
+## 15. Privacy Indicator Requirements {#x15-privacy-indicator-requirements}
+
+Note
+
+This specification expresses privacy indicator requirements using algorithms from the viewpoint of a single [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) object. Implementers are encouraged to extrapolate these principles to unify presentation of indicators to cover multiple [`MediaDevices`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) objects that can co-exist on a page due to iframes.
+
+For each `kind` of device that [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` exposes,
+
+- Define `any<kind>Accessible` (e.g. `anyAudioAccessible`, `anyVideoAccessible`) as the logical OR of the [`[[kindsAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kindsaccessiblemap)`[kind]` value and all the [`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)`[deviceId]` values for devices of that kind.
+- Define any`<kind>Live` (e.g. `anyAudioLive`, `anyVideoLive`) to be the logical OR of the [`[[kindsAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kindsaccessiblemap)`[kind]` value and all the [`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)`[deviceId]` values for devices of that kind.
+
+Define `anyAccessible` to be the logical OR of all `any<kind>Accessible` values.
+
+Define `anyLive` to be the logical OR of all `any<kind>Live` values.
+
+Then the following are requirements on the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent):
+
+- The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* indicate to the user when the value of `anyAccessible` changes.
+- The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) *MUST* indicate to the user when the value of `anyLive` changes.
+- If the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) provides indication to the user per `kind`, then for each `any<kind>Accessible` value and `any<kind>Live` value, it *MUST* at minimum indicate when the value changes.
+- If the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) provides indication to the user per `device`, then for each [`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)`[deviceId]` value and [`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)`[deviceId]` value, it *MUST* at minimum indicate when the value changes.
+- Any false-to-true transition indicated *MUST* remain observable for a sufficient time that a reasonably-observant user could become aware of it. This *SHOULD* be at least 3 seconds.
+- Any of the above transition indications *MAY* be combined as long as the combined indication cannot transition to false if any of its component indications are still true.
+
+and the following are encouraged behaviors for the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent):
+
+- The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) is encouraged to provide ongoing indication of the current state of `anyAccessible`.
+- The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) is encouraged to provide ongoing indication of the current state of `anyLive` and to make any generic hardware device indicator light match.
+- If the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) provides indication to the user per `kind`, then for each any`<kind>Accessible` value and any`<kind>Live` value, it is encouraged to provide ongoing indication of the current state of the value. It is also encouraged to make any device-type-specific hardware indicator light match the corresponding any`<kind>Live` value.
+- If the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) provides indication to the user per `device`, then for each [`[[devicesAccessibleMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)`[deviceId]` value and [`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)`[deviceId]` value, it is encouraged to provide ongoing indication of the current state of the value. It is also encouraged to make any device-specific hardware indicator light match the corresponding [`[[devicesLiveMap]]`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)`[deviceId]` value.
+- Any of the above ongoing indications *MAY* be used instead of the corresponding required transition indication provided the false-to-true transition requirement is met.
+
+## 16. Privacy and Security Considerations {#x16-privacy-and-security-considerations}
+
+This section is non-normative; it specifies no new behavior, but instead summarizes information already present in other parts of the specification.
+
+This specification extends the Web platform with the ability to manage input devices for media - specifically microphones, and cameras. It also potentially allows exposure of information about other media devices, such as audio output devices (speakers and headphones), but the details of such exposure is relegated to other specifications. Capturing audio and video from the user\'s microphone and camera exposes personally-identifiable information to applications, and this specification requires obtaining explicit user consent before sharing it.
+
+Ahead of camera or microphone capture, an application (the \"drive-by web\") is only offered the ability to tell whether the user has a camera or a microphone (but not how many). The identifiers for the devices are designed to not be useful for a fingerprint that can track the user between origins, but the presence of camera or microphone ability adds two bits to the fingerprint surface. It recommends to treat the per-origin persistent identifier [`deviceId`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) as other persistent storage (e.g. cookies) are treated.
+
+Once camera or microphone capture has begun, this specification describes how to get access to, and use, media data from the devices mentioned. This data may be sensitive; advice is given that indicators should be supplied to indicate that devices are in use, but both the nature of permission and the indicators of in-use devices are platform decisions.
+
+Permission to begin capture may be given on a case-by-case basis, or be persistent. In the case of a case-by-case permission, it is important that the user be able to say \"no\" in a way that prevents the UI from blocking user interaction until permission is given - either by offering a way to say a \"persistent NO\" or by not using a modal permissions dialog.
+
+Once capture of camera or microphone has begun, the web document gains the ability to list all available media capture devices and their labels. This ability lasts until the web document is closed, and cannot be persisted. In most cases, the labels are stable across origins, and thus potentially provide a way to track a given device across time and origins.
+
+Note
+
+This specification exposes device information of devices other than those in use. This is for backwards compatibility and legacy reasons. Future specifications are advised to not use this model and instead follow best practices as described in the [device enumeration design principles](https://w3ctag.github.io/design-principles/#device-enumeration).
+
+For open web documents where capture has begun or has taken place, or for web documents that [are in view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view), the [devicechange](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediadevices-devicechange) event can end up being fired at the same time across [navigables](https://html.spec.whatwg.org/multipage/document-sequences.html#navigable) and origins each time a new media device is added or removed; user agents can mitigate the risk of correlation of browsing activity across origins by fuzzing the timing of these events, or by deferring their firing until those web documents [come into view](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view).
+
+Once a web document gains access to a media stream from a capture device, it also gains access to detailed information about the device, including its range of operating capabilities (e.g. available resolutions for a camera). These operating capabilities are for the most part persistent across browsing sessions and origins, and thus provide a way to track a given device across time and origins.
+
+Once access to a video stream from a capture device is obtained, that stream can most likely be used to fingerprint uniquely the said device (e.g. via dead pixel detection). Similarly, once access to an audio stream is obtained, that stream can most likely be used to fingerprint user location down to the level of a room or even simultaneous occupation of a room by disparate users (e.g. via analysis of ambient audio or of unique audio purposely played out of the device speaker). User-level mitigation for both audio and video consists of covering up the camera and/or microphone or revoking permission via [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) chrome controls.
+
+It is possible to use constraints so that the failure of a getUserMedia call will return information about devices on the system without prompting the user, which increases the surface available for fingerprinting. The [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) should consider limiting the rate at which failed getUserMedia calls are allowed in order to limit this additional surface.
+
+In the case of a stored persistent permission to begin capture, it is important that it is easy to find the list of granted permissions and revoke permissions that the user wishes to revoke.
+
+Once permission has been granted, the [User Agent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent) should make two things readily apparent to the user:
+
+- That the page has access to the devices for which permission is given
+- Whether or not any of the devices are presently recording (\"on air\") indicator
+
+Note
+
+Developers of sites with stored permissions should be careful that these permissions not be abused. These permissions can be revoked using the \[[permissions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#bib-permissions "Permissions")\] API.
+
+In particular, they should not make it possible to automatically send audio or video streams from authorized media devices to an end point that a third party can select.
+
+Indeed, if a site offered URLs such as `https://webrtc.example.org/?call=``user` that would automatically set up calls and transmit audio/video to `user`, it would be open for instance to the following abuse:
+
+Users who have granted stored permissions to `https://webrtc.example.org/` could be tricked to send their audio/video streams to an attacker `EvilSpy` by following a link or being redirected to `https://webrtc.example.org/?user=EvilSpy`.
+
+## 17. Extensibility {#x17-extensibility}
+
+*This section is non-normative.*
+
+Although new versions of this specification may be produced in the future, it is also expected that other standards will need to define new capabilities that build upon those in this specification. The purpose of this section is to provide guidance to creators of such extensions.
+
+Any WebIDL-defined interfaces, methods, or attributes in the specification may be extended. Two likely extension points are defining a new media type and defining a new constrainable property.
+
+### 17.1 Defining a new [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind) of media (beyond audio and video) {#x17-1-defining-a-new-kind-of-media-beyond-audio-and-video}
+
+At a minimum, defining a new media type would require
+
+- adding a new getXXXXTracks() method for the type to the [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) interface,
+- describing what a muted or disabled track of that type will render (see [4.3.1 Media Flow and Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-flow-and-life-cycle)),
+- adding the new type as an additional valid value for the [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind) attribute on the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) interface,
+- defining any constrainable properties (see [4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-properties)) that are applicable to the media type for each [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source),
+- updating how the [`HTMLMediaElement`](https://html.spec.whatwg.org/multipage/media.html#htmlmediaelement) works with a [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) containing a track of the new media type (see [6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediastreams-in-media-elements)), including adding a corollary to [audible](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-audible)/inaudible for the new media type,
+- updating [`MediaDeviceKind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevicekind) if the new type has enumerable devices,
+- updating the [`getCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getcapabilities)`()` and [`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` descriptions,
+- adding the new type to the [`MediaStreamConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints) dictionary,
+- describing any new security and/or privacy considerations (see [16. Privacy and Security Considerations](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#privacy-and-security-considerations)) introduced by the new type, and
+- if the new type requires user authorization, defining new permissions for it, including a new PermissionDescriptor name associated with the new [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind), and defining how these permissions, along with access starting and ending, as well as muting/disabling, affect any new and/or existing \"on-air\" and \"device accessible\" indicator states (see [MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#mediadevices)).
+
+Additionally, it should include updating
+
+- the [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source) definition,
+- the list of media stream [consumer](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-consumer)s,
+- the description of the [`label`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-label) attribute on the [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) interface,
+- the list of sinks (see [5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#the-model-sources-sinks-constraints-and-settings)), and
+- the best practice statements referring to video and audio (see [10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#implementation-suggestions)).
+
+It might also include
+
+- explaining how the media is expected to be used by potential [consumer](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-consumer)s, and
+- giving examples in [`MediaStreamTrackState`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackstate) of how such a track might become ended.
+
+### 17.2 Defining a new constrainable property {#x17-2-defining-a-new-constrainable-property}
+
+This will require thinking through and defining how Constraints, Capabilities, and Settings for the property (see [3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#terminology)) will work. The relevant text in [`MediaTrackSupportedConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints), [`MediaTrackCapabilities`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities), [`MediaTrackConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraints), [`MediaTrackSettings`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings), [4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-properties), and [`MediaStreamConstraints`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints) are the model to use.
+
+Creators of extension specifications are strongly encouraged to notify the specification maintainers on [the specification repository](https://github.com/w3c/mediacapture-main/issues).\
+Future versions of this specification and others created by the WebRTC Working Group will take into consideration all extensions they are aware of in an attempt to reduce potential usage conflicts.
+
+### 17.3 Defining a new sink for [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) and [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) {#x17-3-defining-a-new-sink-for-mediastreamtrack-and-mediastream}
+
+Other specs can define new sinks for [`MediaStream`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) and/or [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). At a minimum, a new consumer of a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) will need to define:
+
+- how a [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) will be consumed in the various states in which it can be, including muted and disabled (see [4.3.1 Media Flow and Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#media-flow-and-life-cycle)).
+
+### 17.4 Defining a new [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source) of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) {#x17-4-defining-a-new-source-of-mediastreamtrack}
+
+Other specs can define new sources of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack). At a minimum, a new source of [`MediaStreamTrack`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) will need to
+
+- define a new API to [create a MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-create-a-mediastreamtrack) of the relevant [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind)s from this new [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source) ([`getUserMedia`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia)`()` is dedicated to camera and microphone sources),
+- declare which constrainable properties (see [4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#constrainable-properties)), if any, are applicable to each [`kind`](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind) of media this new [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source) produces, and how they work with this source,
+- describe how and when to [set a track\'s muted state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#set-track-muted) for this [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source),
+- describe how and when to [end](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ends-nostop) tracks from this [source](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source),
+- if capture of the source is a [powerful feature](https://www.w3.org/TR/permissions/#dfn-powerful-feature) requiring [express permission](https://www.w3.org/TR/permissions/#dfn-express-permission), describe its [permissions integration](#permissions-integration) and [permissions policy integration](#permissions-policy-integration),
+- if capture of the source poses a privacy concern, describe its [privacy indicator requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#privacy-indicator-requirements).
+
+## A. Acknowledgements {#a-acknowledgements}
+
+The editors wish to thank the Working Group chairs and Team Contact, Harald Alvestrand, Stefan Håkansson, Erik Lagerway and Dominique Hazaël-Massieux, for their support. Substantial text in this specification was provided by many people including Jim Barnett, Harald Alvestrand, Travis Leithead, Josh Soref, Martin Thomson, Jan-Ivar Bruaroey, Peter Thatcher, Dominique Hazaël-Massieux, and Stefan Håkansson. Dan Burnett would like to acknowledge the significant support received from Voxeo and Aspect during the development of this specification.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-user-agent)
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-1 "§ 3. Terminology") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-2 "Reference 2")
+- [§ 4.1 Introduction](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-3 "§ 4.1 Introduction")
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-4 "§ 4.2 MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-6 "Reference 3")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-7 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-8 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-9 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-10 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-26 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-27 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-28 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-29 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-56 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-57 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-58 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-59 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-60 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-61 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-62 "Reference 15") [(16)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-75 "Reference 16") [(17)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-76 "Reference 17") [(18)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-77 "Reference 18") [(19)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-78 "Reference 19") [(20)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-79 "Reference 20") [(21)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-80 "Reference 21") [(22)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-81 "Reference 22") [(23)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-82 "Reference 23") [(24)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-83 "Reference 24") [(25)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-84 "Reference 25") [(26)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-85 "Reference 26") [(27)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-86 "Reference 27") [(28)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-118 "Reference 28") [(29)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-119 "Reference 29") [(30)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-120 "Reference 30") [(31)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-121 "Reference 31") [(32)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-122 "Reference 32") [(33)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-123 "Reference 33") [(34)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-124 "Reference 34") [(35)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-125 "Reference 35") [(36)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-126 "Reference 36") [(37)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-127 "Reference 37") [(38)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-128 "Reference 38") [(39)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-129 "Reference 39") [(40)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-130 "Reference 40")
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-11 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-12 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-13 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-14 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-15 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-16 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-17 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-18 "Reference 8")
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-19 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-20 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-21 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-22 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-23 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-24 "Reference 6")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-25 "§ 4.3.1.2 Life-cycle")
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-30 "§ 4.3.5 MediaTrackSupportedConstraints")
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-31 "§ Dictionary MediaTrackCapabilities Members")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-32 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-33 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-34 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-35 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-36 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-37 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-38 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-39 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-40 "Reference 9")
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-41 "§ 4.4 MediaStreamTrackEvent")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-42 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-43 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-44 "Reference 3")
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-45 "§ 6. MediaStreams in Media Elements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-46 "Reference 2")
+- [§ 8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-47 "§ 8. Event summary")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-48 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-49 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-50 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-51 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-52 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-53 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-54 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-55 "Reference 8")
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-63 "§ 9.2.2 Device information exposure")
+- [§ 9.2.3 Set device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-64 "§ 9.2.3 Set device information exposure") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-65 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-66 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-67 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-68 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-69 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-70 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-71 "Reference 6")
+- [§ 10. Obtaining local multimedia content](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-72 "§ 10. Obtaining local multimedia content")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-73 "§ 10.1 MediaDevices Interface Extensions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-74 "Reference 2")
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-87 "§ 10.2 MediaStreamConstraints")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-88 "§ 10.4 Implementation Suggestions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-89 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-90 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-91 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-92 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-93 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-94 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-95 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-96 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-97 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-98 "Reference 11")
+- [§ 11. Constrainable Pattern](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-99 "§ 11. Constrainable Pattern") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-100 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-101 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-102 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-103 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-104 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-105 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-106 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-107 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-108 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-109 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-110 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-111 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-112 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-113 "Reference 15") [(16)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-114 "Reference 16") [(17)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-115 "Reference 17") [(18)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-116 "Reference 18") [(19)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-117 "Reference 19")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-131 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-132 "Reference 2")
+- [§ 11.3 Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-133 "§ 11.3 Capabilities") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-134 "Reference 2")
+- [§ 11.4 Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-135 "§ 11.4 Settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-136 "Reference 2")
+- [§ 11.5 Constraints and ConstraintSet](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-137 "§ 11.5 Constraints and ConstraintSet")
+- [§ 11.5.1 Dictionary Constraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-138 "§ 11.5.1 Dictionary Constraints Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-139 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-140 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-141 "Reference 4")
+- [§ 15. Privacy Indicator Requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-142 "§ 15. Privacy Indicator Requirements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-143 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-144 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-145 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-146 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-147 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-148 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-149 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-150 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-151 "Reference 10")
+- [§ 16. Privacy and Security Considerations](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-152 "§ 16. Privacy and Security Considerations") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-153 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-user-agent-154 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source) exported
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-1 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-2 "Reference 2")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-3 "§ 4.3.1.2 Life-cycle")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-4 "§ 17.1 Defining a new kind of media (beyond audio and video)") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-5 "Reference 2")
+- [§ 17.4 Defining a new source of MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-6 "§ 17.4 Defining a new source of MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-8 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-9 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-10 "Reference 5")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings)
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-1 "§ 3. Terminology")
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-2 "§ 4.3.8 MediaTrackSettings")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-3 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-4 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-5 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities)
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-1 "§ 3. Terminology")
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-2 "§ 4.3.5 MediaTrackSupportedConstraints")
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-3 "§ 4.3.6 MediaTrackCapabilities")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-4 "§ 5. The model: sources, sinks, constraints, and settings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraint)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraint-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required-constraints)
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-1 "§ 3. Terminology")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-2 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-3 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-4 "Reference 3")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-5 "§ 10.1 MediaDevices Interface Extensions")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-6 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-8 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-11 "Reference 4")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-9 "§ 10.4 Implementation Suggestions")
+- [§ 11. Constrainable Pattern](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-constraints-10 "§ 11. Constrainable Pattern")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-optional-basic-constraints)
+
+**Referenced in:**
+
+- [§ 11. Constrainable Pattern](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-optional-basic-constraints-1 "§ 11. Constrainable Pattern")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-advanced-constraints)
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-advanced-constraints-1 "§ 3. Terminology") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-advanced-constraints-2 "Reference 2")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-advanced-constraints-3 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-constructor) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-constructor-1 "§ 4.2 MediaStream")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-track-set) exported
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-1 "§ 4.2 MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-5 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-6 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-7 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-8 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-9 "Reference 9")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-10 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-11 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-12 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-13 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-14 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-15 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-16 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-17 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-18 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-19 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-20 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-21 "Reference 12")
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-22 "§ 4.4 MediaStreamTrackEvent")
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-track-set-23 "§ 6. MediaStreams in Media Elements")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-consumer) exported
+
+**Referenced in:**
+
+- [§ 4.1 Introduction](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-consumer-1 "§ 4.1 Introduction")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-consumer-2 "§ 17.1 Defining a new kind of media (beyond audio and video)") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-consumer-3 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-active)
+
+**Referenced in:**
+
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-active-1 "§ Attributes")
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-active-2 "§ 6. MediaStreams in Media Elements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-active-3 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-active-4 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-inactive)
+
+**Referenced in:**
+
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-inactive-1 "§ 6. MediaStreams in Media Elements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-inactive-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-audible)
+
+**Referenced in:**
+
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-audible-1 "§ 6. MediaStreams in Media Elements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-audible-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-audible-3 "Reference 3")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-audible-4 "§ 17.1 Defining a new kind of media (beyond audio and video)")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stream-inaudible)
+
+**Referenced in:**
+
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-inaudible-1 "§ 6. MediaStreams in Media Elements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stream-inaudible-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-add-a-track)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-add-a-track-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-remove-a-track)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-remove-a-track-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream) exported
+
+**Referenced in:**
+
+- [§ 4.1 Introduction](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-1 "§ 4.1 Introduction") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-5 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-6 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-7 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-8 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-9 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-10 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-11 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-12 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-13 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-14 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-15 "Reference 15")
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-16 "§ 4.2 MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-17 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-18 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-19 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-20 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-21 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-22 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-23 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-24 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-25 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-26 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-27 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-28 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-29 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-30 "Reference 15") [(16)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-31 "Reference 16") [(17)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-32 "Reference 17") [(18)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-33 "Reference 18") [(19)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-34 "Reference 19") [(20)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-35 "Reference 20")
+- [§ Constructors](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-36 "§ Constructors") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-37 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-38 "Reference 3")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-39 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-40 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-41 "Reference 3")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-42 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-43 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-44 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-45 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-46 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-47 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-48 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-49 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-88 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-89 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-92 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-93 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-99 "Reference 13")
+- [§ Garbage Collection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-50 "§ Garbage Collection") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-51 "Reference 2")
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-52 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-53 "§ 4.3.1.1 Media Flow")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-54 "§ 4.3.3 Interface Definition")
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-55 "§ 4.4 MediaStreamTrackEvent")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-56 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-57 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-58 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-59 "Reference 4")
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-60 "§ 6. MediaStreams in Media Elements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-61 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-62 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-63 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-64 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-65 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-66 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-67 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-68 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-69 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-70 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-71 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-72 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-73 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-74 "Reference 15") [(16)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-75 "Reference 16") [(17)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-76 "Reference 17") [(18)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-77 "Reference 18") [(19)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-78 "Reference 19") [(20)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-79 "Reference 20") [(21)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-80 "Reference 21") [(22)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-81 "Reference 22") [(23)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-82 "Reference 23") [(24)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-83 "Reference 24") [(25)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-84 "Reference 25")
+- [§ 8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-85 "§ 8. Event summary") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-86 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-87 "Reference 3")
+- [§ 10. Obtaining local multimedia content](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-90 "§ 10. Obtaining local multimedia content")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-91 "§ 10.1 MediaDevices Interface Extensions")
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-94 "§ 10.2 MediaStreamConstraints")
+- [§ Dictionary MediaStreamConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-95 "§ Dictionary MediaStreamConstraints Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-96 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-97 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-98 "Reference 4")
+- [§ 10.3.2 NavigatorUserMediaSuccessCallback](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-100 "§ 10.3.2 NavigatorUserMediaSuccessCallback")
+- [§ Callback NavigatorUserMediaSuccessCallback Parameters](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-101 "§ Callback NavigatorUserMediaSuccessCallback Parameters") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-102 "Reference 2")
+- [§ Callback NavigatorUserMediaErrorCallback Parameters](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-103 "§ Callback NavigatorUserMediaErrorCallback Parameters")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-104 "§ 10.4 Implementation Suggestions")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-105 "§ 17.1 Defining a new kind of media (beyond audio and video)") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-106 "Reference 2")
+- [§ 17.3 Defining a new sink for MediaStreamTrack and MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-107 "§ 17.3 Defining a new sink for MediaStreamTrack and MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-108 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-constructor!overload-1) exported
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-constructor!overload-2) exported
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-id) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-id-1 "§ 4.2 MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-id-2 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-id-3 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-id-4 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-id-5 "§ Methods")
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-id-6 "§ 4.3 MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-active) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-active-1 "§ 4.2 MediaStream")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-active-2 "§ Attributes")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-onaddtrack) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-onaddtrack-1 "§ 4.2 MediaStream")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-onremovetrack) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-onremovetrack-1 "§ 4.2 MediaStream")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-getaudiotracks) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-getaudiotracks-1 "§ 4.2 MediaStream")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-getaudiotracks-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-getvideotracks) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-getvideotracks-1 "§ 4.2 MediaStream")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-getvideotracks-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-gettracks) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-gettracks-1 "§ 4.2 MediaStream")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-gettracks-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-gettrackbyid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-gettrackbyid-1 "§ 4.2 MediaStream")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-gettrackbyid-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-addtrack) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-addtrack-1 "§ 4.2 MediaStream")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-addtrack-2 "§ Attributes")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-addtrack-3 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-removetrack) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-removetrack-1 "§ 4.2 MediaStream")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-removetrack-2 "§ Attributes")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-removetrack-3 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastream-clone) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1647796506 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-clone-1 "§ 4.2 MediaStream")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastream-clone-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtrack-source-type) exported
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-mediastreamtrack-source-type-1 "§ 4.3 MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtrack-source-specific-construction-steps) exported
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-mediastreamtrack-source-specific-construction-steps-1 "§ 4.3 MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtrack-source-specific-clone-steps) exported
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-mediastreamtrack-source-specific-clone-steps-1 "§ 4.3 MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#source-stopped)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-source-stopped-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-source-stopped-2 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-source-stopped-3 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-source-stopped-4 "§ Methods")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-source-stopped-5 "§ 5. The model: sources, sinks, constraints, and settings")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-source-stopped-6 "§ 9.2 MediaDevices")
+- [§ 9.2.5 Context capturing state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-source-stopped-7 "§ 9.2.5 Context capturing state")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-create-a-mediastreamtrack)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-create-a-mediastreamtrack-1 "§ 4.3 MediaStreamTrack")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-create-a-mediastreamtrack-2 "§ Methods")
+- [§ 17.4 Defining a new source of MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-create-a-mediastreamtrack-3 "§ 17.4 Defining a new source of MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-source-0)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-0-1 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-0-2 "Reference 2")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-0-3 "§ 4.3.1.2 Life-cycle")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-0-4 "§ 4.3.4 Transferable MediaStreamTrack")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-source-0-5 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-id)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-id-1 "§ Methods")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-id-2 "§ Attributes")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-id-3 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-id-4 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kind)
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kind-1 "§ 4.2 MediaStream")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kind-2 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kind-3 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kind-4 "Reference 3")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kind-5 "§ Attributes")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kind-6 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kind-7 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-audio)
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-audio-1 "§ 4.2 MediaStream")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-audio-2 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-audio-4 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-audio-5 "Reference 3")
+- [§ 9.2.3 Set device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-audio-3 "§ 9.2.3 Set device information exposure")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-video)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-video-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-video-3 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-video-4 "Reference 3")
+- [§ 9.2.3 Set device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-video-2 "§ 9.2.3 Set device information exposure")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-label)
+
+**Referenced in:**
+
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-label-1 "§ Attributes")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-label-2 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-label-3 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-readystate)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-1 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-3 "Reference 3")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-4 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-5 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-6 "§ Attributes")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-7 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-8 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-9 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-10 "Reference 4")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-11 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-12 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-readystate-13 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-enabled)
+
+**Referenced in:**
+
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-enabled-1 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-enabled-2 "Reference 2")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-enabled-3 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-enabled-4 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted)
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-1 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-2 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-3 "§ Attributes")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-4 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-5 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-restrictable) exported
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-isdetached)
+
+**Referenced in:**
+
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-isdetached-1 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-isdetached-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-initialize-the-underlying-source)
+
+**Referenced in:**
+
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-initialize-the-underlying-source-1 "§ 4.3.4 Transferable MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-tie-track-source-to-mediadevices)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-tie-track-source-to-mediadevices-1 "§ 4.3 MediaStreamTrack")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-tie-track-source-to-mediadevices-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-stop-all-sources)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-stop-all-sources-1 "§ 4.3 MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-clone)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-clone-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-clone-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-muted) exported
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-1 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-3 "Reference 3")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-4 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-6 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-7 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-8 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-9 "Reference 6")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-10 "§ Attributes")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-11 "§ 10.4 Implementation Suggestions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-12 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-13 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-14 "Reference 4")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-15 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-muted-16 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-muted-0)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-0-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-0-2 "§ 4.3.1.1 Media Flow")
+- [§ 9.2.5 Context capturing state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-muted-0-3 "§ 9.2.5 Context capturing state")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#set-track-muted) exported
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-set-track-muted-1 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-set-track-muted-2 "Reference 2")
+- [§ 17.4 Defining a new source of MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-set-track-muted-3 "§ 17.4 Defining a new source of MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-enabled) exported
+
+**Referenced in:**
+
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-1 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-4 "Reference 4")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-5 "§ Attributes")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-6 "§ 10.4 Implementation Suggestions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-enabled-8 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-relinquish-the-device)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-relinquish-the-device-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#track-ended) exported
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-1 "§ 4.2 MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-4 "Reference 4")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-5 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-6 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-7 "Reference 3")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-8 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-9 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-10 "§ Methods")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-11 "§ 4.3.3 Interface Definition")
+- [§ 4.3.10 Garbage Collection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-track-ended-12 "§ 4.3.10 Garbage Collection")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ends-nostop) exported
+
+**Referenced in:**
+
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-ends-nostop-1 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-ends-nostop-2 "Reference 2")
+- [§ 17.4 Defining a new source of MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-ends-nostop-3 "§ 17.4 Defining a new source of MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-device-permission-revocation-algorithm)
+
+**Referenced in:**
+
+- [§ 13. Permissions Integration](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-device-permission-revocation-algorithm-1 "§ 13. Permissions Integration")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#list-of-inherent-constrainable-track-properties)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-list-of-inherent-constrainable-track-properties-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-list-of-inherent-constrainable-track-properties-2 "Reference 2")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-list-of-inherent-constrainable-track-properties-3 "§ 11.1 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack) exported
+
+**Referenced in:**
+
+- [§ 4.1 Introduction](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-1 "§ 4.1 Introduction") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-5 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-6 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-7 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-8 "Reference 8")
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-9 "§ 4.2 MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-10 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-11 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-12 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-13 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-14 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-15 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-16 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-17 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-18 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-19 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-20 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-21 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-22 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-23 "Reference 15") [(16)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-24 "Reference 16")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-25 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-26 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-27 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-28 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-29 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-30 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-31 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-32 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-33 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-73 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-74 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-75 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-76 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-77 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-78 "Reference 15") [(16)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-79 "Reference 16") [(17)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-80 "Reference 17") [(18)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-81 "Reference 18") [(19)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-82 "Reference 19") [(20)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-119 "Reference 20") [(21)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-120 "Reference 21") [(22)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-121 "Reference 22") [(23)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-122 "Reference 23") [(24)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-123 "Reference 24") [(25)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-124 "Reference 25") [(26)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-125 "Reference 26")
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-34 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-35 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-36 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-37 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-38 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-39 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-40 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-41 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-42 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-43 "Reference 10") [(11)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-44 "Reference 11") [(12)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-45 "Reference 12") [(13)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-46 "Reference 13") [(14)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-47 "Reference 14") [(15)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-48 "Reference 15") [(16)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-49 "Reference 16")
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-50 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-51 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-52 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-53 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-54 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-55 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-56 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-57 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-58 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-59 "Reference 10")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-60 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-61 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-62 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-63 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-64 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-65 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-66 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-67 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-68 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-69 "Reference 10")
+- [§ 4.3.2 Tracks and Constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-70 "§ 4.3.2 Tracks and Constraints")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-71 "§ 4.3.3 Interface Definition")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-72 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-103 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-104 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-118 "Reference 4")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-83 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-84 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-85 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-86 "Reference 4")
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-87 "§ 4.3.5 MediaTrackSupportedConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-88 "Reference 2")
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-89 "§ 4.3.6 MediaTrackCapabilities")
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-90 "§ 4.3.8 MediaTrackSettings")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-91 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-92 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-93 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-94 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-95 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-96 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-97 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-98 "Reference 8")
+- [§ 4.3.10 Garbage Collection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-99 "§ 4.3.10 Garbage Collection") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-100 "Reference 2")
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-101 "§ 4.4 MediaStreamTrackEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-102 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-105 "Reference 3")
+- [§ Dictionary MediaStreamTrackEventInit Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-106 "§ Dictionary MediaStreamTrackEventInit Members")
+- [§ 6. MediaStreams in Media Elements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-107 "§ 6. MediaStreams in Media Elements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-108 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-109 "Reference 3")
+- [§ 8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-110 "§ 8. Event summary") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-111 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-112 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-113 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-114 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-115 "Reference 6")
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-116 "§ 9.2.2 Device information exposure") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-117 "Reference 2")
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-126 "§ 10.2 MediaStreamConstraints")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-127 "§ 11.1 Interface Definition")
+- [§ 11.4 Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-128 "§ 11.4 Settings")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-129 "§ 17.1 Defining a new kind of media (beyond audio and video)") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-130 "Reference 2")
+- [§ 17.3 Defining a new sink for MediaStreamTrack and MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-131 "§ 17.3 Defining a new sink for MediaStreamTrack and MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-132 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-133 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-134 "Reference 4")
+- [§ 17.4 Defining a new source of MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-135 "§ 17.4 Defining a new source of MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-136 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-137 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-kind) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-1 "§ 4.3.3 Interface Definition")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-2 "§ Attributes")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-3 "§ Methods")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-4 "§ 17.1 Defining a new kind of media (beyond audio and video)") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-6 "Reference 3")
+- [§ 17.4 Defining a new source of MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-7 "§ 17.4 Defining a new source of MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-kind-8 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-id) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-id-1 "§ 4.2 MediaStream")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-id-2 "§ 4.3.3 Interface Definition")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-id-3 "§ Attributes")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-label) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-label-1 "§ 4.3.3 Interface Definition")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-label-2 "§ Attributes")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-label-3 "§ 17.1 Defining a new kind of media (beyond audio and video)")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-enabled) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-enabled-1 "§ 4.3.1.1 Media Flow")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-enabled-2 "§ 4.3.3 Interface Definition") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-enabled-5 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-enabled-3 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-enabled-4 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-muted) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-muted-1 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-muted-2 "Reference 2")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-muted-3 "§ 4.3.3 Interface Definition")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-muted-4 "§ Attributes")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-onmute) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-onmute-1 "§ 4.3.3 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-onunmute) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-onunmute-1 "§ 4.3.3 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-readystate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-readystate-1 "§ 4.3.1.2 Life-cycle")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-readystate-2 "§ 4.3.3 Interface Definition")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-readystate-3 "§ Attributes")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-onended) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-onended-1 "§ 4.3.3 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-clone) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-clone-1 "§ 4.3.3 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-clone-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-stop) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-stop-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-stop-2 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-stop-3 "Reference 2")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-stop-4 "§ 4.3.3 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-stop-5 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getcapabilities) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getcapabilities-1 "§ 3. Terminology")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getcapabilities-2 "§ 4.3.3 Interface Definition")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getcapabilities-3 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getcapabilities-4 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getcapabilities-5 "§ Methods")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getcapabilities-6 "§ 17.1 Defining a new kind of media (beyond audio and video)")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getconstraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getconstraints-1 "§ 4.3.3 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-getsettings) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getsettings-1 "§ 4.3.3 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getsettings-2 "§ Methods")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getsettings-3 "§ 4.3.9 Constrainable Properties")
+- [§ 11. Constrainable Pattern](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-getsettings-4 "§ 11. Constrainable Pattern")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrack-applyconstraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1220293726 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-applyconstraints-1 "§ 4.3.3 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-applyconstraints-2 "§ Methods")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-applyconstraints-3 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-applyconstraints-4 "Reference 2")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-applyconstraints-5 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-applyconstraints-6 "Reference 2")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrack-applyconstraints-7 "§ 11.1 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-must-not-be-exposed)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-must-not-be-exposed-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackstate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-297015978 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackstate-1 "§ 4.3.3 Interface Definition") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackstate-3 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackstate-2 "§ Attributes")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackstate-4 "§ 17.1 Defining a new kind of media (beyond audio and video)")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.live) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-297015978 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.live-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.live-2 "§ 4.3.1.1 Media Flow")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.live-3 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.live-4 "Reference 2")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.live-5 "§ 4.3.3 Interface Definition") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.live-6 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaStreamTrackState.ended) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-297015978 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-2 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-3 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-4 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-6 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-7 "Reference 4")
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-8 "§ 4.3.3 Interface Definition")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaStreamTrackState.ended-9 "§ 4.3.4 Transferable MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-1 "§ 4.3.5 MediaTrackSupportedConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-3 "Reference 3")
+- [§ Dictionary MediaTrackSupportedConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-4 "§ Dictionary MediaTrackSupportedConstraints Members")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-5 "§ 10.1 MediaDevices Interface Extensions")
+- [§ 17.2 Defining a new constrainable property](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-6 "§ 17.2 Defining a new constrainable property")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-width) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-width-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-height) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-height-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-aspectratio) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-aspectratio-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-framerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-framerate-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-facingmode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-facingmode-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-resizemode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-resizemode-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-samplerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-samplerate-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-samplesize) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-samplesize-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-echocancellation) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-echocancellation-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-autogaincontrol) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-autogaincontrol-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-noisesuppression) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-noisesuppression-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-latency) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-latency-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-channelcount) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-channelcount-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-deviceid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-deviceid-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-groupid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-groupid-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksupportedconstraints-backgroundblur) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-454240084 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksupportedconstraints-backgroundblur-1 "§ 4.3.5 MediaTrackSupportedConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-1 "§ 4.3.3 Interface Definition")
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-2 "§ 4.3.6 MediaTrackCapabilities") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-3 "Reference 2")
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-4 "§ Dictionary MediaTrackCapabilities Members")
+- [§ 9.4 Input-specific Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-5 "§ 9.4 Input-specific Device Info")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-6 "§ Methods")
+- [§ 11.3 Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-7 "§ 11.3 Capabilities")
+- [§ 17.2 Defining a new constrainable property](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-8 "§ 17.2 Defining a new constrainable property")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-width) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-width-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-height) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-height-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-aspectratio) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-aspectratio-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-framerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-framerate-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-facingmode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-facingmode-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-resizemode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-resizemode-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-samplerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-samplerate-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-samplesize) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-samplesize-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-echocancellation) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-echocancellation-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-autogaincontrol) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-autogaincontrol-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-noisesuppression) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-noisesuppression-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-latency) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-latency-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-channelcount) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-channelcount-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-deviceid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-deviceid-1 "§ 4.3.6 MediaTrackCapabilities") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-deviceid-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-groupid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-groupid-1 "§ 4.3.6 MediaTrackCapabilities") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-groupid-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackcapabilities-backgroundblur) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1207434445 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackcapabilities-backgroundblur-1 "§ 4.3.6 MediaTrackCapabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1990788238 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-1 "§ 4.3.3 Interface Definition") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-2 "Reference 2")
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-3 "§ 4.3.7 MediaTrackConstraints")
+- [§ Dictionary MediaTrackConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-4 "§ Dictionary MediaTrackConstraints Members")
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-5 "§ 10.2 MediaStreamConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-6 "Reference 2")
+- [§ Dictionary MediaStreamConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-7 "§ Dictionary MediaStreamConstraints Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-8 "Reference 2")
+- [§ 17.2 Defining a new constrainable property](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-9 "§ 17.2 Defining a new constrainable property")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraints-advanced) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1990788238 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraints-advanced-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-1 "§ 4.3.7 MediaTrackConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-4 "Reference 3")
+- [§ Dictionary MediaTrackConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-3 "§ Dictionary MediaTrackConstraints Members")
+- [§ Dictionary MediaTrackConstraintSet Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-5 "§ Dictionary MediaTrackConstraintSet Members")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-width) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-width-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-height) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-height-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-aspectratio) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-aspectratio-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-framerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-framerate-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-facingmode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-facingmode-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-resizemode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-resizemode-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-samplerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-samplerate-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-samplesize) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-samplesize-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-echocancellation) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-echocancellation-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-autogaincontrol) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-autogaincontrol-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-noisesuppression) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-noisesuppression-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-latency) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-latency-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-channelcount) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-channelcount-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-deviceid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-deviceid-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-groupid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-groupid-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatrackconstraintset-backgroundblur) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-600476377 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatrackconstraintset-backgroundblur-1 "§ 4.3.7 MediaTrackConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.3 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-1 "§ 4.3.3 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-2 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-3 "Reference 2")
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-4 "§ 4.3.8 MediaTrackSettings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-5 "Reference 2")
+- [§ Dictionary MediaTrackSettings Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-6 "§ Dictionary MediaTrackSettings Members")
+- [§ 11.4 Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-7 "§ 11.4 Settings")
+- [§ 17.2 Defining a new constrainable property](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-8 "§ 17.2 Defining a new constrainable property")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-width) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-width-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-height) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-height-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-aspectratio) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-aspectratio-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-framerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-framerate-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-facingmode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-facingmode-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-resizemode) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-resizemode-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-samplerate) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-samplerate-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-samplesize) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-samplesize-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-echocancellation) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-echocancellation-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-autogaincontrol) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-autogaincontrol-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-noisesuppression) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-noisesuppression-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-latency) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-latency-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-channelcount) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-channelcount-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-deviceid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-deviceid-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-groupid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-groupid-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediatracksettings-backgroundblur) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488191602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.8 MediaTrackSettings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediatracksettings-backgroundblur-1 "§ 4.3.8 MediaTrackSettings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceid)
+
+**Referenced in:**
+
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceid-1 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceid-2 "Reference 2")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceid-3 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-groupid)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-groupid-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-width)
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-width-1 "§ 4.3.9 Constrainable Properties")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-width-2 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-height)
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-height-1 "§ 4.3.9 Constrainable Properties")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-height-2 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-framerate)
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-framerate-1 "§ 4.3.9 Constrainable Properties")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-framerate-2 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-aspectratio)
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-aspectratio-1 "§ 4.3.9 Constrainable Properties")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-aspectratio-2 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-facingmode)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-facingmode-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-resizemode)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-resizemode-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#def-constraint-backgroundBlur)
+
+**Referenced in:**
+
+- [§ Dictionary MediaTrackSupportedConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-def-constraint-backgroundBlur-1 "§ Dictionary MediaTrackSupportedConstraints Members")
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-def-constraint-backgroundBlur-2 "§ Dictionary MediaTrackCapabilities Members")
+- [§ Dictionary MediaTrackConstraintSet Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-def-constraint-backgroundBlur-3 "§ Dictionary MediaTrackConstraintSet Members")
+- [§ Dictionary MediaTrackSettings Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-def-constraint-backgroundBlur-4 "§ Dictionary MediaTrackSettings Members")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-primary-orientation)
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-primary-orientation-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-primary-orientation-2 "Reference 2")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-primary-orientation-3 "§ 11.1 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1048699732 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum-user) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1048699732 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-user-1 "§ Dictionary MediaTrackCapabilities Members")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-user-2 "§ 4.3.9 Constrainable Properties")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum-environment) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1048699732 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-environment-1 "§ 4.3.9 Constrainable Properties")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum-left) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1048699732 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-left-1 "§ Dictionary MediaTrackCapabilities Members")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-left-2 "§ 4.3.9 Constrainable Properties")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videofacingmodeenum-right) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1048699732 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videofacingmodeenum-right-1 "§ 4.3.9 Constrainable Properties")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-videoresizemodeenum) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1960342920 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videoresizemodeenum-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-videoresizemodeenum-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-VideoResizeModeEnum.none) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1960342920 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-VideoResizeModeEnum.none-1 "§ Methods")
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-VideoResizeModeEnum.none-2 "§ Dictionary MediaTrackCapabilities Members")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-VideoResizeModeEnum.none-3 "§ 4.3.9 Constrainable Properties")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-VideoResizeModeEnum.cropandscale) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1960342920 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-VideoResizeModeEnum.cropandscale-1 "§ Methods")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-VideoResizeModeEnum.cropandscale-2 "§ 4.3.9 Constrainable Properties")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-samplerate)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-samplerate-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-samplesize)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-samplesize-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-echocancellation)
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-echocancellation-1 "§ 4.3.9 Constrainable Properties")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-echocancellation-2 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-autogaincontrol)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-autogaincontrol-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-noisesuppression)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-noisesuppression-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-latency)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-latency-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-channelcount)
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-channelcount-1 "§ 10.1 MediaDevices Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum-all) exported
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-all-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-all-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum-remote-only) exported
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-remote-only-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-remote-only-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-echocancellationmodeenum) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1493617290 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-1 "§ Dictionary MediaTrackCapabilities Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-2 "Reference 2")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-3 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-4 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-echocancellationmodeenum-5 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fire-a-track-event)
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-fire-a-track-event-1 "§ 4.2 MediaStream") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-fire-a-track-event-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent) exported
+
+**Referenced in:**
+
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-1 "§ 4.4 MediaStreamTrackEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-3 "Reference 3")
+- [§ Constructors](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-4 "§ Constructors")
+- [§ 8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-5 "§ 8. Event summary") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-6 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent-constructor) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1754772952 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-constructor-1 "§ 4.4 MediaStreamTrackEvent")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackevent-track) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1754772952 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-track-1 "§ 4.4 MediaStreamTrackEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-track-2 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackevent-track-3 "§ Attributes")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackeventinit) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488799090 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackeventinit-1 "§ 4.4 MediaStreamTrackEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackeventinit-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamtrackeventinit-track) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1488799090 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamtrackeventinit-track-1 "§ 4.4 MediaStreamTrackEvent")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-overconstrainederror-constructor) exported
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-overconstrainederror) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1401415340 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 7.1 OverconstrainedError Interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-overconstrainederror-1 "§ 7.1 OverconstrainedError Interface")
+- [§ 7.1.1 Constructors](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-overconstrainederror-2 "§ 7.1.1 Constructors")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-overconstrainederror-constraint) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1401415340 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 7.1 OverconstrainedError Interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-overconstrainederror-constraint-1 "§ 7.1 OverconstrainedError Interface")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-addtrack)
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastream-addtrack-1 "§ 4.2 MediaStream")
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastream-addtrack-2 "§ 4.4 MediaStreamTrackEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastream-addtrack-3 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastream-removetrack)
+
+**Referenced in:**
+
+- [§ 4.2 MediaStream](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastream-removetrack-1 "§ 4.2 MediaStream")
+- [§ 4.4 MediaStreamTrackEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastream-removetrack-2 "§ 4.4 MediaStreamTrackEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastream-removetrack-3 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-mute)
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-mute-1 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-mute-2 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-mute-3 "§ Attributes")
+- [§ 4.3.10 Garbage Collection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-mute-4 "§ 4.3.10 Garbage Collection")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-mute-5 "§ 10.4 Implementation Suggestions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-unmute)
+
+**Referenced in:**
+
+- [§ 4.3.1.1 Media Flow](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-unmute-1 "§ 4.3.1.1 Media Flow") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-unmute-2 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-unmute-3 "§ Attributes")
+- [§ 4.3.10 Garbage Collection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-unmute-4 "§ 4.3.10 Garbage Collection")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediastreamtrack-ended)
+
+**Referenced in:**
+
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-ended-1 "§ 4.3.1.2 Life-cycle")
+- [§ 4.3.10 Garbage Collection](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediastreamtrack-ended-2 "§ 4.3.10 Garbage Collection")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#event-mediadevices-devicechange)
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediadevices-devicechange-1 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediadevices-devicechange-2 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediadevices-devicechange-3 "§ Attributes")
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediadevices-devicechange-4 "§ 9.5 DeviceChangeEvent")
+- [§ 16. Privacy and Security Considerations](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-event-mediadevices-devicechange-5 "§ 16. Privacy and Security Considerations")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-associated-mediadevices)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-associated-mediadevices-1 "§ 4.3 MediaStreamTrack")
+- [§ 9.1 Navigator Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-associated-mediadevices-2 "§ 9.1 Navigator Interface Extensions")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-associated-mediadevices-3 "§ Attributes")
+- [§ 9.2.5 Context capturing state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-associated-mediadevices-4 "§ 9.2.5 Context capturing state")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-mediadevices) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1483683772 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.1 Navigator Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-mediadevices-1 "§ 9.1 Navigator Interface Extensions")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-mediadevices-2 "§ Attributes")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-mediadevices-3 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-mediadevices-4 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2019836602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-2 "§ 4.3.5 MediaTrackSupportedConstraints")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-3 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-4 "Reference 2")
+- [§ 8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-5 "§ 8. Event summary")
+- [§ 9.1 Navigator Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-6 "§ 9.1 Navigator Interface Extensions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-7 "Reference 2")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-8 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-9 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-10 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-11 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-12 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-13 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-14 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-15 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-16 "Reference 9")
+- [§ 10. Obtaining local multimedia content](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-17 "§ 10. Obtaining local multimedia content")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-18 "§ 10.1 MediaDevices Interface Extensions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-19 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-20 "Reference 3")
+- [§ 10.3 Legacy GetUserMedia interface](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-21 "§ 10.3 Legacy GetUserMedia interface")
+- [§ 15. Privacy Indicator Requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-22 "§ 15. Privacy Indicator Requirements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-23 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-create-a-mediadevices)
+
+**Referenced in:**
+
+- [§ 9.1 Navigator Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-create-a-mediadevices-1 "§ 9.1 Navigator Interface Extensions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-deviceslivemap)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-2 "§ 4.3.1.2 Life-cycle")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-3 "§ 9.2 MediaDevices")
+- [§ 9.2.5 Context capturing state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-4 "§ 9.2.5 Context capturing state")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-5 "§ Methods")
+- [§ 15. Privacy Indicator Requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-6 "§ 15. Privacy Indicator Requirements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-8 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-deviceslivemap-9 "Reference 4")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-devicesaccessiblemap)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-1 "§ 4.3 MediaStreamTrack")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-2 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-3 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-4 "Reference 3")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-5 "§ Methods")
+- [§ 15. Privacy Indicator Requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-6 "§ 15. Privacy Indicator Requirements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-devicesaccessiblemap-8 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-kindsaccessiblemap)
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kindsaccessiblemap-1 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kindsaccessiblemap-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kindsaccessiblemap-3 "Reference 3")
+- [§ 15. Privacy Indicator Requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kindsaccessiblemap-4 "§ 15. Privacy Indicator Requirements") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-kindsaccessiblemap-5 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-storeddevicelist)
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-storeddevicelist-1 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-storeddevicelist-2 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-storeddevicelist-3 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposecamerainfo)
+
+**Referenced in:**
+
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-canexposecamerainfo-1 "§ 9.2.2 Device information exposure")
+- [§ 9.2.3 Set device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-canexposecamerainfo-2 "§ 9.2.3 Set device information exposure") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-canexposecamerainfo-3 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-canexposemicrophoneinfo)
+
+**Referenced in:**
+
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-canexposemicrophoneinfo-1 "§ 9.2.2 Device information exposure")
+- [§ 9.2.3 Set device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-canexposemicrophoneinfo-2 "§ 9.2.3 Set device information exposure") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-canexposemicrophoneinfo-3 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-mediastreamtracksources)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-mediastreamtracksources-1 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-mediastreamtracksources-2 "Reference 2")
+- [§ 9.2.5 Context capturing state](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-mediastreamtracksources-3 "§ 9.2.5 Context capturing state")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-device-change-notification-steps)
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-device-change-notification-steps-1 "§ 9.2 MediaDevices")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-ondevicechange) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2019836602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-ondevicechange-1 "§ 9.2 MediaDevices")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-enumeratedevices) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2019836602 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-1 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-3 "Reference 3")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-4 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-7 "Reference 2")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-5 "§ 9.2.1 Access control model") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-6 "Reference 2")
+- [§ 14. Permissions Policy Integration](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-enumeratedevices-8 "§ 14. Permissions Policy Integration")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-list-of-device-info-objects)
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-creating-a-list-of-device-info-objects-1 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-creating-a-list-of-device-info-objects-2 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-creating-a-list-of-device-info-objects-3 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1099534138 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-2 "Reference 2")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-3 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-4 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-5 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-6 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-12 "Reference 3")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-7 "§ 9.2.1 Access control model") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-8 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-9 "Reference 3")
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-10 "§ 9.3 Device Info")
+- [§ 9.4 Input-specific Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-11 "§ 9.4 Input-specific Device Info")
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-13 "§ 9.5 DeviceChangeEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-14 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-20 "Reference 3")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-15 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-16 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-17 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-18 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-19 "Reference 5")
+- [§ Dictionary DeviceChangeEventInit Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-21 "§ Dictionary DeviceChangeEventInit Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-22 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#creating-a-device-info-object)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-creating-a-device-info-object-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-creating-a-device-info-object-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-creating-a-device-info-object-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-creating-a-device-info-object-4 "Reference 4")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-enumeration-can-proceed)
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-device-enumeration-can-proceed-1 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-device-enumeration-can-proceed-2 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-device-enumeration-can-proceed-3 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-device-enumeration-can-proceed-4 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-information-can-be-exposed)
+
+**Referenced in:**
+
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-device-information-can-be-exposed-1 "§ 9.2.2 Device information exposure")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-device-information-can-be-exposed-2 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#camera-information-can-be-exposed)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-camera-information-can-be-exposed-1 "§ Methods")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-camera-information-can-be-exposed-2 "§ 9.2.1 Access control model")
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-camera-information-can-be-exposed-3 "§ 9.2.2 Device information exposure")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#microphone-information-can-be-exposed)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-microphone-information-can-be-exposed-1 "§ Methods")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-microphone-information-can-be-exposed-2 "§ 9.2.1 Access control model")
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-microphone-information-can-be-exposed-3 "§ 9.2.2 Device information exposure")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-is-in-view)
+
+**Referenced in:**
+
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-1 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-3 "Reference 3")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-4 "§ 9.2 MediaDevices")
+- [§ 9.2.2 Device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-5 "§ 9.2.2 Device information exposure")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-6 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-7 "Reference 2")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-8 "§ 10.4 Implementation Suggestions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-9 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-10 "Reference 3")
+- [§ 16. Privacy and Security Considerations](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-11 "§ 16. Privacy and Security Considerations") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-is-in-view-12 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-has-system-focus)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-has-system-focus-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-device-exposure-can-be-extended)
+
+**Referenced in:**
+
+- [§ 9.2.3 Set device information exposure](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-device-exposure-can-be-extended-1 "§ 9.2.3 Set device information exposure") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-device-exposure-can-be-extended-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#set-device-information-exposure)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-set-device-information-exposure-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#device-exposure-decision-non-camera-microphone) exported
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-device-exposure-decision-non-camera-microphone-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#context-is-capturing)
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-deviceid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1099534138 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-1 "§ 4.3 MediaStreamTrack")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-2 "§ 4.3.1.2 Life-cycle")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-3 "§ 4.3.9 Constrainable Properties")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-4 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-14 "Reference 2")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-5 "§ 9.2.1 Access control model") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-6 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-7 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-8 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-9 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-10 "Reference 6")
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-11 "§ 9.3 Device Info")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-12 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-13 "Reference 2")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-15 "§ 10.4 Implementation Suggestions")
+- [§ 16. Privacy and Security Considerations](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-deviceid-16 "§ 16. Privacy and Security Considerations")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-kind) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1099534138 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-1 "§ 9.2.1 Access control model") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-5 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-6 "Reference 6")
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-7 "§ 9.3 Device Info")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-kind-8 "§ Attributes")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-label) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1099534138 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-label-1 "§ Methods")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-label-2 "§ 9.2.1 Access control model") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-label-3 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-label-4 "Reference 3")
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-label-5 "§ 9.3 Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-groupid) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1099534138 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-1 "§ 4.3.9 Constrainable Properties")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-2 "§ 9.2.1 Access control model") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-3 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-4 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-5 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-6 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-7 "Reference 6")
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-groupid-8 "§ 9.3 Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadeviceinfo-tojson) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1099534138 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadeviceinfo-tojson-1 "§ 9.3 Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevicekind) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-512153022 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevicekind-1 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevicekind-2 "Reference 2")
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevicekind-3 "§ 9.3 Device Info") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevicekind-5 "Reference 2")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevicekind-4 "§ Attributes")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevicekind-6 "§ 17.1 Defining a new kind of media (beyond audio and video)")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaDeviceKind.audioinput) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-512153022 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaDeviceKind.audioinput-1 "§ 9.3 Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaDeviceKind.audiooutput) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-512153022 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaDeviceKind.audiooutput-1 "§ 9.3 Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#idl-def-MediaDeviceKind.videoinput) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-512153022 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.3 Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-idl-def-MediaDeviceKind.videoinput-1 "§ 9.3 Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-inputdeviceinfo) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1919418440 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-inputdeviceinfo-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-inputdeviceinfo-3 "Reference 2")
+- [§ 9.4 Input-specific Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-inputdeviceinfo-2 "§ 9.4 Input-specific Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-inputdeviceinfo-getcapabilities) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1919418440 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.4 Input-specific Device Info](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-inputdeviceinfo-getcapabilities-1 "§ 9.4 Input-specific Device Info")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent) exported
+
+**Referenced in:**
+
+- [§ 8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-1 "§ 8. Event summary")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-2 "§ 9.2 MediaDevices")
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-3 "§ 9.5 DeviceChangeEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-4 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-constructor) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1926677164 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-constructor-1 "§ 9.5 DeviceChangeEvent")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-devices) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1926677164 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 8. Event summary](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-devices-1 "§ 8. Event summary")
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-devices-2 "§ 9.5 DeviceChangeEvent")
+- [§ Constructors](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-devices-3 "§ Constructors")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-devices-4 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-devices-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-devices-6 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-devices-7 "Reference 4")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeevent-userinserteddevices) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1926677164 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-userinserteddevices-1 "§ 9.5 DeviceChangeEvent")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeevent-userinserteddevices-2 "§ Attributes")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeeventinit) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1125861567 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeeventinit-1 "§ 9.5 DeviceChangeEvent") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeeventinit-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-devicechangeeventinit-devices) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1125861567 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeeventinit-devices-1 "§ 9.2 MediaDevices")
+- [§ Constructors](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeeventinit-devices-2 "§ Constructors")
+- [§ 9.5 DeviceChangeEvent](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeeventinit-devices-3 "§ 9.5 DeviceChangeEvent")
+- [§ Dictionary DeviceChangeEventInit Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-devicechangeeventinit-devices-4 "§ Dictionary DeviceChangeEventInit Members")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getsupportedconstraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-823932458 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getsupportedconstraints-1 "§ 10.1 MediaDevices Interface Extensions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getsupportedconstraints-2 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getsupportedconstraints-3 "§ Methods")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getsupportedconstraints-4 "§ 11.1 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediadevices-getusermedia) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-823932458 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-1 "§ 3. Terminology") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-2 "Reference 2")
+- [§ 4.1 Introduction](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-3 "§ 4.1 Introduction")
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-4 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-5 "Reference 2")
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-6 "§ 4.3.1.2 Life-cycle") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-7 "Reference 2")
+- [§ 4.3.5 MediaTrackSupportedConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-8 "§ 4.3.5 MediaTrackSupportedConstraints")
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-9 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-10 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-11 "Reference 3")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-12 "§ 5. The model: sources, sinks, constraints, and settings")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-13 "§ 9.2 MediaDevices") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-14 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-15 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-16 "Reference 4")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-17 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-24 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-25 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-26 "Reference 4")
+- [§ 9.2.1 Access control model](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-18 "§ 9.2.1 Access control model")
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-19 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-20 "Reference 2")
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-21 "§ 10.1 MediaDevices Interface Extensions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-22 "Reference 2")
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-23 "§ 10.2 MediaStreamConstraints")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-27 "§ 10.4 Implementation Suggestions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-28 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-29 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-30 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-31 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-32 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-33 "Reference 7")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-34 "§ 11.1 Interface Definition")
+- [§ 14. Permissions Policy Integration](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-35 "§ 14. Permissions Policy Integration") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-36 "Reference 2")
+- [§ 15. Privacy Indicator Requirements](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-37 "§ 15. Privacy Indicator Requirements")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-38 "§ 17.1 Defining a new kind of media (beyond audio and video)")
+- [§ 17.4 Defining a new source of MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediadevices-getusermedia-39 "§ 17.4 Defining a new source of MediaStreamTrack")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-candidate)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-candidate-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-same-permission)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-same-permission-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#getUserMedia-specific-failure-is-allowed)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-getUserMedia-specific-failure-is-allowed-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-getUserMedia-specific-failure-is-allowed-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-allowed-required-constraints-for-device-selection) exported
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-allowed-required-constraints-for-device-selection-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2044375472 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-1 "§ 10.1 MediaDevices Interface Extensions")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-2 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-7 "Reference 2")
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-3 "§ 10.2 MediaStreamConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-4 "Reference 2")
+- [§ Dictionary MediaStreamConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-5 "§ Dictionary MediaStreamConstraints Members")
+- [§ 10.3.1 Interface definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-6 "§ 10.3.1 Interface definition")
+- [§ 17.1 Defining a new kind of media (beyond audio and video)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-8 "§ 17.1 Defining a new kind of media (beyond audio and video)")
+- [§ 17.2 Defining a new constrainable property](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-9 "§ 17.2 Defining a new constrainable property")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints-video) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2044375472 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-video-1 "§ 10.2 MediaStreamConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-mediastreamconstraints-audio) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2044375472 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 10.2 MediaStreamConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-mediastreamconstraints-audio-1 "§ 10.2 MediaStreamConstraints")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigator-getusermedia) [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-453757607 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 10.1 MediaDevices Interface Extensions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-getusermedia-1 "§ 10.1 MediaDevices Interface Extensions") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-getusermedia-2 "Reference 2")
+- [§ 10.3.1 Interface definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-getusermedia-3 "§ 10.3.1 Interface definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-getusermedia-4 "§ Methods")
+- [§ Callback NavigatorUserMediaSuccessCallback Parameters](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-getusermedia-5 "§ Callback NavigatorUserMediaSuccessCallback Parameters")
+- [§ Callback NavigatorUserMediaErrorCallback Parameters](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigator-getusermedia-6 "§ Callback NavigatorUserMediaErrorCallback Parameters")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigatorusermediasuccesscallback) [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1645394190 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 10.3.1 Interface definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigatorusermediasuccesscallback-1 "§ 10.3.1 Interface definition")
+- [§ 10.3.2 NavigatorUserMediaSuccessCallback](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigatorusermediasuccesscallback-2 "§ 10.3.2 NavigatorUserMediaSuccessCallback")
+- [§ Callback NavigatorUserMediaSuccessCallback Parameters](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigatorusermediasuccesscallback-3 "§ Callback NavigatorUserMediaSuccessCallback Parameters")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-navigatorusermediaerrorcallback) [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1436108300 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 10.3.1 Interface definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigatorusermediaerrorcallback-1 "§ 10.3.1 Interface definition")
+- [§ 10.3.3 NavigatorUserMediaErrorCallback](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigatorusermediaerrorcallback-2 "§ 10.3.3 NavigatorUserMediaErrorCallback")
+- [§ Callback NavigatorUserMediaErrorCallback Parameters](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-navigatorusermediaerrorcallback-3 "§ Callback NavigatorUserMediaErrorCallback Parameters")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#stored-permissions)
+
+**Referenced in:**
+
+- [§ Attributes](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stored-permissions-1 "§ Attributes") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stored-permissions-2 "Reference 2")
+- [§ 10.4 Implementation Suggestions](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-stored-permissions-3 "§ 10.4 Implementation Suggestions")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constrainable-object)
+
+**Referenced in:**
+
+- [§ 4.3.2 Tracks and Constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constrainable-object-1 "§ 4.3.2 Tracks and Constraints")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constrainable-object-2 "§ Methods")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constrainable-object-3 "§ 11.1 Interface Definition")
+- [§ 11.3 Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constrainable-object-4 "§ 11.3 Capabilities") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constrainable-object-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constrainable-object-6 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constrainable-object-7 "Reference 4")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-396517552 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-1 "§ 3. Terminology") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-4 "Reference 4")
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-5 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-6 "Reference 2")
+- [§ 4.3.2 Tracks and Constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-7 "§ 4.3.2 Tracks and Constraints")
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-8 "§ 4.3.6 MediaTrackCapabilities")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-9 "§ 11.1 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-10 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-11 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-capabilities-0)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-0-1 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-0-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-0-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-0-4 "Reference 4")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-capabilities-0-5 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-constraints)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-1 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-4 "Reference 4")
+- [§ 4.3.4 Transferable MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-5 "§ 4.3.4 Transferable MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-6 "Reference 2")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-7 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-constraints-8 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-0)
+
+**Referenced in:**
+
+- [§ 4.3 MediaStreamTrack](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-0-1 "§ 4.3 MediaStreamTrack") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-0-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-0-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-0-4 "Reference 4")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-0-5 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-0-6 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-0-7 "Reference 3")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-applyconstraints) exported
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getcapabilities) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-396517552 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getcapabilities-1 "§ 11.1 Interface Definition")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getconstraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-396517552 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getconstraints-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getconstraints-2 "Reference 2")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getconstraints-3 "§ 11.1 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getconstraints-4 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainablepattern-getsettings) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-396517552 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getsettings-1 "§ 11.1 Interface Definition")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getsettings-2 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainablepattern-getsettings-3 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-template-method)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-template-method-1 "§ Methods")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-settings-dictionary) exported
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-5 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-6 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-7 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-8 "Reference 8") [(9)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-9 "Reference 9") [(10)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-settings-dictionary-10 "Reference 10")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-fitness-distance) exported
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-fitness-distance-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-fitness-distance-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-fitness-distance-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-fitness-distance-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-fitness-distance-5 "Reference 5")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-required)
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-required-1 "§ 3. Terminology")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-selectsettings)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-5 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-6 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-7 "Reference 7") [(8)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-selectsettings-8 "Reference 8")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-applyconstraints-algorithm)
+
+**Referenced in:**
+
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-algorithm-1 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-algorithm-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-algorithm-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-algorithm-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-algorithm-5 "Reference 5") [(6)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-algorithm-6 "Reference 6") [(7)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-applyconstraints-algorithm-7 "Reference 7")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-doublerange) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1305047395 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-1 "§ 4.3.6 MediaTrackCapabilities") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-3 "Reference 3")
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-4 "§ Dictionary MediaTrackCapabilities Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-6 "Reference 3")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-7 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-8 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-doublerange-max) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1305047395 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-max-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-doublerange-min) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1305047395 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-doublerange-min-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindoublerange) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2000666622 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindoublerange-1 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindoublerange-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindoublerange-exact) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2000666622 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindoublerange-exact-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindoublerange-ideal) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2000666622 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindoublerange-ideal-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1217868165 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-1 "§ 4.3.6 MediaTrackCapabilities") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-5 "Reference 5")
+- [§ Dictionary MediaTrackCapabilities Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-6 "§ Dictionary MediaTrackCapabilities Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-8 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-9 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-10 "Reference 5")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-11 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-12 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange-max) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1217868165 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-max-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-ulongrange-min) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1217868165 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-ulongrange-min-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulongrange) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1319739680 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulongrange-1 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulongrange-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulongrange-exact) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1319739680 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulongrange-exact-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulongrange-ideal) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1319739680 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulongrange-ideal-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanparameters) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-630267860 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanparameters-1 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanparameters-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanparameters-exact) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-630267860 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanparameters-exact-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanparameters-ideal) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-630267860 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanparameters-ideal-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstringparameters) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2128815303 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstringparameters-1 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstringparameters-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstringparameters-exact) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2128815303 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstringparameters-exact-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstringparameters-ideal) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-2128815303 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstringparameters-ideal-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanordomstringparameters) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1961117208 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanordomstringparameters-1 "§ 11.2 Constraint Types") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanordomstringparameters-2 "Reference 2")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanordomstringparameters-exact) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1961117208 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanordomstringparameters-exact-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanordomstringparameters-ideal) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1961117208 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanordomstringparameters-ideal-1 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainulong) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-14693557 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-1 "§ 4.3.7 MediaTrackConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-4 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-5 "Reference 5")
+- [§ Dictionary MediaTrackConstraintSet Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-6 "§ Dictionary MediaTrackConstraintSet Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-8 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-9 "Reference 4") [(5)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-10 "Reference 5")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainulong-11 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindouble) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-206140352 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindouble-1 "§ 4.3.7 MediaTrackConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindouble-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindouble-3 "Reference 3")
+- [§ Dictionary MediaTrackConstraintSet Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindouble-4 "§ Dictionary MediaTrackConstraintSet Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindouble-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindouble-6 "Reference 3")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindouble-7 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainboolean) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-550440922 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainboolean-1 "§ 4.3.7 MediaTrackConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainboolean-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainboolean-3 "Reference 3")
+- [§ Dictionary MediaTrackConstraintSet Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainboolean-4 "§ Dictionary MediaTrackConstraintSet Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainboolean-5 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainboolean-6 "Reference 3")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainboolean-7 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraindomstring) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1617827164 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-1 "§ 4.3.7 MediaTrackConstraints") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-2 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-3 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-4 "Reference 4")
+- [§ Dictionary MediaTrackConstraintSet Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-5 "§ Dictionary MediaTrackConstraintSet Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-6 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-7 "Reference 3") [(4)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-8 "Reference 4")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraindomstring-9 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constrainbooleanordomstring) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-251517022 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.7 MediaTrackConstraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanordomstring-1 "§ 4.3.7 MediaTrackConstraints")
+- [§ Dictionary MediaTrackConstraintSet Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanordomstring-2 "§ Dictionary MediaTrackConstraintSet Members")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constrainbooleanordomstring-3 "§ 11.2 Constraint Types")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-capabilities) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1716666343 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.6 MediaTrackCapabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-capabilities-1 "§ 4.3.6 MediaTrackCapabilities")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-capabilities-2 "§ 11.1 Interface Definition") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-capabilities-3 "Reference 2")
+- [§ 11.3 Capabilities](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-capabilities-4 "§ 11.3 Capabilities")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-settings) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-1939026694 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-settings-1 "§ 11.1 Interface Definition") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-settings-2 "Reference 2")
+- [§ 11.4 Settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-settings-3 "§ 11.4 Settings")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraintset) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-168034668 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.9 Constrainable Properties](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraintset-1 "§ 4.3.9 Constrainable Properties") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraintset-2 "Reference 2")
+- [§ 11.5 Constraints and ConstraintSet](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraintset-3 "§ 11.5 Constraints and ConstraintSet") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraintset-4 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraintset-5 "Reference 3")
+- [§ 11.5.1 Dictionary Constraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraintset-6 "§ 11.5.1 Dictionary Constraints Members")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-26239275 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 4.3.2 Tracks and Constraints](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-1 "§ 4.3.2 Tracks and Constraints")
+- [§ 5. The model: sources, sinks, constraints, and settings](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-2 "§ 5. The model: sources, sinks, constraints, and settings") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-3 "Reference 2")
+- [§ Dictionary MediaStreamConstraints Members](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-4 "§ Dictionary MediaStreamConstraints Members") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-5 "Reference 2")
+- [§ 11.1 Interface Definition](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-6 "§ 11.1 Interface Definition") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-7 "Reference 2") [(3)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-8 "Reference 3")
+- [§ 11.2 Constraint Types](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-9 "§ 11.2 Constraint Types")
+- [§ 11.5 Constraints and ConstraintSet](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-10 "§ 11.5 Constraints and ConstraintSet")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-constraints-advanced) exported [IDL](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#webidl-26239275 "Jump to IDL declaration")
+
+**Referenced in:**
+
+- [§ 3. Terminology](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-advanced-1 "§ 3. Terminology")
+- [§ 11. Constrainable Pattern](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-advanced-2 "§ 11. Constrainable Pattern")
+- [§ 11.5 Constraints and ConstraintSet](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dom-constraints-advanced-3 "§ 11.5 Constraints and ConstraintSet")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-camera)
+
+**Referenced in:**
+
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-camera-1 "§ 4.3.1.2 Life-cycle")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-camera-2 "§ 9.2 MediaDevices")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-camera-3 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-camera-4 "Reference 2")
+- [§ 13. Permissions Integration](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-camera-5 "§ 13. Permissions Integration")
+- [§ 14. Permissions Policy Integration](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-camera-6 "§ 14. Permissions Policy Integration")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dfn-microphone)
+
+**Referenced in:**
+
+- [§ 4.3.1.2 Life-cycle](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-microphone-1 "§ 4.3.1.2 Life-cycle")
+- [§ 9.2 MediaDevices](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-microphone-2 "§ 9.2 MediaDevices")
+- [§ Methods](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-microphone-3 "§ Methods") [(2)](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-microphone-4 "Reference 2")
+- [§ 14. Permissions Policy Integration](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#ref-for-dfn-microphone-5 "§ 14. Permissions Policy Integration")
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-cameradevicepermissiondescriptor) exported
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+[Permalink](https://www.w3.org/TR/2026/CRD-mediacapture-streams-20261119/#dom-cameradevicepermissiondescriptor-pantiltzoom) exported
+
+**Referenced in:**
+
+- Not referenced in this document.
+
+## B. References {#b-references}
+
+### B.1 Normative references {#b-1-normative-references}
+
+\[COOKIES\]
+: [HTTP State Management Mechanism](https://httpwg.org/specs/rfc6265.html). A. Barth. IETF. April 2011. Proposed Standard. URL: <https://httpwg.org/specs/rfc6265.html>
+
+\[dom\]
+: [DOM Standard](https://dom.spec.whatwg.org/). Anne van Kesteren. WHATWG. Living Standard. URL: <https://dom.spec.whatwg.org/>
+
+\[ECMA-262\]
+: [ECMAScript Language Specification](https://tc39.es/ecma262/multipage/). Ecma International. URL: <https://tc39.es/ecma262/multipage/>
+
+\[HTML\]
+: [HTML Standard](https://html.spec.whatwg.org/multipage/). Anne van Kesteren; Domenic Denicola; Dominic Farolino; Ian Hickson; Philip Jägenstedt; Simon Pieters. WHATWG. Living Standard. URL: <https://html.spec.whatwg.org/multipage/>
+
+\[infra\]
+: [Infra Standard](https://infra.spec.whatwg.org/). Anne van Kesteren; Domenic Denicola. WHATWG. Living Standard. URL: <https://infra.spec.whatwg.org/>
+
+\[permissions\]
+: [Permissions](https://www.w3.org/TR/permissions/). Marcos Caceres; Mike Taylor. W3C. 26 October 2026. W3C Working Draft. URL: <https://www.w3.org/TR/permissions/>
+
+\[permissions-policy\]
+: [Permissions Policy](https://www.w3.org/TR/permissions-policy-1/). Ian Clelland; Ari Chivukula. W3C. 26 October 2026. W3C Working Draft. URL: <https://www.w3.org/TR/permissions-policy-1/>
+
+\[RFC2119\]
+: [Key words for use in RFCs to Indicate Requirement Levels](https://www.rfc-editor.org/info/rfc2119/). S. Bradner. IETF. March 1997. Best Current Practice. URL: <https://www.rfc-editor.org/info/rfc2119/>
+
+\[rfc4122\]
+: [A Universally Unique IDentifier (UUID) URN Namespace](https://www.rfc-editor.org/info/rfc4122/). P. Leach; M. Mealling; R. Salz. IETF. July 2005. Proposed Standard. URL: <https://www.rfc-editor.org/info/rfc4122/>
+
+\[RFC8174\]
+: [Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words](https://www.rfc-editor.org/info/rfc8174/). B. Leiba. IETF. May 2017. Best Current Practice. URL: <https://www.rfc-editor.org/info/rfc8174/>
+
+\[WEBAUDIO\]
+: [Web Audio API 1.1](https://www.w3.org/TR/webaudio-1.1/). Paul Adenot; Hongchan Choi. W3C. 22 September 2026. W3C Working Draft. URL: <https://www.w3.org/TR/webaudio-1.1/>
+
+\[WEBIDL\]
+: [Web IDL Standard](https://webidl.spec.whatwg.org/). Edgar Chen; Timothy Gu. WHATWG. Living Standard. URL: <https://webidl.spec.whatwg.org/>
+
+\[WEBRTC\]
+: [WebRTC: Real-Time Communication in Browsers](https://www.w3.org/TR/webrtc/). Cullen Jennings; Jan-Ivar Bruaroey; Henrik Boström; Florent Castelli. W3C. 13 March 2025. W3C Recommendation. URL: <https://www.w3.org/TR/webrtc/>
+
+### B.2 Informative references {#b-2-informative-references}
+
+\[image-capture\]
+: [MediaStream Image Capture](https://www.w3.org/TR/image-capture/). Miguel Casas-sanchez; Rijubrata Bhaumik. W3C. 23 April 2025. W3C Working Draft. URL: <https://www.w3.org/TR/image-capture/>
+
+\[mediacapture-fromelement\]
+: [Media Capture from DOM Elements](https://www.w3.org/TR/mediacapture-fromelement/). Martin Thomson; Miguel Casas-sanchez; Emircan Uysaler. W3C. 12 February 2025. W3C Working Draft. URL: <https://www.w3.org/TR/mediacapture-fromelement/>
+
+\[mediastream-recording\]
+: [MediaStream Recording](https://www.w3.org/TR/mediastream-recording/). Miguel Casas-sanchez. W3C. 16 March 2026. W3C Working Draft. URL: <https://www.w3.org/TR/mediastream-recording/>
+
+[↑](#title)

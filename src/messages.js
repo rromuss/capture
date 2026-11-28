@@ -107,11 +107,6 @@ export const messages = {
   'controls.finish': ["Finish", "Завершить запись"],
   'controls.remove': ["Remove", "Убрать"],
 
-  'audio.empty': [
-    "No audio tracks. Add a microphone or desktop audio.",
-    "Добавь микрофон или включи передачу звука при захвате.",
-  ],
-
   'controls.startRecording': ["Start recording", "Начать запись"],
   'controls.promote': ["Set as main (speaker view)", "Сделать главным в режиме «Фокус»"],
   'controls.removeSource': ["Remove source", "Убрать источник"],
@@ -139,6 +134,7 @@ export const messages = {
     "Выбери дорожку для просмотра её параметров.",
   ],
   'inspector.name': ["Name", "Название"],
+  'inspector.linkedAudio': ["Linked audio", "Связанное аудио"],
   'inspector.resolution': ["Resolution", "Разрешение"],
   'inspector.targetResolution': ["Target resolution", "Разрешение захвата"],
   'inspector.frameRate': ["Frame rate", "Частота кадров"],

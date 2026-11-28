@@ -11,6 +11,7 @@
   "copied": { "message": "Скопировано" },
   "copyFailed": { "message": "Не удалось скопировать заголовок." },
   "trackName": { "message": "Название" },
+  "linkTracks": { "message": "Связать видео и аудио дорожки" },
   "cancel": { "message": "Отмена" },
   "add": { "message": "Добавить" },
   "adding": { "message": "Добавление вкладки…" }

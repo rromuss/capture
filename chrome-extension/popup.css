@@ -79,6 +79,9 @@ button:disabled { opacity: .58; cursor: default; }
   user-select: text;
 }
 
+.link-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.link-option input { flex: 0 0 15px; min-height: 0; width: 15px; height: 15px; margin: 0; padding: 0; accent-color: var(--add); }
+
 #feedback { margin: 0; min-height: 1.45em; color: var(--muted); font-size: 12px; }
 #feedback.error { color: var(--error); }
 .actions { display: flex; gap: 8px; justify-content: flex-end; }

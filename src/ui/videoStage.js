@@ -3,14 +3,15 @@
 // so live playback never drops.
 
 import { sourceLabel, t } from '../i18n.js';
-import { state, update } from '../state.js';
+import { state, update, linkedAudioForVideo } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
 import { formatDuration, formatRes, formatBytes } from '../util/format.js';
 import { statusText } from './inspector.js';
 import {
   startRecording,
   stopRecording,
-  togglePause,
+  pauseRecording,
+  resumeRecording,
   elapsedMs,
   captureLooksDead,
 } from '../recorder.js';
@@ -20,6 +21,11 @@ import { confirmRemoveSource } from './confirm.js';
 export function createVideoStage(root) {
   const tiles = new Map(); // id -> { wrapper, video, els }
   let lastLayoutKey = '';
+
+  function recordingSources(video) {
+    const audio = linkedAudioForVideo(video.id);
+    return audio ? [video, audio] : [video];
+  }
 
   function buildTile(source) {
     const video = el('video', {
@@ -38,15 +44,19 @@ export function createVideoStage(root) {
 
     const btnStart = el('button', {
       class: 'tbtn start', title: t('controls.startRecording'), html: fa('circle'),
-      onClick: () => startRecording(source),
+      onClick: () => recordingSources(source).forEach(startRecording),
     });
     const btnPause = el('button', {
       class: 'tbtn pause', title: t('controls.pauseResume'), html: fa('pause'),
-      onClick: () => togglePause(source),
+      onClick: () => {
+        const sources = recordingSources(source);
+        const recording = sources.some((track) => track.rec.status === 'recording');
+        sources.forEach(recording ? pauseRecording : resumeRecording);
+      },
     });
     const btnStop = el('button', {
       class: 'tbtn stop', title: t('controls.finish'), html: fa('stop'),
-      onClick: () => stopRecording(source),
+      onClick: () => Promise.all(recordingSources(source).map(stopRecording)),
     });
     const btnMain = el('button', {
       class: 'tbtn main', title: t('controls.promote'), html: fa('expand'),
@@ -108,6 +118,10 @@ export function createVideoStage(root) {
     const { els, wrapper, video } = tile;
     const r = source.rec;
     const st = source.settings || {};
+    const sources = recordingSources(source);
+    const recording = sources.some((track) => track.rec.status === 'recording');
+    const paused = !recording && sources.some((track) => track.rec.status === 'paused');
+    const active = recording || paused;
 
     els.nameLabel.textContent = sourceLabel(source);
     els.nameLabel.title = els.nameLabel.textContent;
@@ -124,9 +138,9 @@ export function createVideoStage(root) {
         : '—';
     els.timeLabel.textContent = timeText(source);
 
-    wrapper.classList.toggle('is-recording', r.status === 'recording');
-    wrapper.classList.toggle('is-paused', r.status === 'paused');
-    wrapper.classList.toggle('is-stopped', r.status === 'stopped');
+    wrapper.classList.toggle('is-recording', recording);
+    wrapper.classList.toggle('is-paused', paused);
+    wrapper.classList.toggle('is-stopped', !active && r.status === 'stopped');
     wrapper.classList.toggle('is-timelapse', state.advancedMode && source.timelapse?.mode !== 'off');
     wrapper.classList.toggle('is-selected', state.selectedId === source.id);
     wrapper.classList.toggle('is-main', state.speakerMainId === source.id);
@@ -136,10 +150,10 @@ export function createVideoStage(root) {
 
     video.style.transform = source.mirror ? 'scaleX(-1)' : '';
 
-    els.btnStart.disabled = source.streamEnded || r.status === 'recording' || r.status === 'paused';
-    els.btnPause.disabled = !(r.status === 'recording' || r.status === 'paused');
-    els.btnPause.innerHTML = r.status === 'paused' ? fa('play') : fa('pause');
-    els.btnStop.disabled = !(r.status === 'recording' || r.status === 'paused');
+    els.btnStart.disabled = source.streamEnded || active;
+    els.btnPause.disabled = !active;
+    els.btnPause.innerHTML = paused ? fa('play') : fa('pause');
+    els.btnStop.disabled = !active;
   }
 
   function layoutKey(s) {

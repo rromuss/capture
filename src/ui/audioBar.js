@@ -1,4 +1,4 @@
-// Bottom bar: all audio tracks in a single line, each with a live VU meter.
+// Bottom bar: standalone audio tracks, each with a live VU meter.
 
 import { sourceLabel, t } from '../i18n.js';
 import { state, update } from '../state.js';
@@ -13,6 +13,7 @@ import { confirmRemoveSource } from './confirm.js';
 export function createAudioBar(root) {
   const tiles = new Map(); // id -> { wrapper, els }
   let lastKey = '';
+  let visibleSources = [];
 
   function buildTile(source) {
     const recDot = el('span', { class: 'rec-dot' });
@@ -97,24 +98,22 @@ export function createAudioBar(root) {
     els.btnStop.disabled = !(r.status === 'recording' || r.status === 'paused');
   }
 
-  function render(s) {
+  function render(audioSources) {
+    visibleSources = audioSources;
     for (const id of [...tiles.keys()]) {
-      if (!s.audioSources.find((a) => a.id === id)) {
+      if (!visibleSources.some((a) => a.id === id)) {
         tiles.get(id).wrapper.remove();
         tiles.delete(id);
       }
     }
 
-    if (!s.audioSources.length) {
+    if (!visibleSources.length) {
       lastKey = '';
       clear(root);
-      root.appendChild(
-        el('div', { class: 'audiobar-empty muted' }, t('audio.empty'))
-      );
       return;
     }
 
-    for (const a of s.audioSources) {
+    for (const a of visibleSources) {
       let t = tiles.get(a.id);
       if (!t) {
         t = buildTile(a);
@@ -123,11 +122,11 @@ export function createAudioBar(root) {
       updateTile(a);
     }
 
-    const key = s.audioSources.map((a) => a.id).join(',');
+    const key = visibleSources.map((a) => a.id).join(',');
     if (key !== lastKey) {
       clear(root);
       const lane = el('div', { class: 'audio-lane' });
-      for (const a of s.audioSources) lane.appendChild(tiles.get(a.id).wrapper);
+      for (const a of visibleSources) lane.appendChild(tiles.get(a.id).wrapper);
       root.appendChild(lane);
       lastKey = key;
     }
@@ -145,7 +144,7 @@ export function createAudioBar(root) {
   // On the 250ms tick, not on render: a silently dead recorder changes no state,
   // so nothing would ever re-render to reveal it.
   function tick() {
-    for (const a of state.audioSources) {
+    for (const a of visibleSources) {
       const t = tiles.get(a.id);
       if (!t) continue;
       t.els.time.textContent = timeText(a);
@@ -155,7 +154,7 @@ export function createAudioBar(root) {
 
   // Called on every animation frame for smooth VU meters.
   function meter() {
-    for (const a of state.audioSources) {
+    for (const a of visibleSources) {
       const t = tiles.get(a.id);
       if (!t) continue;
       const level = readLevel(a);

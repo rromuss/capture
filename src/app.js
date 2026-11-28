@@ -129,9 +129,11 @@ function main() {
   const renderAll = (s) => {
     applyLocale();
     applyAppearance(s);
+    const standaloneAudio = s.audioSources.filter((source) => !source.linkedVideoId);
+    document.documentElement.classList.toggle('has-audio-lane', standaloneAudio.length > 0);
     toolbar.render(s);
     stage.render(s);
-    audioBar.render(s);
+    audioBar.render(standaloneAudio);
     inspector.render(s);
     exportPanel.render(s);
     settingsPanel.render(s);

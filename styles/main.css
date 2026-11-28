@@ -60,6 +60,7 @@
   --left-w: 290px;
   --right-w: 300px;
   --bottom-h: 168px;
+  --visible-bottom-h: 0px;
 }
 
 * { box-sizing: border-box; }
@@ -75,10 +76,14 @@ html, body {
 
 .app {
   display: grid;
-  grid-template-rows: var(--top-h) 7px 1fr 7px var(--bottom-h);
+  grid-template-rows: var(--top-h) 7px 1fr;
   height: 100vh;
   overflow: hidden;
 }
+
+:root.has-audio-lane { --visible-bottom-h: var(--bottom-h); }
+:root.has-audio-lane .app { grid-template-rows: var(--top-h) 7px 1fr 7px var(--visible-bottom-h); }
+:root:not(.has-audio-lane) :is(.audiobar-wrap, .gutter[data-resize="bottom"]) { display: none; }
 
 /* Drag handles between bars */
 .gutter { position: relative; z-index: 5; background: transparent; }
@@ -349,7 +354,6 @@ html, body {
 /* ---------------- Audio bar ---------------- */
 .audiobar-wrap { border-top: 1px solid var(--line); background: var(--bg-2); overflow: hidden; display: flex; min-height: 0; }
 .audiobar { padding: 12px 16px; overflow: auto; flex: 1; min-height: 0; }
-.audiobar-empty { padding: 14px 4px; }
 .audio-lane { display: flex; gap: 12px; align-items: stretch; }
 
 .aud-tile {
@@ -385,6 +389,8 @@ html, body {
   transition: border-color .14s var(--ease), box-shadow .14s var(--ease);
 }
 .text-input:focus, .select:focus { outline: none; border-color: var(--hi); box-shadow: 0 0 0 3px var(--hi-ring); }
+.track-name { display: block; resize: none; overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; }
+.linked-audio { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .kind-chip {
   display: inline-block; background: var(--panel-3); border: 1px solid var(--line); color: var(--muted);
   font-family: var(--font-mono); font-size: 10.5px; padding: 4px 10px; border-radius: var(--radius-btn);
@@ -486,7 +492,7 @@ html, body {
 
 /* ---------------- Toast ---------------- */
 .toast {
-  position: fixed; bottom: calc(var(--bottom-h) + 24px); left: 50%; transform: translateX(-50%) translateY(10px);
+  position: fixed; bottom: calc(var(--visible-bottom-h) + 24px); left: 50%; transform: translateX(-50%) translateY(10px);
   background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
   padding: 12px 16px; border-radius: var(--radius-sm); box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
   z-index: 200; opacity: 0; transition: opacity .2s var(--ease), transform .2s var(--ease); max-width: 70vw; font-size: 13px;

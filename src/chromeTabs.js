@@ -18,7 +18,7 @@ export function initChromeTabs() {
     if (data.type !== 'add' || typeof data.streamId !== 'string' || !data.streamId || typeof data.id !== 'string') return;
 
     try {
-      await addChromeTab(data.streamId, typeof data.title === 'string' ? data.title.trim() : '');
+      await addChromeTab(data.streamId, typeof data.title === 'string' ? data.title.trim() : '', data.linkTracks === true);
       post({ type: 'result', id: data.id, ok: true });
     } catch {
       notify(message('capture.chromeTabFailed'), 'warn');

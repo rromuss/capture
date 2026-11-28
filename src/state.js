@@ -75,6 +75,10 @@ export function findSource(id) {
   return allSources().find((s) => s.id === id) || null;
 }
 
+export function linkedAudioForVideo(videoId) {
+  return state.audioSources.find((source) => source.linkedVideoId === videoId);
+}
+
 /** Transient notice (rendered as a toast). Pass { sound: true } to also play
  *  the warning sound (used for critical recording degradation). */
 export function notify(message, type = 'info', opts = {}) {

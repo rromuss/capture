@@ -3,6 +3,7 @@
 import { message, sourceLabel, t } from './i18n.js';
 import { state, update, notify } from './state.js';
 import { uid } from './util/dom.js';
+import { trackName } from './util/format.js';
 import { freshRec, stopRecording, continueRecording } from './recorder.js';
 import { attachMeter, detachMeter, getAudioContext } from './audioMeter.js';
 import { purgeRecording } from './util/idb.js';
@@ -156,7 +157,7 @@ function registerVideoSource({ stream, kind, label, labelKey, deviceId, tabTitle
   return source;
 }
 
-function registerAudioSource({ stream, kind, label, labelKey, deviceId, tabTitle }) {
+function registerAudioSource({ stream, kind, label, labelKey, deviceId, tabTitle, linkedVideoId }) {
   const track = stream.getAudioTracks()[0];
   const source = {
     id: uid('aud'),
@@ -165,6 +166,7 @@ function registerAudioSource({ stream, kind, label, labelKey, deviceId, tabTitle
     label: label || (track && track.label) || (kind === 'mic' ? 'Microphone' : 'Desktop audio'),
     labelKey: labelKey ?? (label || track?.label ? null : kind === 'mic' ? 'source.microphone' : 'source.desktop'),
     tabTitle,
+    linkedVideoId,
     stream,
     deviceId: deviceId || (trackSettings(track).deviceId ?? null),
     settings: trackSettings(track),
@@ -179,6 +181,7 @@ function registerAudioSource({ stream, kind, label, labelKey, deviceId, tabTitle
   attachTrackListeners(source, track);
   update((s) => {
     s.audioSources.push(source);
+    if (linkedVideoId) s.mergeAssignments[linkedVideoId] = [source.id];
     if (!s.selectedId) s.selectedId = source.id;
   });
   refreshDevices();
@@ -265,12 +268,12 @@ export async function addCamera(deviceId) {
  * avoids a second concurrent screen share, which on many systems tears down the
  * first capture (ending its track and stopping the recording).
  */
-function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle) {
+function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle, linkTracks = false) {
   const videoTracks = captured.getVideoTracks();
   const videoSource = registerVideoSource({
     stream: new MediaStream(videoTracks),
     kind: 'display',
-    label: tabTitle ? t('source.namedVideo', { title: tabTitle }) : videoLabel,
+    label: tabTitle ? trackName(t('source.namedVideo', { title: tabTitle })) : videoLabel,
     labelKey: tabTitle ? null : videoLabelKey,
     tabTitle,
   });
@@ -279,9 +282,10 @@ function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle) {
     registerAudioSource({
       stream: new MediaStream(audioTracks),
       kind: 'desktop',
-      label: tabTitle ? t('source.namedAudio', { title: tabTitle }) : 'Desktop audio',
+      label: tabTitle ? trackName(t('source.namedAudio', { title: tabTitle })) : 'Desktop audio',
       labelKey: tabTitle ? null : trackSettings(videoTracks[0]).displaySurface === 'browser' ? 'source.tabAudio' : 'source.desktop',
       tabTitle,
+      linkedVideoId: linkTracks ? videoSource.id : undefined,
     });
   } else {
     notify(message('capture.shareAudio'), 'warn');
@@ -290,10 +294,10 @@ function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle) {
 }
 
 /** Consume the single-use stream ID scoped to this recorder tab by Chrome. */
-export async function addChromeTab(streamId, title) {
+export async function addChromeTab(streamId, title, linkTracks = false) {
   const constraints = { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } };
   const captured = await navigator.mediaDevices.getUserMedia({ video: constraints, audio: constraints });
-  return registerDisplayCapture(captured, 'Screen', 'source.screen', title || t('source.untitledTab'));
+  return registerDisplayCapture(captured, 'Screen', 'source.screen', title || t('source.untitledTab'), linkTracks);
 }
 
 export async function addDisplay() {
@@ -356,6 +360,9 @@ export function removeSource(id) {
     }
     if (s.speakerMainId === id) {
       s.speakerMainId = (s.videoSources[0] || {}).id || null;
+    }
+    for (const audio of s.audioSources) {
+      if (audio.linkedVideoId === id) audio.linkedVideoId = undefined;
     }
     delete s.mergeAssignments[id];
     for (const k of Object.keys(s.mergeAssignments)) {

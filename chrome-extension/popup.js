@@ -9,6 +9,7 @@ const form = document.getElementById('capture-form');
 const titleText = document.getElementById('tab-title');
 const copyTitle = document.getElementById('copy-title');
 const nameInput = document.getElementById('track-name');
+const linkTracksInput = document.getElementById('link-tracks');
 const cancel = document.getElementById('cancel');
 const add = document.getElementById('add');
 const feedback = document.getElementById('feedback');
@@ -31,20 +32,21 @@ function updateControls() {
   cancel.disabled = submitting;
   copyTitle.disabled = submitting || !tabTitle;
   nameInput.readOnly = submitting;
+  linkTracksInput.disabled = submitting;
 }
 
-function retryName() {
+function retryDraft() {
   try {
     const retry = JSON.parse(localStorage.getItem(RETRY_KEY));
-    return retry && retry.tabId === tabId && typeof retry.name === 'string' ? retry.name : '';
+    return retry && retry.tabId === tabId && typeof retry.name === 'string' ? retry : null;
   } catch {
-    return '';
+    return null;
   }
 }
 
 function clearRetry() {
   try {
-    if (retryName()) localStorage.removeItem(RETRY_KEY);
+    if (retryDraft()) localStorage.removeItem(RETRY_KEY);
   } catch { /* the popup can still close */ }
 }
 
@@ -59,7 +61,13 @@ async function readTab() {
     tabId = tab?.id;
     tabTitle = tab?.title || '';
     if (tabId == null) feedbackMessage('cannotCapture', true);
-    else if (!nameInput.value) nameInput.value = retryName();
+    else {
+      const retry = retryDraft();
+      if (retry && !nameInput.value) {
+        nameInput.value = retry.name.slice(0, nameInput.maxLength);
+        linkTracksInput.checked = retry.linkTracks !== false;
+      }
+    }
   } catch {
     feedbackMessage('cannotCapture', true);
   }
@@ -90,7 +98,8 @@ form.addEventListener('submit', async (event) => {
   submitting = true;
   updateControls();
   feedbackMessage('adding');
-  const result = await chrome.runtime.sendMessage({ type: 'capture-tab-add', tabId, name }).catch(() => null);
+  const linkTracks = linkTracksInput.checked;
+  const result = await chrome.runtime.sendMessage({ type: 'capture-tab-add', tabId, name, linkTracks }).catch(() => null);
   if (result?.ok) {
     close();
     return;
@@ -98,7 +107,7 @@ form.addEventListener('submit', async (event) => {
 
   submitting = false;
   try {
-    localStorage.setItem(RETRY_KEY, JSON.stringify({ tabId, name: nameInput.value }));
+    localStorage.setItem(RETRY_KEY, JSON.stringify({ tabId, name: nameInput.value, linkTracks }));
   } catch { /* the name is still in the open form */ }
   updateControls();
   feedbackMessage(result?.error || 'failed', true);

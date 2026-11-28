@@ -18,7 +18,7 @@ chrome.runtime.onConnect.addListener((port) => {
   const receiver = {
     localPort,
     tabId: sender.tab.id,
-    send(streamId, title) {
+    send(streamId, title, linkTracks) {
       return new Promise((resolve) => {
         const id = crypto.randomUUID();
         const finish = (ok) => {
@@ -29,7 +29,7 @@ chrome.runtime.onConnect.addListener((port) => {
         const timeout = setTimeout(() => finish(false), 12000);
         pending.set(id, finish);
         try {
-          port.postMessage({ type: 'add', id, streamId, title });
+          port.postMessage({ type: 'add', id, streamId, title, linkTracks });
         } catch {
           finish(false);
         }
@@ -53,7 +53,7 @@ async function showStatus(tabId, text, title) {
   ]);
 }
 
-async function addTab(tabId, name) {
+async function addTab(tabId, name, linkTracks) {
   const receiver = [...receivers].reverse().sort((a, b) => a.localPort - b.localPort)
     .find((candidate) => candidate.tabId !== tabId);
   if (!receiver) return { ok: false, error: 'openCapture' };
@@ -65,7 +65,7 @@ async function addTab(tabId, name) {
     return { ok: false, error: 'cannotCapture' };
   }
 
-  const ok = await receiver.send(streamId, name);
+  const ok = await receiver.send(streamId, name, linkTracks);
   if (!ok) return { ok: false, error: 'failed' };
   await showStatus(tabId, '✓', 'added');
   return { ok: true };
@@ -81,6 +81,6 @@ chrome.runtime.onMessage.addListener((request, sender, reply) => {
     return;
   }
 
-  addTab(tabId, name).then(reply, () => reply({ ok: false, error: 'failed' }));
+  addTab(tabId, name, request.linkTracks === true).then(reply, () => reply({ ok: false, error: 'failed' }));
   return true;
 });

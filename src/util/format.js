@@ -44,6 +44,12 @@ export function extFromMime(mime) {
   return 'webm';
 }
 
+export const TRACK_NAME_LIMIT = 100;
+
+export function trackName(value) {
+  return Array.from(value.replace(/[\r\n]+/g, ' ').trim()).slice(0, TRACK_NAME_LIMIT).join('');
+}
+
 /** Make a label safe for a filename. */
 export function safeName(s) {
   return (

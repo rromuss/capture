@@ -24,8 +24,12 @@
       </div>
       <div class="field">
         <label for="track-name" data-message="trackName">Name</label>
-        <input id="track-name" type="text" autocomplete="off" required>
+        <input id="track-name" type="text" autocomplete="off" maxlength="92" required>
       </div>
+      <label class="link-option">
+        <input id="link-tracks" type="checkbox" checked>
+        <span data-message="linkTracks">Link video and audio tracks</span>
+      </label>
       <p id="feedback" role="status"></p>
       <div class="actions">
         <button id="cancel" type="button" data-message="cancel">Cancel</button>

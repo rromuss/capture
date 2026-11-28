@@ -11,6 +11,7 @@
   "copied": { "message": "Copied" },
   "copyFailed": { "message": "Could not copy the title." },
   "trackName": { "message": "Name" },
+  "linkTracks": { "message": "Link video and audio tracks" },
   "cancel": { "message": "Cancel" },
   "add": { "message": "Add" },
   "adding": { "message": "Adding tab…" }

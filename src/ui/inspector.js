@@ -1,9 +1,9 @@
 // Left panel: detailed config + live stats for the selected track.
 
 import { sourceLabel, t } from '../i18n.js';
-import { state, update, findSource, notify } from '../state.js';
+import { state, update, findSource, notify, linkedAudioForVideo } from '../state.js';
 import { el, clear, select, fa } from '../util/dom.js';
-import { formatDuration, formatBytes, formatNumber, formatRes } from '../util/format.js';
+import { formatDuration, formatBytes, formatNumber, formatRes, trackName, TRACK_NAME_LIMIT } from '../util/format.js';
 import { elapsedMs } from '../recorder.js';
 import { readLevel } from '../audioMeter.js';
 import { timelapseSpeed } from '../export/exporters.js';
@@ -73,17 +73,26 @@ const audioBitrates = () => [
 ];
 
 export function createInspector(root) {
-  let liveRefs = {}; // { source, resStat, timeStat, sizeStat, statusStat, levelFill }
+  let liveRefs = []; // one set of references per displayed source
   let cancelHotkeyCapture;
 
   function field(label, control) {
-    return el('div', { class: 'field' }, [el('label', { text: label }), control]);
+    return el('div', { class: 'field' }, [el('label', { text: label, htmlFor: control.id || undefined }), control]);
   }
 
-  function statRow(label, value, ref) {
-    const v = el('span', { class: 'stat-value', text: value });
-    if (ref) liveRefs[ref] = v;
-    return el('div', { class: 'stat-row' }, [el('span', { class: 'stat-key', text: label }), v]);
+  function resizeName(editor) {
+    editor.style.height = 'auto';
+    const border = editor.offsetHeight - editor.clientHeight;
+    editor.style.height = `${editor.scrollHeight + border}px`;
+  }
+
+  if ('ResizeObserver' in window) {
+    let width;
+    new ResizeObserver(([entry]) => {
+      if (width === entry.contentRect.width) return;
+      width = entry.contentRect.width;
+      root.querySelectorAll('.track-name').forEach(resizeName);
+    }).observe(root);
   }
 
   function busy(source) {
@@ -92,7 +101,9 @@ export function createInspector(root) {
 
   function render(s) {
     if (!s.advancedMode || s.settingsOpen) cancelHotkeyCapture?.();
-    liveRefs = {};
+    const focused = document.activeElement;
+    const editingName = root.contains(focused) && focused.matches('.track-name');
+    liveRefs = [];
     clear(root);
 
     const source = findSource(s.selectedId);
@@ -105,64 +116,60 @@ export function createInspector(root) {
       return;
     }
 
+    renderSource(source, root);
+    const linkedAudio = source.mediaKind === 'video' ? linkedAudioForVideo(source.id) : null;
+    if (linkedAudio) {
+      const section = el('section', { class: 'linked-audio', 'aria-labelledby': 'linked-audio-title' }, [
+        el('h3', { id: 'linked-audio-title', class: 'panel-title', text: t('inspector.linkedAudio') }),
+      ]);
+      root.appendChild(section);
+      renderSource(linkedAudio, section);
+    }
+
+    if (editingName) {
+      const editor = document.getElementById(focused.id);
+      if (editor) {
+        editor.value = focused.value;
+        editor.focus({ preventScroll: true });
+        editor.setSelectionRange(focused.selectionStart, focused.selectionEnd, focused.selectionDirection);
+      }
+    }
+    root.querySelectorAll('.track-name').forEach(resizeName);
+  }
+
+  function renderSource(source, container) {
     const locked = busy(source);
 
-    // Name
-    const nameInput = el('input', {
-      type: 'text', class: 'text-input', value: sourceLabel(source),
+    const nameInput = el('textarea', {
+      id: `track-name-${source.id}`,
+      class: 'text-input track-name', rows: 2, maxLength: TRACK_NAME_LIMIT,
+      value: sourceLabel(source),
+      onInput: (e) => resizeName(e.target),
       onChange: (e) => {
-        if (!e.target.value) e.target.value = sourceLabel(source);
-        if (e.target.value === sourceLabel(source)) return;
+        const name = trackName(e.target.value) || sourceLabel(source);
+        e.target.value = name;
+        resizeName(e.target);
+        if (name === sourceLabel(source)) return;
         update(() => {
-          source.label = e.target.value;
+          source.label = name;
           source.labelKey = null;
         });
       },
     });
-    root.appendChild(field(t('inspector.name'), nameInput));
+    container.appendChild(field(t('inspector.name'), nameInput));
 
-    root.appendChild(
+    container.appendChild(
       el('div', { class: 'kind-chip' }, `${t(`kind.${source.mediaKind}`)} · ${t(`kind.${source.kind}`)}`)
     );
 
     if (source.mediaKind === 'video') renderVideo(source, locked);
-    else renderAudio(source, locked);
+    else renderAudio(source, locked, container);
 
-    // Live stats
-    const stats = el('div', { class: 'stats' });
-    if (source.mediaKind === 'video') {
-      const st = source.settings || {};
-      stats.appendChild(
-        statRow(t('inspector.resolution'), st.width ? formatRes(st.width, st.height) : '—', 'resStat')
-      );
-      stats.appendChild(
-        statRow(t('inspector.frameRate'), st.frameRate ? t('unit.fps', { value: Math.round(st.frameRate) }) : '—')
-      );
-    } else {
-      stats.appendChild(statRow(t('inspector.sampleRate'), source.settings.sampleRate ? t('unit.hz', { value: source.settings.sampleRate }) : '—'));
-      const levelFill = el('div', { class: 'meter-fill' });
-      liveRefs.levelFill = levelFill;
-      stats.appendChild(
-        el('div', { class: 'stat-row' }, [
-          el('span', { class: 'stat-key', text: t('inspector.level') }),
-          el('div', { class: 'meter meter-sm' }, [levelFill]),
-        ])
-      );
-    }
-    stats.appendChild(statRow(t('inspector.status'), statusText(source), 'statusStat'));
-    stats.appendChild(statRow(t('inspector.elapsed'), formatDuration(elapsedMs(source)), 'timeStat'));
-    stats.appendChild(
-      statRow(t('inspector.recorded'), source.rec.hasData ? formatBytes(source.rec.bytes) : '—', 'sizeStat')
-    );
-    stats.appendChild(statRow(t('inspector.codec'), source.rec.mimeType || '—'));
-    root.appendChild(el('h3', { class: 'sub-title', text: t('inspector.liveStats') }));
-    root.appendChild(stats);
+    renderStats(source, container);
 
-    // captureDead: the track still reports "live" but the recorder gets nothing,
-    // and re-running getDisplayMedia needs a user gesture — so this button is
-    // the only way out for a screen capture that has quietly died.
+    // A dropped source is re-captured explicitly, with its existing ID.
     if (source.streamEnded || source.captureDead) {
-      root.appendChild(
+      container.appendChild(
         el('button', {
           class: 'btn primary block',
           html: `${fa('rotate-right')}<span>${t('inspector.recapture')}</span>`,
@@ -177,14 +184,52 @@ export function createInspector(root) {
       );
     }
 
-    root.appendChild(
+    container.appendChild(
       el('button', {
         class: 'btn danger block', text: t('inspector.remove'),
         onClick: async () => { if (await confirmRemoveSource(source)) removeSource(source.id); },
       })
     );
+  }
 
-    liveRefs.source = source;
+  function renderStats(source, container) {
+    const refs = { source };
+    liveRefs.push(refs);
+
+    function statRow(label, value, ref) {
+      const v = el('span', { class: 'stat-value', text: value });
+      if (ref) refs[ref] = v;
+      return el('div', { class: 'stat-row' }, [el('span', { class: 'stat-key', text: label }), v]);
+    }
+
+    const stats = el('div', { class: 'stats' });
+    if (source.mediaKind === 'video') {
+      const st = source.settings || {};
+      stats.appendChild(
+        statRow(t('inspector.resolution'), st.width ? formatRes(st.width, st.height) : '—', 'resStat')
+      );
+      stats.appendChild(
+        statRow(t('inspector.frameRate'), st.frameRate ? t('unit.fps', { value: Math.round(st.frameRate) }) : '—')
+      );
+    } else {
+      stats.appendChild(statRow(t('inspector.sampleRate'), source.settings.sampleRate ? t('unit.hz', { value: source.settings.sampleRate }) : '—'));
+      const levelFill = el('div', { class: 'meter-fill' });
+      refs.levelFill = levelFill;
+      stats.appendChild(
+        el('div', { class: 'stat-row' }, [
+          el('span', { class: 'stat-key', text: t('inspector.level') }),
+          el('div', { class: 'meter meter-sm' }, [levelFill]),
+        ])
+      );
+    }
+    stats.appendChild(statRow(t('inspector.status'), statusText(source), 'statusStat'));
+    stats.appendChild(statRow(t('inspector.elapsed'), formatDuration(elapsedMs(source)), 'timeStat'));
+    stats.appendChild(
+      statRow(t('inspector.recorded'), source.rec.hasData ? formatBytes(source.rec.bytes) : '—', 'sizeStat')
+    );
+    stats.appendChild(statRow(t('inspector.codec'), source.rec.mimeType || '—'));
+    container.appendChild(el('h3', { class: 'sub-title', text: t('inspector.liveStats') }));
+    container.appendChild(stats);
   }
 
   function renderVideo(source, locked) {
@@ -260,7 +305,7 @@ export function createInspector(root) {
     }
   }
 
-  function renderBitrate(source, locked, options) {
+  function renderBitrate(source, locked, options, container = root) {
     const control = select(
       {
         class: 'select', disabled: locked,
@@ -269,7 +314,7 @@ export function createInspector(root) {
       options,
       String(source.bitrate || 0)
     );
-    root.appendChild(field(t('inspector.bitrate'), control));
+    container.appendChild(field(t('inspector.bitrate'), control));
   }
 
   // Speaker-view hotkey: a button that captures the next chord, plus a clear (×).
@@ -394,7 +439,7 @@ export function createInspector(root) {
     }
   }
 
-  function renderAudio(source, locked) {
+  function renderAudio(source, locked, container) {
     if (source.kind === 'mic') {
       const mics = state.devices.mics;
       const opts = mics.length
@@ -408,7 +453,7 @@ export function createInspector(root) {
         opts,
         source.deviceId
       );
-      root.appendChild(field(t('inspector.micDevice'), sel));
+      container.appendChild(field(t('inspector.micDevice'), sel));
     }
 
     // Echo cancellation / noise suppression / AGC are mic-only processing —
@@ -426,29 +471,28 @@ export function createInspector(root) {
           type: 'checkbox', checked: !!st[key], disabled: locked,
           onChange: (e) => applyAudioConstraints(source, { [key]: e.target.checked }),
         });
-        root.appendChild(el('label', { class: 'check-row' }, [cb, el('span', { text: label })]));
+        container.appendChild(el('label', { class: 'check-row' }, [cb, el('span', { text: label })]));
       }
     }
 
-    if (state.advancedMode) renderBitrate(source, locked, audioBitrates());
+    if (state.advancedMode) renderBitrate(source, locked, audioBitrates(), container);
   }
 
   // Live numeric/meter updates without rebuilding the form.
   function tick() {
-    const s = liveRefs.source;
-    if (!s) return;
-    if (liveRefs.timeStat) liveRefs.timeStat.textContent = formatDuration(elapsedMs(s));
-    if (liveRefs.statusStat) liveRefs.statusStat.textContent = statusText(s);
-    if (liveRefs.sizeStat && s.rec.hasData) liveRefs.sizeStat.textContent = formatBytes(s.rec.bytes);
-    if (liveRefs.resStat && s.settings && s.settings.width) {
-      liveRefs.resStat.textContent = formatRes(s.settings.width, s.settings.height);
+    for (const { source, timeStat, statusStat, sizeStat, resStat } of liveRefs) {
+      timeStat.textContent = formatDuration(elapsedMs(source));
+      statusStat.textContent = statusText(source);
+      if (source.rec.hasData) sizeStat.textContent = formatBytes(source.rec.bytes);
+      if (resStat && source.settings?.width) {
+        resStat.textContent = formatRes(source.settings.width, source.settings.height);
+      }
     }
   }
 
   function meter() {
-    const s = liveRefs.source;
-    if (s && s.mediaKind === 'audio' && liveRefs.levelFill) {
-      liveRefs.levelFill.style.width = `${Math.round(readLevel(s) * 100)}%`;
+    for (const { source, levelFill } of liveRefs) {
+      if (levelFill) levelFill.style.width = `${Math.round(readLevel(source) * 100)}%`;
     }
   }
 

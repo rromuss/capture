@@ -189,6 +189,7 @@ export const messages = {
   'export.all': ["Export all", "Все"],
   'export.allHelp': ["Export every track separately", "Экспортировать все дорожки отдельно"],
   'export.merge': ["Merge", "Свести"],
+  'export.save': ["Save", "Сохранить"],
   'export.unavailable': ["Not available for the current setup", "Недоступно для этого набора дорожек"],
   'export.failed': ["Export failed.", "Экспорт не удался."],
   'export.actionFailed': ["Action failed.", "Действие не выполнено."],
@@ -250,8 +251,14 @@ export const messages = {
     "Assign one or more audio tracks to each video, then export each as its own file.",
     "Выбери звук для каждого видео. Каждое видео сохранится отдельным файлом.",
   ],
+  'export.saveHelp': [
+    "Each video is saved as a separate file. Linked audio is included automatically.",
+    "Каждое видео сохранится отдельным файлом. Связанный звук добавится автоматически.",
+  ],
   'export.mergeEmpty': ["No recorded video yet.", "Видео ещё не записано."],
   'export.mergeNoAudio': ["No recorded audio to assign.", "Нет записанных аудиодорожек."],
+  'export.noLinkedAudio': ["No recorded linked audio.", "Связанный звук не записан."],
+  'export.switchToAdvanced': ["Switch to Advanced mode", "Переключитесь в расширенный режим"],
   'export.mergeOne': ["Export merged (1 file)", "Скачать 1 файл"],
 
   'toolbar.denied': ["{action} canceled or permission denied.", "{action}: действие отменено или доступ запрещён."],
@@ -542,8 +549,8 @@ export const messages = {
     "Размер экспорта ({size}) превышает возможности ZIP: {reason}. Файлы сохранятся отдельно ({count}).",
   ],
   'export.tooLargeToMux': [
-    "{name} is {size} — too large to combine into one file in the browser. Use \"Export all\", which splits it into parts.",
-    "«{name}» занимает {size}. Браузер не может собрать один файл такого размера. Выбери режим «Все», чтобы сохранить запись по частям.",
+    "{name} is {size} — too large to combine into one file in the browser. In Advanced mode, select \"Export all\" to save it in parts.",
+    "«{name}» занимает {size}. Браузер не может собрать один файл такого размера. В расширенном режиме выбери «Все», чтобы сохранить запись по частям.",
   ],
   'export.result': ["{summary}{problems}{failed}.", "{summary}{problems}{failed}."],
   'export.resultProblems': [". Problems: {reason}", ". Замечания: {reason}"],

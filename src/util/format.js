@@ -61,3 +61,17 @@ export function safeName(s) {
       .match(/^.{0,60}/u)[0] || 'track'
   );
 }
+
+/** Preserve title spacing and punctuation while producing a portable file stem. */
+export function recordingFileStem(title) {
+  const safeTitle = (title || '')
+    .trimStart()
+    .replace(/^(?:video|audio|видео|аудио)\s+[-–—]\s*/iu, '')
+    .replace(/[\x00-\x1f\x7f<>:"/\\|?*]+/g, ' ')
+    .trim()
+    .normalize('NFC');
+  // Leave room for the extension and a numeric suffix within 255 UTF-8 bytes.
+  const { read } = new TextEncoder().encodeInto(safeTitle, new Uint8Array(240));
+  const stem = safeTitle.slice(0, read).replace(/[. ]+$/, '') || 'track';
+  return /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/i.test(stem) ? '_' + stem : stem;
+}

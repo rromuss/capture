@@ -428,6 +428,7 @@ html, body {
 .merge-video { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 8px; font-size: 13px; }
 .mv-icon { color: var(--muted); }
 .check-row.tiny { margin: 5px 0; font-size: 12.5px; }
+.merge-block .check-row input[aria-disabled="true"] { accent-color: var(--muted); opacity: .65; cursor: help; }
 
 .ff-status { margin-top: 14px; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel-2); }
 .ff-status.error { border-color: var(--err-line); background: var(--err-bg); color: var(--danger-fg); }

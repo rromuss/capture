@@ -89,6 +89,9 @@ supports it**, otherwise **WebM (VP9/Opus)**.
 
 ## Export modes
 
+Simple mode shows **Save**. Each video uses its linked audio and is saved under
+its track title with spaces preserved. Advanced mode offers all three choices.
+
 - **Single** — only when exactly one video source exists: combines that video
   with **all** recorded audio tracks into one file (audio mixed down).
 - **Export all** — downloads every recorded video and audio independently.

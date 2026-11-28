@@ -1,4 +1,4 @@
-// Right panel: export settings — single / export all / merge.
+// Right panel: Save in Simple mode, with all export modes in Advanced.
 
 import { message, messageText, sourceLabel, t } from '../i18n.js';
 import { state, update, notify } from '../state.js';
@@ -8,6 +8,7 @@ import { configurePeriodic } from '../periodicExport.js';
 import {
   exportAll,
   singleExport,
+  mergeAudioTracks,
   mergeExport,
   audioToMp3OrOriginal,
   renderTakeFiles,
@@ -32,13 +33,17 @@ export function createExportPanel(root) {
     return s.audioSources.filter(hasRecording);
   }
 
-  function modeButton(s, mode, label, disabled) {
+  function modeButton(currentMode, mode, label, disabled = false) {
+    const active = currentMode === mode;
     return el('button', {
-      class: `seg ${s.exportMode === mode ? 'active' : ''}`,
+      class: `seg ${active ? 'active' : ''}`,
+      'aria-pressed': String(active),
       disabled,
       title: disabled ? t('export.unavailable') : mode === 'all' ? t('export.allHelp') : '',
       text: label,
-      onClick: () => update((st) => { st.exportMode = mode; }),
+      onClick: () => {
+        if (!active) update((st) => { st.exportMode = mode; });
+      },
     });
   }
 
@@ -129,17 +134,16 @@ export function createExportPanel(root) {
     const auds = recordedAudios(s);
     const totalRec = vids.length + auds.length;
 
-    const singleDisabled = state.videoSources.length !== 1;
+    const exportMode = s.advancedMode ? s.exportMode : 'merge';
+    const singleDisabled = s.videoSources.length !== 1;
+    const modes = s.advancedMode ? [
+      modeButton(exportMode, 'single', t('export.single'), singleDisabled),
+      modeButton(exportMode, 'all', t('export.all')),
+      modeButton(exportMode, 'merge', t('export.merge')),
+    ] : [modeButton(exportMode, 'merge', t('export.save'))];
+    root.appendChild(el('div', { class: 'segmented export-modes' }, modes));
 
-    root.appendChild(
-      el('div', { class: 'segmented export-modes' }, [
-        modeButton(s, 'single', t('export.single'), singleDisabled),
-        modeButton(s, 'all', t('export.all'), false),
-        modeButton(s, 'merge', t('export.merge'), false),
-      ])
-    );
-
-    if (singleDisabled && s.exportMode === 'single') {
+    if (singleDisabled && exportMode === 'single') {
       // fall back so the user isn't stuck on a disabled mode
       update((st) => { st.exportMode = 'all'; });
       return;
@@ -147,8 +151,8 @@ export function createExportPanel(root) {
 
     const body = el('div', { class: 'export-body' });
 
-    if (s.exportMode === 'single') body.appendChild(renderSingle(s, auds));
-    else if (s.exportMode === 'all') body.appendChild(renderAll(s));
+    if (exportMode === 'single') body.appendChild(renderSingle(s, auds));
+    else if (exportMode === 'all') body.appendChild(renderAll(s));
     else body.appendChild(renderMerge(s));
 
     root.appendChild(body);
@@ -444,10 +448,11 @@ export function createExportPanel(root) {
   function renderMerge(s) {
     const wrap = el('div', {});
     const vids = recordedVideos(s);
-    const auds = recordedAudios(s);
+    const advancedMode = s.advancedMode;
+    const auds = advancedMode ? recordedAudios(s) : null;
 
     wrap.appendChild(
-      el('p', { class: 'muted' }, t('export.mergeHelp'))
+      el('p', { class: 'muted' }, t(advancedMode ? 'export.mergeHelp' : 'export.saveHelp'))
     );
 
     if (!vids.length) {
@@ -456,7 +461,8 @@ export function createExportPanel(root) {
     }
 
     for (const v of vids) {
-      const assigned = state.mergeAssignments[v.id] || [];
+      const available = auds ?? mergeAudioTracks(v.id, advancedMode);
+      const assigned = s.mergeAssignments[v.id] || [];
       const block = el('div', { class: 'merge-block' });
       block.appendChild(
         el('div', { class: 'merge-video' }, [
@@ -464,13 +470,12 @@ export function createExportPanel(root) {
           el('span', { text: sourceLabel(v) }),
         ])
       );
-      if (!auds.length) {
-        block.appendChild(el('div', { class: 'muted tiny' }, t('export.mergeNoAudio')));
+      if (!available.length) {
+        const messageKey = advancedMode ? 'export.mergeNoAudio' : 'export.noLinkedAudio';
+        block.appendChild(el('div', { class: 'muted tiny' }, t(messageKey)));
       }
-      for (const a of auds) {
-        const cb = el('input', {
-          type: 'checkbox',
-          checked: assigned.includes(a.id),
+      for (const a of available) {
+        const interaction = advancedMode ? {
           onChange: (e) =>
             update((st) => {
               const cur = new Set(st.mergeAssignments[v.id] || []);
@@ -478,6 +483,22 @@ export function createExportPanel(root) {
               else cur.delete(a.id);
               st.mergeAssignments[v.id] = [...cur];
             }),
+        } : {
+          id: 'merge-linked-audio-' + v.id,
+          'aria-disabled': 'true',
+          title: t('export.switchToAdvanced'),
+          onClick: (e) => {
+            e.preventDefault();
+            const input = e.currentTarget;
+            const focused = document.activeElement === input;
+            notify(message('export.switchToAdvanced'));
+            if (focused) document.getElementById(input.id)?.focus({ preventScroll: true });
+          },
+        };
+        const cb = el('input', {
+          type: 'checkbox',
+          checked: !advancedMode || assigned.includes(a.id),
+          ...interaction,
         });
         block.appendChild(
           el('label', { class: 'check-row tiny' }, [cb, el('span', { text: sourceLabel(a) })])

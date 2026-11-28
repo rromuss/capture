@@ -17,8 +17,8 @@
 //     half of that cost where it is available.
 
 import { message, sourceLabel, t } from '../i18n.js';
-import { state, update, notify } from '../state.js';
-import { safeName, extFromMime, formatBytes, formatDuration } from '../util/format.js';
+import { state, update, notify, linkedAudioForVideo } from '../state.js';
+import { safeName, recordingFileStem, extFromMime, formatBytes, formatDuration } from '../util/format.js';
 import { makeZip, zipCapacity } from '../util/zip.js';
 import { getSegmentsBlobs, idbAvailable, purgeRecording } from '../util/idb.js';
 import { getFFmpeg, runExec, mountBlobs, unmountBlobs, workerFsAvailable } from './ffmpeg.js';
@@ -891,8 +891,18 @@ export async function singleExport() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Merge export — per-video manual audio assignment                   */
+/* Merge export — per-video linked or assigned audio                   */
 /* ------------------------------------------------------------------ */
+
+export function mergeAudioTracks(videoId, advancedMode) {
+  if (!advancedMode) {
+    const audio = linkedAudioForVideo(videoId);
+    return audio && hasRecording(audio) ? [audio] : [];
+  }
+  return (state.mergeAssignments[videoId] || [])
+    .map((id) => state.audioSources.find((audio) => audio.id === id))
+    .filter((audio) => audio && hasRecording(audio));
+}
 
 export async function mergeExport() {
   const videos = state.videoSources.filter(hasRecording);
@@ -902,6 +912,7 @@ export async function mergeExport() {
   setFF({ status: 'running', progress: 0, message: message('export.startMerge') });
   try {
     const used = new Set();
+    const fileKey = (name) => advancedMode ? name : name.toLowerCase();
     const files = [];
     const failed = [];
     const degraded = [];
@@ -920,10 +931,7 @@ export async function mergeExport() {
       if (videoRes.partialReason) degraded.push(`${sourceLabel(video)}: ${videoRes.partialReason}`);
 
       const audioResList = [];
-      const assigned = (state.mergeAssignments[video.id] || [])
-        .map((id) => state.audioSources.find((a) => a.id === id))
-        .filter((a) => a && hasRecording(a));
-      for (const a of assigned) {
+      for (const a of mergeAudioTracks(video.id, advancedMode)) {
         try {
           const res = await resolveRecording(a, (p) => setFF({ progress: p }), { forMux: true });
           if (res.partialReason) degraded.push(`${sourceLabel(a)}: ${res.partialReason}`);
@@ -935,11 +943,15 @@ export async function mergeExport() {
 
       const speed = advancedMode ? timelapseSpeed(video) : 1;
       const out = await muxVideoWithAudios(videoRes, audioResList, { speed }, (p) => setFF({ progress: p }));
-      const base = safeName(video.label);
-      let name = `${base}-merged.${out.ext}`;
+      const base = advancedMode ? `${safeName(video.label)}-merged` : recordingFileStem(sourceLabel(video));
+      let name = `${base}.${out.ext}`;
       let n = 2;
-      while (used.has(name)) name = `${base}-merged-${n++}.${out.ext}`;
-      used.add(name);
+      while (used.has(fileKey(name))) {
+        const suffix = advancedMode ? `-${n}` : ` (${n})`;
+        name = `${base}${suffix}.${out.ext}`;
+        n += 1;
+      }
+      used.add(fileKey(name));
       files.push({ name, blob: out.blob });
     }
 

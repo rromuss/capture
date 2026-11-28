@@ -84,8 +84,8 @@ export function assignHotkey(source, binding) {
 function restoreHardware(source) {
   const p = getSourcePrefs(source);
   if (!p) return;
-  if (source.mediaKind === 'video' && (p.targetW || p.targetFps)) {
-    applyVideoConstraints(source, { width: p.targetW, height: p.targetH, frameRate: p.targetFps }).catch(() => {});
+  if (source.mediaKind === 'video' && (source.targetW || source.targetH || source.targetFps)) {
+    applyVideoConstraints(source).catch(() => {});
   } else if (source.mediaKind === 'audio' && source.kind === 'mic' && p.audio) {
     const a = {};
     for (const k of ['echoCancellation', 'noiseSuppression', 'autoGainControl']) {
@@ -390,9 +390,11 @@ export async function setAudioDevice(source, deviceId) {
   update();
 }
 
-export async function applyVideoConstraints(source, { width, height, frameRate }) {
+export async function applyVideoConstraints(source) {
   const track = source.stream.getVideoTracks()[0];
   if (!track) return;
+  // applyConstraints replaces the previous settings, so send both presets together.
+  const { targetW: width, targetH: height, targetFps: frameRate } = source;
   const c = {};
   if (width) c.width = { ideal: width };
   if (height) c.height = { ideal: height };
@@ -407,6 +409,7 @@ export async function applyVideoConstraints(source, { width, height, frameRate }
   } catch (e) {
     notify(message('capture.videoConstraint'), 'warn');
   }
+  if (track !== source.stream.getVideoTracks()[0]) return;
   source.settings = trackSettings(track);
   update();
 }

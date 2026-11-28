@@ -42,6 +42,7 @@ const fpsPresets = () => [
   { value: '', label: t('inspector.auto') },
   { value: '240', label: t('unit.fps', { value: 240 }) },
   { value: '120', label: t('unit.fps', { value: 120 }) },
+  { value: '90', label: t('unit.fps', { value: 90 }) },
   { value: '60', label: t('unit.fps', { value: 60 }) },
   { value: '30', label: t('unit.fps', { value: 30 }) },
   { value: '24', label: t('unit.fps', { value: 24 }) },
@@ -210,7 +211,7 @@ export function createInspector(root) {
           const [w, h] = e.target.value.split('x').map(Number);
           source.targetW = w || 0;
           source.targetH = h || 0;
-          applyVideoConstraints(source, { width: w, height: h });
+          applyVideoConstraints(source);
         },
       },
       resolutions,
@@ -223,7 +224,7 @@ export function createInspector(root) {
         class: 'select', disabled: locked,
         onChange: (e) => {
           source.targetFps = Number(e.target.value) || 0;
-          applyVideoConstraints(source, { frameRate: source.targetFps });
+          applyVideoConstraints(source);
         },
       },
       fpsPresets(),

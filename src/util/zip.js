@@ -15,6 +15,7 @@ const UINT32_MAX = 0xffffffff;
 const MAX_ENTRIES = 0xffff; // uint16 entry count in the end-of-central-directory
 const LOCAL_HEADER = 30;
 const CENTRAL_HEADER = 46;
+const UTF8_NAMES = 1 << 11;
 
 /**
  * Can these files be represented by this writer?
@@ -99,7 +100,7 @@ export async function makeZip(files) {
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true); // local file header signature
     local.setUint16(4, 20, true); // version needed
-    local.setUint16(6, 0, true); // flags
+    local.setUint16(6, UTF8_NAMES, true); // flags
     local.setUint16(8, 0, true); // method: 0 = store
     local.setUint16(10, 0, true); // mod time
     local.setUint16(12, 0, true); // mod date
@@ -118,7 +119,7 @@ export async function makeZip(files) {
     cd.setUint32(0, 0x02014b50, true); // central dir signature
     cd.setUint16(4, 20, true); // version made by
     cd.setUint16(6, 20, true); // version needed
-    cd.setUint16(8, 0, true); // flags
+    cd.setUint16(8, UTF8_NAMES, true); // flags
     cd.setUint16(10, 0, true); // method
     cd.setUint16(12, 0, true); // time
     cd.setUint16(14, 0, true); // date

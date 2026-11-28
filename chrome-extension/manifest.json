@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Capture — Chrome Tabs",
+  "version": "1.1.1",
+  "minimum_chrome_version": "116",
+  "default_locale": "en",
+  "description": "__MSG_description__",
+  "permissions": ["activeTab", "tabCapture"],
+  "action": { "default_title": "__MSG_addTab__", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{
+    "matches": ["http://127.0.0.1/*", "http://localhost/*"],
+    "include_globs": [
+      "http://127.0.0.1:8000/app/*",
+      "http://localhost:8000/app/*",
+      "http://127.0.0.1:8001/app/*",
+      "http://localhost:8001/app/*"
+    ],
+    "js": ["bridge.js"]
+  }]
+}

@@ -48,9 +48,10 @@ export function extFromMime(mime) {
 export function safeName(s) {
   return (
     (s || 'track')
-      .replace(/[^\w.\- ]+/g, '')
+      .normalize('NFC')
+      .replace(/[^\p{L}\p{M}\p{N}_. -]+/gu, '')
       .trim()
       .replace(/\s+/g, '-')
-      .slice(0, 60) || 'track'
+      .match(/^.{0,60}/u)[0] || 'track'
   );
 }

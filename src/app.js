@@ -12,6 +12,7 @@ import { getGlobal, setGlobal, persistSources } from './settings.js';
 import { initDownload } from './download.js';
 import { getVersion } from './version.js';
 import { hotkeyMatches } from './util/hotkey.js';
+import { initChromeTabs } from './chromeTabs.js';
 import { createToolbar } from './ui/toolbar.js';
 import { createVideoStage } from './ui/videoStage.js';
 import { createAudioBar } from './ui/audioBar.js';
@@ -153,6 +154,7 @@ function main() {
   });
 
   renderAll(state);
+  initChromeTabs();
 
   // Resume auto-export timer if it was enabled last session.
   if (state.periodic.enabled) configurePeriodic({});

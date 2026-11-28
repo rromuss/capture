@@ -20,6 +20,10 @@ export const messages = {
   'source.mainDisplay': ["Main display", "Главный экран"],
   'source.desktop': ["Desktop audio", "Системный звук"],
   'source.tabAudio': ["Desktop audio", "Звук вкладки"],
+  'source.namedVideo': ["Video - {title}", "Видео - {title}"],
+  'source.namedAudio': ["Audio - {title}", "Аудио - {title}"],
+  'source.untitledTab': ["Untitled tab", "Вкладка без названия"],
+  'capture.chromeTabFailed': ["Could not add the Chrome tab.", "Не удалось добавить вкладку Chrome."],
   'source.recording': ["recording", "запись"],
   'source.recovered': ["recovered", "восстановленная запись"],
 

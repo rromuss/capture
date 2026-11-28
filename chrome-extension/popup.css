@@ -1,0 +1,87 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f8fafc;
+  --surface: #fff;
+  --text: #182032;
+  --muted: #475569;
+  --line: #c9d2df;
+  --focus: #4967a6;
+  --hover: #edf1f6;
+  --error: #a31a31;
+  --add: #166534;
+  --add-hover: #14532d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d0f14;
+    --surface: #14161e;
+    --text: #e8eaf0;
+    --muted: #aab2c5;
+    --line: #465065;
+    --focus: #b6a5ee;
+    --hover: #252934;
+    --error: #ff9aa7;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 360px;
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+form, .field { display: grid; }
+form { gap: 12px; }
+.field { min-width: 0; gap: 5px; }
+.field > label, #title-label { font-size: 12px; font-weight: 650; }
+.field-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+h1 { margin: 0; font-size: 16px; line-height: 1.35; }
+
+button, input, #tab-title {
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--hover); }
+button:disabled { opacity: .58; cursor: default; }
+:is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+#tab-title {
+  margin: 0;
+  max-height: 130px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: text;
+  user-select: text;
+}
+
+#feedback { margin: 0; min-height: 1.45em; color: var(--muted); font-size: 12px; }
+#feedback.error { color: var(--error); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; }
+.actions > button { font-weight: 650; }
+#add { border-color: var(--add); background: var(--add); color: #fff; }
+#add:hover:not(:disabled) { background: var(--add-hover); }

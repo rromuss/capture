@@ -110,6 +110,7 @@ export function createVideoStage(root) {
     const st = source.settings || {};
 
     els.nameLabel.textContent = sourceLabel(source);
+    els.nameLabel.title = els.nameLabel.textContent;
     els.btnStart.title = t('controls.startRecording');
     els.btnPause.title = t('controls.pauseResume');
     els.btnStop.title = t('controls.finish');

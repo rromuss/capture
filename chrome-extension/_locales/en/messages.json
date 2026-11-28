@@ -1,0 +1,17 @@
+{
+  "description": { "message": "Add the selected tab to the local Capture recorder with a name you choose." },
+  "addTab": { "message": "Add this tab to Capture" },
+  "added": { "message": "Tab added to Capture" },
+  "openCapture": { "message": "Open or reload Capture on port 8000, then select Add again." },
+  "cannotCapture": { "message": "Chrome could not share this tab. Open the tab you want to capture and try again." },
+  "failed": { "message": "Capture could not add the tab. Check Capture and try again." },
+  "tabTitle": { "message": "Tab title" },
+  "noTitle": { "message": "Tab title unavailable" },
+  "copyTitle": { "message": "Copy the full tab title" },
+  "copied": { "message": "Copied" },
+  "copyFailed": { "message": "Could not copy the title." },
+  "trackName": { "message": "Name" },
+  "cancel": { "message": "Cancel" },
+  "add": { "message": "Add" },
+  "adding": { "message": "Adding tab…" }
+}

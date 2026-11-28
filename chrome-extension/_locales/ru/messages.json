@@ -1,0 +1,17 @@
+{
+  "description": { "message": "Добавляет выбранную вкладку в локальный Capture с заданным именем." },
+  "addTab": { "message": "Добавить вкладку в Capture" },
+  "added": { "message": "Вкладка добавлена в Capture" },
+  "openCapture": { "message": "Открой или обнови Capture на порту 8000, затем снова нажми «Добавить»." },
+  "cannotCapture": { "message": "Chrome не разрешил захват вкладки. Открой нужную вкладку и попробуй ещё раз." },
+  "failed": { "message": "Capture не смог добавить вкладку. Проверь Capture и попробуй ещё раз." },
+  "tabTitle": { "message": "Заголовок вкладки" },
+  "noTitle": { "message": "Заголовок вкладки недоступен" },
+  "copyTitle": { "message": "Скопировать заголовок вкладки целиком" },
+  "copied": { "message": "Скопировано" },
+  "copyFailed": { "message": "Не удалось скопировать заголовок." },
+  "trackName": { "message": "Название" },
+  "cancel": { "message": "Отмена" },
+  "add": { "message": "Добавить" },
+  "adding": { "message": "Добавление вкладки…" }
+}

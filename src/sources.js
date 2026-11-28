@@ -44,7 +44,7 @@ function trackSettings(track) {
 function applyStoredPrefs(source) {
   const p = getSourcePrefs(source);
   if (!p) return;
-  if (typeof p.label === 'string' && p.label && !p.labelKey) {
+  if (!source.tabTitle && typeof p.label === 'string' && p.label && !p.labelKey) {
     source.label = p.label;
     source.labelKey = null;
   }
@@ -110,7 +110,7 @@ function attachTrackListeners(source, track) {
   });
 }
 
-function registerVideoSource({ stream, kind, label, labelKey, deviceId }) {
+function registerVideoSource({ stream, kind, label, labelKey, deviceId, tabTitle }) {
   const track = stream.getVideoTracks()[0];
   const source = {
     id: uid('vid'),
@@ -118,6 +118,7 @@ function registerVideoSource({ stream, kind, label, labelKey, deviceId }) {
     kind, // 'camera' | 'display'
     label: label || (track && track.label) || (kind === 'camera' ? 'Camera' : 'Display'),
     labelKey: labelKey ?? (label || track?.label ? null : `source.${kind}`),
+    tabTitle,
     stream,
     deviceId: deviceId || (trackSettings(track).deviceId ?? null),
     settings: trackSettings(track),
@@ -155,7 +156,7 @@ function registerVideoSource({ stream, kind, label, labelKey, deviceId }) {
   return source;
 }
 
-function registerAudioSource({ stream, kind, label, labelKey, deviceId }) {
+function registerAudioSource({ stream, kind, label, labelKey, deviceId, tabTitle }) {
   const track = stream.getAudioTracks()[0];
   const source = {
     id: uid('aud'),
@@ -163,6 +164,7 @@ function registerAudioSource({ stream, kind, label, labelKey, deviceId }) {
     kind, // 'mic' | 'desktop'
     label: label || (track && track.label) || (kind === 'mic' ? 'Microphone' : 'Desktop audio'),
     labelKey: labelKey ?? (label || track?.label ? null : kind === 'mic' ? 'source.microphone' : 'source.desktop'),
+    tabTitle,
     stream,
     deviceId: deviceId || (trackSettings(track).deviceId ?? null),
     settings: trackSettings(track),
@@ -263,26 +265,35 @@ export async function addCamera(deviceId) {
  * avoids a second concurrent screen share, which on many systems tears down the
  * first capture (ending its track and stopping the recording).
  */
-function registerDisplayCapture(captured, videoLabel, videoLabelKey) {
+function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle) {
   const videoTracks = captured.getVideoTracks();
   const videoSource = registerVideoSource({
     stream: new MediaStream(videoTracks),
     kind: 'display',
-    label: videoLabel,
-    labelKey: videoLabelKey,
+    label: tabTitle ? t('source.namedVideo', { title: tabTitle }) : videoLabel,
+    labelKey: tabTitle ? null : videoLabelKey,
+    tabTitle,
   });
   const audioTracks = captured.getAudioTracks();
   if (audioTracks.length) {
     registerAudioSource({
       stream: new MediaStream(audioTracks),
       kind: 'desktop',
-      label: 'Desktop audio',
-      labelKey: trackSettings(videoTracks[0]).displaySurface === 'browser' ? 'source.tabAudio' : 'source.desktop',
+      label: tabTitle ? t('source.namedAudio', { title: tabTitle }) : 'Desktop audio',
+      labelKey: tabTitle ? null : trackSettings(videoTracks[0]).displaySurface === 'browser' ? 'source.tabAudio' : 'source.desktop',
+      tabTitle,
     });
   } else {
     notify(message('capture.shareAudio'), 'warn');
   }
   return videoSource;
+}
+
+/** Consume the single-use stream ID scoped to this recorder tab by Chrome. */
+export async function addChromeTab(streamId, title) {
+  const constraints = { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } };
+  const captured = await navigator.mediaDevices.getUserMedia({ video: constraints, audio: constraints });
+  return registerDisplayCapture(captured, 'Screen', 'source.screen', title || t('source.untitledTab'));
 }
 
 export async function addDisplay() {

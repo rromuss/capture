@@ -53,7 +53,9 @@ export function getSourcePrefs(source) {
 }
 
 function snapshot(source) {
-  const p = { label: source.label, labelKey: source.labelKey, bitrate: source.bitrate };
+  // Tab titles belong to individual captures, not to the shared display/desktop preferences.
+  const naming = source.tabTitle ? getSourcePrefs(source) : source;
+  const p = { label: naming?.label, labelKey: naming?.labelKey, bitrate: source.bitrate };
   if (source.mediaKind === 'video') {
     p.mirror = source.mirror;
     p.targetW = source.targetW;

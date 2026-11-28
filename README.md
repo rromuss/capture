@@ -21,6 +21,14 @@ page; the recorder itself lives at <http://localhost:8000/app/>.
 Any static host works too (GitHub Pages, Netlify, S3, …) — just serve the folder
 over HTTPS.
 
+### Name sources from Chrome tabs
+
+1. Open `chrome://extensions`, enable Developer mode, and load the unpacked `chrome-extension` folder.
+2. Open or reload Capture at `http://127.0.0.1:8000/app/`.
+3. On each tab you want to record, click **Capture — Chrome Tabs** in Chrome’s extensions menu. Enter a name and select **Add**. Use the copy icon for the full tab title, or select text in the title to copy a portion. Capture uses the name for both sources and adds the track type in front.
+
+The extension asks Chrome for access only when you click it on a source tab. Capture runs locally. The regular **Screen** button can still capture displays, windows, and tabs.
+
 ## What it can record
 
 | Video                         | How                                              |

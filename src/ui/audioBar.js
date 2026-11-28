@@ -72,6 +72,7 @@ export function createAudioBar(root) {
     const { els, wrapper } = tile;
     const r = source.rec;
     els.name.textContent = sourceLabel(source);
+    els.name.title = els.name.textContent;
     els.btnStart.title = t('controls.start');
     els.btnPause.title = t('controls.pauseResume');
     els.btnStop.title = t('controls.finish');

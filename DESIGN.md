@@ -29,7 +29,7 @@ Capture is a compact recording console. Video stays central, audio lives below, 
 
 ## Colors
 
-Keep the dark neutral surfaces and reserve purple for controls. Treat the recording indicator as a semantic status alongside its text and timer.
+Keep the dark neutral surfaces and reserve purple for recorder controls. Treat the recording indicator as a semantic status alongside its text and timer. In the Chrome extension popup, the Add action uses green and Cancel uses the neutral surface.
 
 ## Typography
 

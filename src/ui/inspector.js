@@ -26,7 +26,9 @@ export function statusText(source) {
   if (source.captureDead) return t('status.dead');
   if (source.stalled) return t('status.stalled');
   if (source.muted) return t('status.muted');
-  if (source.rec.status === 'recording' && source.timelapse?.mode !== 'off') return t('status.timelapse');
+  if (state.advancedMode && source.rec.status === 'recording' && source.timelapse && source.timelapse.mode !== 'off') {
+    return t('status.timelapse');
+  }
   return t(`status.${source.rec.status}`);
 }
 
@@ -72,6 +74,7 @@ const audioBitrates = () => [
 
 export function createInspector(root) {
   let liveRefs = {}; // { source, resStat, timeStat, sizeStat, statusStat, levelFill }
+  let cancelHotkeyCapture;
 
   function field(label, control) {
     return el('div', { class: 'field' }, [el('label', { text: label }), control]);
@@ -88,6 +91,7 @@ export function createInspector(root) {
   }
 
   function render(s) {
+    if (!s.advancedMode || s.settingsOpen) cancelHotkeyCapture?.();
     liveRefs = {};
     clear(root);
 
@@ -240,15 +244,7 @@ export function createInspector(root) {
       );
     }
 
-    const brSel = select(
-      {
-        class: 'select', disabled: locked,
-        onChange: (e) => update(() => { source.bitrate = Number(e.target.value); }),
-      },
-      videoBitrates(),
-      String(source.bitrate || 0)
-    );
-    root.appendChild(field(t('inspector.bitrate'), brSel));
+    if (state.advancedMode) renderBitrate(source, locked, videoBitrates());
 
     const mirror = el('input', {
       type: 'checkbox', checked: !!source.mirror,
@@ -258,8 +254,22 @@ export function createInspector(root) {
       el('label', { class: 'check-row' }, [mirror, el('span', { text: t('inspector.mirror') })])
     );
 
-    renderHotkey(source);
-    renderTimelapse(source);
+    if (state.advancedMode) {
+      renderHotkey(source);
+      renderTimelapse(source);
+    }
+  }
+
+  function renderBitrate(source, locked, options) {
+    const control = select(
+      {
+        class: 'select', disabled: locked,
+        onChange: (e) => update(() => { source.bitrate = Number(e.target.value); }),
+      },
+      options,
+      String(source.bitrate || 0)
+    );
+    root.appendChild(field(t('inspector.bitrate'), control));
   }
 
   // Speaker-view hotkey: a button that captures the next chord, plus a clear (×).
@@ -290,12 +300,15 @@ export function createInspector(root) {
       assignHotkey(source, binding); // one chord ↔ one stream (clears any other)
     };
     const stop = () => {
+      cancelHotkeyCapture = undefined;
       document.body.removeAttribute('data-hotkey-capture');
       document.removeEventListener('keydown', onKey, true);
       setIdle();
     };
     btn.onclick = () => {
-      if (btn.classList.contains('listening')) { stop(); return; }
+      if (cancelHotkeyCapture === stop) { stop(); return; }
+      cancelHotkeyCapture?.();
+      cancelHotkeyCapture = stop;
       btn.classList.add('listening');
       btn.textContent = t('hotkey.press');
       document.body.dataset.hotkeyCapture = '1';
@@ -417,15 +430,7 @@ export function createInspector(root) {
       }
     }
 
-    const brSel = select(
-      {
-        class: 'select', disabled: locked,
-        onChange: (e) => update(() => { source.bitrate = Number(e.target.value); }),
-      },
-      audioBitrates(),
-      String(source.bitrate || 0)
-    );
-    root.appendChild(field(t('inspector.bitrate'), brSel));
+    if (state.advancedMode) renderBitrate(source, locked, audioBitrates());
   }
 
   // Live numeric/meter updates without rebuilding the form.

@@ -586,6 +586,7 @@ async function saveBundle(files, zipName) {
 export async function exportAll() {
   const sources = [...state.videoSources, ...state.audioSources].filter(hasRecording);
   if (!sources.length) return { count: 0 };
+  const advancedMode = state.advancedMode;
 
   setFF({ status: 'running', progress: 0, message: message('export.prepareAll') });
   const used = new Set();
@@ -619,7 +620,7 @@ export async function exportAll() {
           continue;
         }
 
-        const speed = timelapseSpeed(src);
+        const speed = advancedMode ? timelapseSpeed(src) : 1;
         if (speed !== 1) {
           // A time-lapse re-encode shrinks the output enormously, so it stays a
           // single file; the input still goes in as one rendered blob.
@@ -858,6 +859,7 @@ export async function singleExport() {
   const videos = state.videoSources.filter(hasRecording);
   if (videos.length !== 1) throw new Error(t('export.singleNeedsOne'));
   const video = videos[0];
+  const advancedMode = state.advancedMode;
 
   setFF({ status: 'running', progress: 0, message: message('export.reassembling') });
   try {
@@ -876,7 +878,7 @@ export async function singleExport() {
         failed.push(`${sourceLabel(a)} (${e.message || e})`);
       }
     }
-    const speed = timelapseSpeed(video);
+    const speed = advancedMode ? timelapseSpeed(video) : 1;
     setFF({ progress: 0, message: speed !== 1 ? message('export.muxingSpeed') : message('export.muxing') });
     const out = await muxVideoWithAudios(videoRes, audioResList, { speed }, (p) => setFF({ progress: p }));
     const suffix = speed !== 1 ? 'timelapse' : 'mixed';
@@ -895,6 +897,7 @@ export async function singleExport() {
 export async function mergeExport() {
   const videos = state.videoSources.filter(hasRecording);
   if (!videos.length) throw new Error(t('export.noVideo'));
+  const advancedMode = state.advancedMode;
 
   setFF({ status: 'running', progress: 0, message: message('export.startMerge') });
   try {
@@ -930,7 +933,7 @@ export async function mergeExport() {
         }
       }
 
-      const speed = timelapseSpeed(video);
+      const speed = advancedMode ? timelapseSpeed(video) : 1;
       const out = await muxVideoWithAudios(videoRes, audioResList, { speed }, (p) => setFF({ progress: p }));
       const base = safeName(video.label);
       let name = `${base}-merged.${out.ext}`;

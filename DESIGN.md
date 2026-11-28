@@ -38,3 +38,5 @@ Keep the existing sans-serif and monospaced stacks, including their system fallb
 ## Layout
 
 Keep the resizable panel widths, button padding, and toolbar rhythm across English and Russian. The language selector uses the existing settings dialog and its segmented buttons. At narrow widths the panel sizes follow the existing 1100 px breakpoint and the user's resize settings.
+
+The settings dialog also contains the Simple and Advanced mode switch. Simple is the default and shows the capture settings needed for recording. Advanced adds manual bitrate, speaker hotkeys, and time-lapse in the source inspector.

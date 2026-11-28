@@ -1,4 +1,4 @@
-// Settings modal for language and appearance.
+// Settings modal for language, interface mode, and appearance.
 
 import { t } from '../i18n.js';
 import { state, update } from '../state.js';
@@ -26,7 +26,7 @@ export function createSettingsPanel(root) {
   }
 
   function render(s) {
-    const key = s.settingsOpen ? `${s.locale}/${s.theme}/${s.contrast}` : '';
+    const key = s.settingsOpen ? `${s.locale}/${s.advancedMode}/${s.theme}/${s.contrast}` : '';
     if (key === renderedKey) return;
     const wasOpen = Boolean(renderedKey);
     const focused = root.contains(document.activeElement) ? document.activeElement.id : '';
@@ -62,6 +62,19 @@ export function createSettingsPanel(root) {
       onClick: () => update((st) => { st.locale = locale; }),
     })));
 
+    const interfaceMode = el('div', {
+      class: 'segmented', role: 'group', 'aria-labelledby': 'settings-mode-label',
+    }, [
+      ['simple', false, t('settings.simpleMode')],
+      ['advanced', true, t('settings.advancedMode')],
+    ].map(([id, value, label]) => el('button', {
+      type: 'button', id: `settings-mode-${id}`,
+      class: `seg ${s.advancedMode === value ? 'active' : ''}`,
+      'aria-pressed': String(s.advancedMode === value),
+      text: label,
+      onClick: () => update((st) => { st.advancedMode = value; }),
+    })));
+
     const modal = el('div', {
       class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title',
       onKeyDown: (e) => {
@@ -86,6 +99,10 @@ export function createSettingsPanel(root) {
         el('div', { class: 'field' }, [
           el('span', { id: 'settings-language-label', class: 'field-caption', text: t('settings.language') }),
           language,
+        ]),
+        el('div', { class: 'field' }, [
+          el('span', { id: 'settings-mode-label', class: 'field-caption', text: t('settings.interfaceMode') }),
+          interfaceMode,
         ]),
         el('div', { class: 'field' }, [el('label', { text: t('settings.appearance') }), themeSeg(s)]),
         el('label', { class: 'check-row' }, [

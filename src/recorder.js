@@ -4,7 +4,7 @@
 
 import { message, sourceLabel } from './i18n.js';
 import { formatBytes } from './util/format.js';
-import { update, notify } from './state.js';
+import { state, update, notify } from './state.js';
 import { extFromMime } from './util/format.js';
 import { addChunk, putMeta, markDiscarded, purgeRecording, idbAvailable } from './util/idb.js';
 
@@ -49,6 +49,7 @@ export function freshRec() {
     accumulatedMs: 0,
     resumedAt: 0,
     durationMs: 0,
+    bitrate: 0, // chosen at Start and kept for every segment of this take
     blob: null,
     mimeType: '',
     ext: '',
@@ -146,12 +147,13 @@ const usingMemoryFallback = (source) => !idbAvailable() || source._idbFailed;
 
 /** Create a MediaRecorder and begin a fresh recording segment. */
 function beginSegment(source, baseMs) {
+  const prev = source.rec || freshRec();
   const mime = pickMime(source.mediaKind);
   const opts = {};
   if (mime) opts.mimeType = mime;
-  if (source.bitrate) {
-    if (source.mediaKind === 'video') opts.videoBitsPerSecond = source.bitrate;
-    else opts.audioBitsPerSecond = source.bitrate;
+  if (prev.bitrate) {
+    if (source.mediaKind === 'video') opts.videoBitsPerSecond = prev.bitrate;
+    else opts.audioBitsPerSecond = prev.bitrate;
   }
 
   let mr;
@@ -176,8 +178,8 @@ function beginSegment(source, baseMs) {
   // (as a bare freshRec() would) makes hasRecording() briefly false after every
   // roll, which silently drops the track from "Export all", and makes the byte
   // counters useless as a health signal.
-  const prev = source.rec || freshRec();
   source.rec = freshRec();
+  source.rec.bitrate = prev.bitrate;
   source.rec.bytes = prev.bytes;
   source.rec.hasData = prev.hasData;
   source.rec.errored = prev.errored;
@@ -275,6 +277,7 @@ export function startRecording(source) {
   source._deadRestarts = 0;
   source.captureDead = false;
   source.rec = freshRec(); // a NEW take genuinely starts from zero
+  source.rec.bitrate = state.advancedMode ? source.bitrate : 0;
 
   const started = beginSegment(source, 0);
   if (started) update();

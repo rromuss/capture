@@ -12,6 +12,9 @@ export const messages = {
   ],
 
   'settings.language': ["Language", "Язык"],
+  'settings.interfaceMode': ["Interface mode", "Режим интерфейса"],
+  'settings.simpleMode': ["Simple", "Простой"],
+  'settings.advancedMode': ["Advanced", "Расширенный"],
 
   'source.display': ["Display", "Экран"],
   'source.mainDisplay': ["Main display", "Главный экран"],

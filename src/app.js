@@ -70,6 +70,7 @@ function setupToast() {
 function restoreGlobalSettings() {
   const g = getGlobal();
   state.locale = resolveLocale(g.locale, navigator.language);
+  state.advancedMode = g.advancedMode === true;
   if (g.view === 'grid' || g.view === 'speaker') state.view = g.view;
   if (['single', 'all', 'merge'].includes(g.exportMode)) state.exportMode = g.exportMode;
   if (g.periodicIntervalSec) state.periodic.intervalSec = g.periodicIntervalSec;
@@ -144,6 +145,7 @@ function main() {
       periodicEnabled: s.periodic.enabled,
       periodicIntervalSec: s.periodic.intervalSec,
       locale: s.locale,
+      advancedMode: s.advancedMode,
       theme: s.theme,
       contrast: s.contrast,
     });
@@ -296,7 +298,7 @@ function main() {
 
   // Per-stream speaker hotkeys: jump a video into speaker view from anywhere.
   window.addEventListener('keydown', (e) => {
-    if (e.repeat || state.settingsOpen) return;
+    if (!state.advancedMode || e.repeat || state.settingsOpen) return;
     const t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (document.body.dataset.hotkeyCapture) return; // a hotkey is being recorded

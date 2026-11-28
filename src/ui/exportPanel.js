@@ -4,6 +4,8 @@ import { message, messageText, sourceLabel, t } from '../i18n.js';
 import { state, update, notify } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
 import { formatBytes, safeName } from '../util/format.js';
+import { idbAvailable } from '../util/idb.js';
+import { recKey } from '../recorder.js';
 import { configurePeriodic } from '../periodicExport.js';
 import {
   exportAll,
@@ -26,7 +28,7 @@ import {
 import { confirmAction } from './confirm.js';
 
 export function createExportPanel(root) {
-  let deletingRecovery = false;
+  let deletingRecordings = false;
 
   function recordedVideos(s) {
     return s.videoSources.filter(hasRecording);
@@ -127,8 +129,9 @@ export function createExportPanel(root) {
     clear(root);
     root.appendChild(el('h2', { class: 'panel-title', text: t('export.title') }));
 
-    if (s.recovery && s.recovery.length) root.appendChild(renderRecovery(s));
-    if (s.removed && s.removed.length) root.appendChild(renderRemoved(s));
+    const recordingActionsDisabled = deletingRecordings || ['running', 'loading'].includes(s.ffmpeg.status);
+    if (s.recovery && s.recovery.length) root.appendChild(renderRecovery(s, recordingActionsDisabled));
+    if (s.removed && s.removed.length) root.appendChild(renderRemoved(s, recordingActionsDisabled));
 
     root.appendChild(renderDownloadLocation(s));
 
@@ -172,50 +175,58 @@ export function createExportPanel(root) {
     root.appendChild(renderPeriodic(s));
   }
 
-  async function deleteRecoveredRecordings(recordings, options) {
-    if (deletingRecovery) return;
-    deletingRecovery = true;
+  function clearRecordingsButton(label, disabled, onClick) {
+    return el('button', {
+      type: 'button', class: 'btn small danger clear-recordings', disabled,
+      title: label, 'aria-label': label, html: fa('trash'), onClick,
+    });
+  }
+
+  async function deleteRecordings(list, recordings, options) {
+    if (deletingRecordings) return;
+    deletingRecordings = true;
+    const recovered = list === 'recovery';
+    const keyFor = recovered ? (recording) => recording.sourceId : recKey;
     let confirmed = false;
     const deleted = new Set();
     try {
       confirmed = await confirmAction({ ...options, focusCancel: true });
       if (!confirmed) return;
       update();
-      for (const { sourceId } of recordings) {
+      for (const recording of recordings) {
+        const key = keyFor(recording);
         try {
-          await discardRecovered(sourceId);
-          deleted.add(sourceId);
+          if (recovered || idbAvailable()) await discardRecovered(key);
+          deleted.add(key);
         } catch {
           // Leave takes that could not be marked visible for another attempt.
         }
       }
     } finally {
-      deletingRecovery = false;
+      deletingRecordings = false;
       if (confirmed) {
-        update((s) => { s.recovery = s.recovery.filter((m) => !deleted.has(m.sourceId)); });
+        update((s) => { s[list] = s[list].filter((recording) => !deleted.has(keyFor(recording))); });
       }
     }
-    if (deleted.size < recordings.length) notify(message('export.discardFailed'), 'error');
+    if (deleted.size < recordings.length) {
+      notify(message(recovered ? 'export.discardFailed' : 'export.deleteRemovedFailed'), 'error');
+    }
   }
 
-  function renderRecovery(s) {
+  function renderRecovery(s, disabled) {
     const wrap = el('div', { class: 'recovery' });
     const recordings = s.recovery;
-    const disabled = deletingRecovery || ['running', 'loading'].includes(s.ffmpeg.status);
-    const discardAll = t('export.discardAll');
     wrap.appendChild(
       el('div', { class: 'recovery-head' }, [
         el('span', { html: fa('triangle-exclamation') }),
         el('strong', { text: t('export.recovered', { count: recordings.length }) }),
-        el('button', {
-          type: 'button', class: 'btn small danger recovery-clear', disabled,
-          title: discardAll, 'aria-label': discardAll, html: fa('trash'),
-          onClick: () => deleteRecoveredRecordings(recordings, {
+        clearRecordingsButton(t('export.discardAll'), disabled, () =>
+          deleteRecordings('recovery', recordings, {
             title: t('export.discardAllTitle'),
             message: t('export.discardAllMessage'),
             confirmText: t('export.discardAllConfirm'),
-          }),
-        }),
+          })
+        ),
       ])
     );
     wrap.appendChild(
@@ -235,7 +246,7 @@ export function createExportPanel(root) {
             }),
             el('button', {
               class: 'btn small danger', text: t('export.discard'), disabled,
-              onClick: () => deleteRecoveredRecordings([meta], {
+              onClick: () => deleteRecordings('recovery', [meta], {
                 title: t('export.discardTitle'),
                 message: t('export.discardMessage', { name: sourceLabel(meta) || t('source.recording') }),
                 confirmText: t('export.discard'),
@@ -250,18 +261,26 @@ export function createExportPanel(root) {
 
   // Recordings whose source stream was deleted — kept (and highlighted) here so
   // the footage can still be downloaded, until the user deletes it explicitly.
-  function renderRemoved(s) {
+  function renderRemoved(s, disabled) {
     const wrap = el('div', { class: 'removed-tracks' });
+    const recordings = s.removed;
     wrap.appendChild(
       el('div', { class: 'removed-head' }, [
         el('span', { html: fa('trash-can-arrow-up') }),
-        el('strong', { text: t('export.removed', { count: s.removed.length }) }),
+        el('strong', { text: t('export.removed', { count: recordings.length }) }),
+        clearRecordingsButton(t('export.deleteRemovedAll'), disabled, () =>
+          deleteRecordings('removed', recordings, {
+            title: t('export.deleteRemovedAllTitle'),
+            message: t('export.deleteRemovedAllMessage'),
+            confirmText: t('export.discardAllConfirm'),
+          })
+        ),
       ])
     );
     wrap.appendChild(
       el('p', { class: 'muted tiny' }, t('export.removedHelp'))
     );
-    for (const src of s.removed) {
+    for (const src of recordings) {
       const outExt = src.mediaKind === 'audio' ? 'mp3' : src.rec.ext;
       wrap.appendChild(
         el('div', { class: 'export-item removed' }, [
@@ -274,21 +293,16 @@ export function createExportPanel(root) {
           ]),
           el('div', { class: 'recovery-actions' }, [
             el('button', {
-              class: 'btn small', text: t('export.download'),
+              class: 'btn small', text: t('export.download'), disabled,
               onClick: (e) => downloadOne(src, e.target),
             }),
             el('button', {
-              class: 'btn small danger', text: t('export.delete'),
-              onClick: async () => {
-                const ok = await confirmAction({
-                  title: t('export.deleteTitle'),
-                  message: t('export.deleteMessage', { name: sourceLabel(src) }),
-                  confirmText: t('export.delete'),
-                });
-                if (!ok) return;
-                await discardRecovered(src._recKey || src.id).catch(() => {});
-                update((st) => { st.removed = st.removed.filter((r) => r.id !== src.id); });
-              },
+              class: 'btn small danger', text: t('export.delete'), disabled,
+              onClick: () => deleteRecordings('removed', [src], {
+                title: t('export.deleteTitle'),
+                message: t('export.deleteMessage', { name: sourceLabel(src) }),
+                confirmText: t('export.delete'),
+              }),
             }),
           ]),
         ])

@@ -223,6 +223,16 @@ export const messages = {
     "These streams were deleted, but their recordings stay here until you delete them.",
     "Записи убранных дорожек доступны здесь до удаления.",
   ],
+  'export.deleteRemovedAll': ["Delete all removed recordings", "Удалить все записи убранных дорожек"],
+  'export.deleteRemovedAllTitle': ["Delete all removed recordings?", "Удалить все записи убранных дорожек?"],
+  'export.deleteRemovedAllMessage': [
+    "All recordings in the removed tracks list will be permanently deleted.",
+    "Все записи из блока убранных дорожек будут удалены без возможности вернуть их.",
+  ],
+  'export.deleteRemovedFailed': [
+    "Some removed recordings could not be deleted.",
+    "Не удалось удалить некоторые записи убранных дорожек.",
+  ],
   'export.removedBadge': ["removed", "убрана"],
   'export.download': ["Download", "Скачать"],
   'export.delete': ["Delete", "Удалить"],

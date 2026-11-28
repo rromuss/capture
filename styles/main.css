@@ -469,8 +469,8 @@ html, body {
 /* Crash-recovery banner */
 .recovery { margin-bottom: 16px; padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--warn-line); background: var(--warn-bg); }
 .recovery-head { display: flex; align-items: center; gap: 8px; color: var(--warn); font-size: 13px; margin-bottom: 4px; }
-.recovery-head strong { flex: 1; min-width: 0; }
-.recovery-head .recovery-clear { flex: 0 0 30px; width: 30px; height: 30px; padding: 0; justify-content: center; align-self: flex-start; }
+.recovery-head strong, .removed-head strong { flex: 1; min-width: 0; }
+.btn.clear-recordings { flex: 0 0 30px; width: 30px; height: 30px; padding: 0; justify-content: center; align-self: flex-start; }
 .recovery .export-item { margin-top: 8px; background: var(--panel-2); }
 .recovery-actions { display: flex; gap: 6px; }
 

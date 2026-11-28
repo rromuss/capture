@@ -1,5 +1,6 @@
 // Bottom bar: all audio tracks in a single line, each with a live VU meter.
 
+import { sourceLabel, t } from '../i18n.js';
 import { state, update } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
 import { formatDuration, formatBytes } from '../util/format.js';
@@ -15,27 +16,27 @@ export function createAudioBar(root) {
 
   function buildTile(source) {
     const recDot = el('span', { class: 'rec-dot' });
-    const name = el('span', { class: 'aud-name', text: source.label });
-    const kind = el('span', { class: 'aud-kind', text: source.kind });
+    const name = el('span', { class: 'aud-name', text: sourceLabel(source) });
+    const kind = el('span', { class: 'aud-kind', text: t(`kind.${source.kind}`) });
     const time = el('span', { class: 'aud-time', text: '0:00' });
 
     const meterFill = el('div', { class: 'meter-fill' });
     const meter = el('div', { class: 'meter' }, [meterFill]);
 
     const btnStart = el('button', {
-      class: 'tbtn start', title: 'Start', html: fa('circle'),
+      class: 'tbtn start', title: t('controls.start'), html: fa('circle'),
       onClick: () => startRecording(source),
     });
     const btnPause = el('button', {
-      class: 'tbtn pause', title: 'Pause / resume', html: fa('pause'),
+      class: 'tbtn pause', title: t('controls.pauseResume'), html: fa('pause'),
       onClick: () => togglePause(source),
     });
     const btnStop = el('button', {
-      class: 'tbtn stop', title: 'Finish', html: fa('stop'),
+      class: 'tbtn stop', title: t('controls.finish'), html: fa('stop'),
       onClick: () => stopRecording(source),
     });
     const btnRemove = el('button', {
-      class: 'tbtn remove', title: 'Remove', html: fa('xmark'),
+      class: 'tbtn remove', title: t('controls.remove'), html: fa('xmark'),
       onClick: async () => { if (await confirmRemoveSource(source)) removeSource(source.id); },
     });
     const controls = el('div', { class: 'aud-controls' }, [
@@ -62,19 +63,23 @@ export function createAudioBar(root) {
       ]
     );
 
-    return { wrapper, els: { name, kind, time, meterFill, btnStart, btnPause, btnStop } };
+    return { wrapper, els: { name, kind, time, meterFill, btnStart, btnPause, btnStop, btnRemove } };
   }
 
   function updateTile(source) {
-    const t = tiles.get(source.id);
-    if (!t) return;
-    const { els, wrapper } = t;
+    const tile = tiles.get(source.id);
+    if (!tile) return;
+    const { els, wrapper } = tile;
     const r = source.rec;
-    els.name.textContent = source.label;
+    els.name.textContent = sourceLabel(source);
+    els.btnStart.title = t('controls.start');
+    els.btnPause.title = t('controls.pauseResume');
+    els.btnStop.title = t('controls.finish');
+    els.btnRemove.title = t('controls.remove');
     els.kind.textContent =
       source.streamEnded || source.stalled || source.muted || source.rec.errored
         ? statusText(source)
-        : source.kind;
+        : t(`kind.${source.kind}`);
     els.time.textContent = timeText(source);
 
     wrapper.classList.toggle('is-recording', r.status === 'recording');
@@ -103,7 +108,7 @@ export function createAudioBar(root) {
       lastKey = '';
       clear(root);
       root.appendChild(
-        el('div', { class: 'audiobar-empty muted' }, 'No audio tracks. Add a microphone or desktop audio.')
+        el('div', { class: 'audiobar-empty muted' }, t('audio.empty'))
       );
       return;
     }

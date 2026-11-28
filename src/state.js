@@ -15,6 +15,7 @@ export const state = {
   selectedId: null,
 
   // Appearance
+  locale: 'en', // 'en' | 'ru'
   theme: 'dark', // 'dark' | 'light'
   contrast: 'normal', // 'normal' | 'high'
   settingsOpen: false,

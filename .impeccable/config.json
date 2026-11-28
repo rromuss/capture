@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "app/index.html"
+        ],
+        "createdAt": "2026-11-28T10:41:16.748Z",
+        "reason": "Agent: the finding is attributed to unchanged recorder HTML, which has no glow. The original red halo is the recording indicator in the landing-page demo, outside the localization scope."
+      }
+    ]
+  }
+}

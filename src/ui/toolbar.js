@@ -1,5 +1,6 @@
 // Top toolbar: add sources, quick-start, global record controls, view toggle.
 
+import { message, t } from '../i18n.js';
 import { state, update, notify } from '../state.js';
 import { el, fa } from '../util/dom.js';
 import {
@@ -43,19 +44,19 @@ export function createToolbar(root) {
     try {
       await promise;
     } catch (e) {
-      if (e && e.name === 'NotAllowedError') notify(`${label} canceled or permission denied.`, 'warn');
-      else notify(e.message || `${label} failed.`, 'error');
+      if (e && e.name === 'NotAllowedError') notify(message('toolbar.denied', { action: label }), 'warn');
+      else notify(e.message || message('toolbar.failure', { action: label }), 'error');
     }
   }
 
   function cameraMenu(e) {
     const cams = state.devices.cameras;
-    const items = [{ label: 'Default camera', onSelect: () => guard(addCamera(), 'Add camera') }];
+    const items = [{ label: t('toolbar.defaultCamera'), onSelect: () => guard(addCamera(), t('toolbar.addCamera')) }];
     cams.forEach((d, i) => {
       if (d.deviceId) {
         items.push({
-          label: d.label || `Camera ${i + 1}`,
-          onSelect: () => guard(addCamera(d.deviceId), 'Add camera'),
+          label: d.label || t('source.cameraNumber', { number: i + 1 }),
+          onSelect: () => guard(addCamera(d.deviceId), t('toolbar.addCamera')),
         });
       }
     });
@@ -64,12 +65,12 @@ export function createToolbar(root) {
 
   function micMenu(e) {
     const mics = state.devices.mics;
-    const items = [{ label: 'Default microphone', onSelect: () => guard(addMicrophone(), 'Add microphone') }];
+    const items = [{ label: t('toolbar.defaultMic'), onSelect: () => guard(addMicrophone(), t('toolbar.addMic')) }];
     mics.forEach((d, i) => {
       if (d.deviceId) {
         items.push({
-          label: d.label || `Microphone ${i + 1}`,
-          onSelect: () => guard(addMicrophone(d.deviceId), 'Add microphone'),
+          label: d.label || t('source.micNumber', { number: i + 1 }),
+          onSelect: () => guard(addMicrophone(d.deviceId), t('toolbar.addMic')),
         });
       }
     });
@@ -106,8 +107,8 @@ export function createToolbar(root) {
       el('div', { class: 'brand-lockup' }, [
         el('div', { class: 'brand-col' }, [
           el('button', {
-            type: 'button', class: 'brand-home', title: 'Reload Capture',
-            ariaLabel: 'Capture — reload page', onClick: () => location.reload(),
+            type: 'button', class: 'brand-home', title: t('toolbar.reload'),
+            ariaLabel: t('toolbar.reloadName'), onClick: () => location.reload(),
           }, [
             el('img', {
               class: 'cap-banner banner--dark', alt: 'Capture',
@@ -120,20 +121,20 @@ export function createToolbar(root) {
           ]),
           el('span', {
             class: 'app-version',
-            title: 'Version (year.month.commit-of-month)',
+            title: t('toolbar.version'),
             text: s.version ? `v${s.version}` : '',
           }),
         ]),
         el('a', {
           class: 'magma-link', href: 'https://magmalabs.dev',
-          target: '_blank', rel: 'noopener noreferrer', ariaLabel: 'By Magma Labs',
+          target: '_blank', rel: 'noopener noreferrer', ariaLabel: t('toolbar.magma'),
         }, [
           el('img', {
-            class: 'magma-banner banner--dark', alt: 'By Magma Labs',
+            class: 'magma-banner banner--dark', alt: t('toolbar.magma'),
             src: '../media/imgs/By%20Magma%20Labs%20Dark.png',
           }),
           el('img', {
-            class: 'magma-banner banner--light', alt: 'By Magma Labs',
+            class: 'magma-banner banner--light', alt: t('toolbar.magma'),
             src: '../media/imgs/By%20Magma%20Labs%20Light.png',
           }),
         ]),
@@ -142,25 +143,25 @@ export function createToolbar(root) {
       el('div', { class: 'tb-group' }, [
         el('button', {
           class: 'btn primary',
-          html: `${fa('bolt')}<span>Quick start</span>`,
-          title: 'Main display + desktop audio + microphone',
-          onClick: () => guard(quickStartDefault(), 'Quick start'),
+          html: `${fa('bolt')}<span>${t('toolbar.quickStart')}</span>`,
+          title: t('toolbar.quickStartHelp'),
+          onClick: () => guard(quickStartDefault(), t('toolbar.quickStart')),
         }),
       ]),
 
       el('div', { class: 'tb-group' }, [
         el('button', {
           class: 'btn', dataset: { menuAnchor: '1' },
-          html: `${fa('video')}<span>Camera</span>${fa('caret-down')}`, onClick: cameraMenu,
+          html: `${fa('video')}<span>${t('source.camera')}</span>${fa('caret-down')}`, onClick: cameraMenu,
         }),
         el('button', {
-          class: 'btn', html: `${fa('display')}<span>Screen</span>`,
-          title: 'Capture a screen, window, or tab — desktop audio is included if you tick "Share audio"',
-          onClick: () => guard(addDisplay(), 'Add screen'),
+          class: 'btn', html: `${fa('display')}<span>${t('source.screen')}</span>`,
+          title: t('toolbar.screenHelp'),
+          onClick: () => guard(addDisplay(), t('toolbar.addScreen')),
         }),
         el('button', {
-          class: 'btn', dataset: { menuAnchor: '1' },
-          html: `${fa('microphone')}<span>Mic</span>${fa('caret-down')}`, onClick: micMenu,
+          class: 'btn', dataset: { menuAnchor: '1' }, title: t('source.microphone'),
+          html: `${fa('microphone')}<span>${t('toolbar.mic')}</span>${fa('caret-down')}`, onClick: micMenu,
         }),
       ]),
 
@@ -169,33 +170,34 @@ export function createToolbar(root) {
       el('div', { class: 'tb-group' }, [
         el('button', {
           class: 'btn rec', disabled: !allSources().length,
-          html: `${fa('circle')}<span>Record all</span>`, onClick: recordAll,
+          html: `${fa('circle')}<span>${t('toolbar.recordAll')}</span>`, onClick: recordAll,
         }),
         el('button', {
           class: 'btn', disabled: !anyActive,
-          html: anyRecording ? `${fa('pause')}<span>Pause all</span>` : `${fa('play')}<span>Resume all</span>`,
+          title: t(anyRecording ? 'toolbar.pauseHelp' : 'toolbar.resumeHelp'),
+          html: anyRecording ? `${fa('pause')}<span>${t('toolbar.pauseAll')}</span>` : `${fa('play')}<span>${t('toolbar.resumeAll')}</span>`,
           onClick: pauseAll,
         }),
         el('button', {
-          class: 'btn', disabled: !anyActive,
-          html: `${fa('stop')}<span>Stop all</span>`, onClick: () => stopAll(),
+          class: 'btn', disabled: !anyActive, title: t('toolbar.stopHelp'),
+          html: `${fa('stop')}<span>${t('toolbar.stopAll')}</span>`, onClick: () => stopAll(),
         }),
       ]),
 
       el('div', { class: 'tb-group view-toggle' }, [
         el('button', {
           class: `seg ${s.view === 'grid' ? 'active' : ''}`,
-          html: `${fa('table-cells-large')}<span>Grid</span>`, onClick: () => update((st) => { st.view = 'grid'; }),
+          html: `${fa('table-cells-large')}<span>${t('toolbar.grid')}</span>`, onClick: () => update((st) => { st.view = 'grid'; }),
         }),
         el('button', {
           class: `seg ${s.view === 'speaker' ? 'active' : ''}`,
-          html: `${fa('user-large')}<span>Speaker</span>`, onClick: () => update((st) => { st.view = 'speaker'; }),
+          html: `${fa('user-large')}<span>${t('toolbar.speaker')}</span>`, onClick: () => update((st) => { st.view = 'speaker'; }),
         }),
       ]),
 
       el('div', { class: 'tb-group' }, [
         el('button', {
-          class: 'btn', title: 'Settings', html: fa('gear'),
+          id: 'open-settings', class: 'btn', title: t('settings.title'), html: fa('gear'),
           onClick: () => update((st) => { st.settingsOpen = true; }),
         }),
       ])

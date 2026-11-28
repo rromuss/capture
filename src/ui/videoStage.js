@@ -2,6 +2,7 @@
 // Video elements are created once per source and re-parented (never recreated)
 // so live playback never drops.
 
+import { sourceLabel, t } from '../i18n.js';
 import { state, update } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
 import { formatDuration, formatRes, formatBytes } from '../util/format.js';
@@ -36,23 +37,23 @@ export function createVideoStage(root) {
     const timeLabel = el('span', { class: 'tile-time', text: '0:00' });
 
     const btnStart = el('button', {
-      class: 'tbtn start', title: 'Start recording', html: fa('circle'),
+      class: 'tbtn start', title: t('controls.startRecording'), html: fa('circle'),
       onClick: () => startRecording(source),
     });
     const btnPause = el('button', {
-      class: 'tbtn pause', title: 'Pause / resume', html: fa('pause'),
+      class: 'tbtn pause', title: t('controls.pauseResume'), html: fa('pause'),
       onClick: () => togglePause(source),
     });
     const btnStop = el('button', {
-      class: 'tbtn stop', title: 'Finish', html: fa('stop'),
+      class: 'tbtn stop', title: t('controls.finish'), html: fa('stop'),
       onClick: () => stopRecording(source),
     });
     const btnMain = el('button', {
-      class: 'tbtn main', title: 'Set as main (speaker view)', html: fa('expand'),
+      class: 'tbtn main', title: t('controls.promote'), html: fa('expand'),
       onClick: () => update((s) => { s.speakerMainId = source.id; }),
     });
     const btnRemove = el('button', {
-      class: 'tbtn remove', title: 'Remove source', html: fa('xmark'),
+      class: 'tbtn remove', title: t('controls.removeSource'), html: fa('xmark'),
       onClick: async () => { if (await confirmRemoveSource(source)) removeSource(source.id); },
     });
 
@@ -64,7 +65,7 @@ export function createVideoStage(root) {
       nameLabel,
     ]);
     const bottom = el('div', { class: 'tile-bottom' }, [resLabel, timeLabel]);
-    const overlayText = el('span', { class: 'overlay-text', text: 'PAUSED' });
+    const overlayText = el('span', { class: 'overlay-text', text: t('video.paused') });
     const overlay = el('div', { class: 'tile-overlay' }, [overlayText]);
 
     const wrapper = el(
@@ -87,7 +88,7 @@ export function createVideoStage(root) {
     return {
       wrapper,
       video,
-      els: { recDot, statusLabel, nameLabel, resLabel, timeLabel, overlayText, btnStart, btnPause, btnStop },
+      els: { recDot, statusLabel, nameLabel, resLabel, timeLabel, overlayText, btnStart, btnPause, btnStop, btnMain, btnRemove },
     };
   }
 
@@ -102,18 +103,23 @@ export function createVideoStage(root) {
   }
 
   function updateTile(source) {
-    const t = tiles.get(source.id);
-    if (!t) return;
-    const { els, wrapper, video } = t;
+    const tile = tiles.get(source.id);
+    if (!tile) return;
+    const { els, wrapper, video } = tile;
     const r = source.rec;
     const st = source.settings || {};
 
-    els.nameLabel.textContent = source.label;
+    els.nameLabel.textContent = sourceLabel(source);
+    els.btnStart.title = t('controls.startRecording');
+    els.btnPause.title = t('controls.pauseResume');
+    els.btnStop.title = t('controls.finish');
+    els.btnMain.title = t('controls.promote');
+    els.btnRemove.title = t('controls.removeSource');
     els.statusLabel.textContent = statusText(source);
     els.resLabel.textContent =
       st.width && st.height
         ? formatRes(st.width, st.height) +
-          (st.frameRate ? ` · ${Math.round(st.frameRate)}fps` : '')
+          (st.frameRate ? ` · ${t('unit.fps', { value: Math.round(st.frameRate) })}` : '')
         : '—';
     els.timeLabel.textContent = timeText(source);
 
@@ -192,10 +198,10 @@ export function createVideoStage(root) {
       root.appendChild(
         el('div', { class: 'empty-stage' }, [
           el('div', { class: 'empty-emoji', html: fa('clapperboard') }),
-          el('div', { class: 'empty-title', text: 'No video sources yet' }),
+          el('div', { class: 'empty-title', text: t('video.emptyTitle') }),
           el('div', {
             class: 'muted',
-            text: 'Use Quick start, or add a camera / screen capture from the top bar.',
+            text: t('video.emptyBody'),
           }),
         ])
       );
@@ -228,13 +234,13 @@ export function createVideoStage(root) {
   // silently died produces no state changes at all — nothing would re-render.
   function tick() {
     for (const v of state.videoSources) {
-      const t = tiles.get(v.id);
-      if (!t) continue;
-      t.els.timeLabel.textContent = timeText(v);
+      const tile = tiles.get(v.id);
+      if (!tile) continue;
+      tile.els.timeLabel.textContent = timeText(v);
       const dead = captureLooksDead(v);
-      t.wrapper.classList.toggle('is-nodata', dead);
-      if (dead) t.els.overlayText.textContent = 'NO DATA';
-      else if (v.rec.status === 'paused') t.els.overlayText.textContent = 'PAUSED';
+      tile.wrapper.classList.toggle('is-nodata', dead);
+      if (dead) tile.els.overlayText.textContent = t('video.noData');
+      else if (v.rec.status === 'paused') tile.els.overlayText.textContent = t('video.paused');
     }
   }
 

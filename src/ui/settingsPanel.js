@@ -1,9 +1,12 @@
-// Settings modal: appearance (light/dark) + high-contrast toggle.
+// Settings modal for language and appearance.
 
+import { t } from '../i18n.js';
 import { state, update } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
 
 export function createSettingsPanel(root) {
+  let renderedKey = '';
+
   function close() {
     update((s) => { s.settingsOpen = false; });
   }
@@ -11,19 +14,28 @@ export function createSettingsPanel(root) {
   function themeSeg(s) {
     const btn = (label, value, icon) =>
       el('button', {
+        id: `settings-theme-${value}`,
         class: `seg ${s.theme === value ? 'active' : ''}`,
         html: `${fa(icon)}<span>${label}</span>`,
         onClick: () => update((st) => { st.theme = value; }),
       });
     return el('div', { class: 'segmented' }, [
-      btn('Light', 'light', 'sun'),
-      btn('Dark', 'dark', 'moon'),
+      btn(t('settings.light'), 'light', 'sun'),
+      btn(t('settings.dark'), 'dark', 'moon'),
     ]);
   }
 
   function render(s) {
+    const key = s.settingsOpen ? `${s.locale}/${s.theme}/${s.contrast}` : '';
+    if (key === renderedKey) return;
+    const wasOpen = Boolean(renderedKey);
+    const focused = root.contains(document.activeElement) ? document.activeElement.id : '';
+    renderedKey = key;
     clear(root);
-    if (!s.settingsOpen) return;
+    if (!s.settingsOpen) {
+      document.getElementById('open-settings')?.focus();
+      return;
+    }
 
     const overlay = el('div', {
       class: 'modal-overlay',
@@ -31,28 +43,63 @@ export function createSettingsPanel(root) {
     });
 
     const hc = el('input', {
+      id: 'settings-contrast',
       type: 'checkbox',
       checked: s.contrast === 'high',
       onChange: (e) => update((st) => { st.contrast = e.target.checked ? 'high' : 'normal'; }),
     });
 
-    const modal = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, [
+    const language = el('div', {
+      id: 'settings-language', class: 'segmented', role: 'group', 'aria-labelledby': 'settings-language-label',
+    }, [
+      ['en', 'English'],
+      ['ru', 'Русский'],
+    ].map(([locale, label]) => el('button', {
+      type: 'button', id: `settings-language-${locale}`, lang: locale,
+      class: `seg ${s.locale === locale ? 'active' : ''}`,
+      'aria-pressed': String(s.locale === locale),
+      text: label,
+      onClick: () => update((st) => { st.locale = locale; }),
+    })));
+
+    const modal = el('div', {
+      class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'settings-title',
+      onKeyDown: (e) => {
+        if (e.key !== 'Tab') return;
+        const controls = e.currentTarget.querySelectorAll('button, select, input');
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      },
+    }, [
       el('div', { class: 'modal-head' }, [
-        el('h2', { class: 'panel-title', text: 'Settings' }),
-        el('button', { class: 'btn small', title: 'Close', html: fa('xmark'), onClick: close }),
+        el('h2', { id: 'settings-title', class: 'panel-title', text: t('settings.title') }),
+        el('button', { id: 'settings-close', class: 'btn small', title: t('settings.close'), html: fa('xmark'), onClick: close }),
       ]),
       el('div', { class: 'modal-body' }, [
-        el('div', { class: 'field' }, [el('label', { text: 'Appearance' }), themeSeg(s)]),
+        el('div', { class: 'field' }, [
+          el('span', { id: 'settings-language-label', class: 'field-caption', text: t('settings.language') }),
+          language,
+        ]),
+        el('div', { class: 'field' }, [el('label', { text: t('settings.appearance') }), themeSeg(s)]),
         el('label', { class: 'check-row' }, [
           hc,
-          el('span', { text: 'High contrast (invert buttons & inputs)' }),
+          el('span', { text: t('settings.highContrast') }),
         ]),
-        el('p', { class: 'muted tiny' }, 'High contrast flips controls to your text color for maximum separation from the background.'),
+        el('p', { class: 'muted tiny' }, t('settings.highContrastHelp')),
       ]),
     ]);
 
     overlay.appendChild(modal);
     root.appendChild(overlay);
+    if (!wasOpen) language.querySelector('[aria-pressed="true"]')?.focus();
+    else if (focused) document.getElementById(focused)?.focus();
   }
 
   // Close on Escape while open.

@@ -2,6 +2,8 @@
 // Chunks are streamed to IndexedDB as they arrive so long sessions survive blob
 // eviction and tab crashes (see util/idb.js).
 
+import { message, sourceLabel } from './i18n.js';
+import { formatBytes } from './util/format.js';
 import { update, notify } from './state.js';
 import { extFromMime } from './util/format.js';
 import { addChunk, putMeta, markDiscarded, purgeRecording, idbAvailable } from './util/idb.js';
@@ -77,6 +79,7 @@ function saveMeta(source, active) {
     discarded: false,
     sessionId: SESSION_ID,
     label: source.label,
+    labelKey: source.labelKey,
     mediaKind: source.mediaKind,
     kind: source.kind,
     mimeType: source.rec.mimeType,
@@ -132,8 +135,7 @@ function pushMemSegment(source, seg, chunks) {
   // Stop deliberately and loudly rather than growing until the tab dies.
   source._memFull = true;
   notify(
-    `${source.label}: storage is unavailable and the in-memory buffer is full ` +
-      `(${Math.round(MEM_FALLBACK_LIMIT / 1024 / 1024)} MB). Recording stopped — export now to keep this footage.`,
+    message('recorder.memoryFull', { name: sourceLabel(source), size: formatBytes(MEM_FALLBACK_LIMIT) }),
     'error',
     { sound: true }
   );
@@ -208,7 +210,7 @@ function beginSegment(source, baseMs) {
       addChunk(key, seg, e.data).catch(() => {
         if (!source._idbFailed) {
           source._idbFailed = true;
-          notify(`Storage write failed for ${source.label}; keeping this recording in memory.`, 'warn', { sound: true });
+          notify(message('recorder.memoryFallback', { name: sourceLabel(source) }), 'warn', { sound: true });
         }
       });
     }
@@ -229,7 +231,7 @@ function beginSegment(source, baseMs) {
   };
   mr.onerror = () => {
     source.rec.errored = true;
-    notify(`Recording error on ${source.label}; footage up to here is preserved.`, 'error', { sound: true });
+    notify(message('recorder.error', { name: sourceLabel(source) }), 'error', { sound: true });
     try {
       if (source._mr && source._mr.state !== 'inactive') source._mr.stop();
     } catch {
@@ -242,7 +244,7 @@ function beginSegment(source, baseMs) {
   } catch (e) {
     console.error('MediaRecorder.start failed', e);
     source.rec.status = 'stopped';
-    notify(`Could not start recording ${source.label}: ${e.message || e}`, 'error', { sound: true });
+    notify(message('recorder.startFailed', { name: sourceLabel(source), reason: e.message || e }), 'error', { sound: true });
     return false;
   }
   return true;

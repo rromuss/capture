@@ -1,6 +1,7 @@
 // Entry point: instantiate panels, wire state + render + timers.
 
 import { state, subscribe, update } from './state.js';
+import { message, messageText, resolveLocale, t } from './i18n.js';
 import { refreshDevices } from './sources.js';
 import { SESSION_ID } from './recorder.js';
 import { startRecordWatch } from './recordWatch.js';
@@ -18,14 +19,17 @@ import { createInspector } from './ui/inspector.js';
 import { createExportPanel } from './ui/exportPanel.js';
 import { createSettingsPanel } from './ui/settingsPanel.js';
 import { initResizers } from './ui/resizers.js';
+import { el } from './util/dom.js';
 
 function checkSupport() {
   const md = navigator.mediaDevices;
   if (!md || !md.getUserMedia || !md.getDisplayMedia || !('MediaRecorder' in window)) {
-    document.querySelector('.app').innerHTML =
-      '<div style="margin:auto;max-width:560px;padding:40px;text-align:center;color:#cdd3e0">' +
-      '<h1>Unsupported browser</h1><p>This recorder needs getUserMedia, getDisplayMedia and ' +
-      'MediaRecorder. Please use a recent Chrome, Edge or Firefox over http(s).</p></div>';
+    document.querySelector('.app').replaceChildren(
+      el('div', { style: 'margin:auto;max-width:560px;padding:40px;text-align:center;color:#cdd3e0' }, [
+        el('h1', { text: t('app.unsupportedTitle') }),
+        el('p', { text: t('app.unsupportedBody') }),
+      ])
+    );
     return false;
   }
   if (location.protocol === 'file:') {
@@ -36,18 +40,28 @@ function checkSupport() {
 
 function setupToast() {
   const toastEl = document.getElementById('toast');
+  toastEl.setAttribute('role', 'status');
   let hideTimer = null;
+  let visibleMessage;
   subscribe((s) => {
-    if (!s.notice) return;
+    if (!s.notice) {
+      if (visibleMessage) {
+        const text = messageText(visibleMessage);
+        if (toastEl.textContent !== text) toastEl.textContent = text;
+      }
+      return;
+    }
     const { message, type, sound } = s.notice;
+    visibleMessage = message;
     if (sound) playWarning();
-    toastEl.textContent = message;
+    toastEl.textContent = messageText(message);
     toastEl.className = `toast show ${type}`;
     toastEl.hidden = false;
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
       toastEl.classList.remove('show');
       toastEl.hidden = true;
+      visibleMessage = undefined;
     }, 4200);
     s.notice = null; // consume
   });
@@ -55,12 +69,23 @@ function setupToast() {
 
 function restoreGlobalSettings() {
   const g = getGlobal();
+  state.locale = resolveLocale(g.locale, navigator.language);
   if (g.view === 'grid' || g.view === 'speaker') state.view = g.view;
   if (['single', 'all', 'merge'].includes(g.exportMode)) state.exportMode = g.exportMode;
   if (g.periodicIntervalSec) state.periodic.intervalSec = g.periodicIntervalSec;
   if (g.periodicEnabled) state.periodic.enabled = true;
   if (g.theme === 'light' || g.theme === 'dark') state.theme = g.theme;
   if (g.contrast === 'high' || g.contrast === 'normal') state.contrast = g.contrast;
+}
+
+function applyLocale() {
+  const root = document.documentElement;
+  if (root.lang === state.locale) return;
+  root.lang = state.locale;
+  document.title = t('app.title');
+  for (const gutter of document.querySelectorAll('.gutter')) {
+    gutter.title = t('app.resize');
+  }
 }
 
 function applyAppearance(s) {
@@ -72,9 +97,9 @@ function applyAppearance(s) {
 }
 
 function main() {
-  if (!checkSupport()) return;
-
   restoreGlobalSettings();
+  applyLocale();
+  if (!checkSupport()) return;
   applyAppearance(state);
 
   const toolbar = createToolbar(document.getElementById('toolbar'));
@@ -100,6 +125,7 @@ function main() {
   });
 
   const renderAll = (s) => {
+    applyLocale();
     applyAppearance(s);
     toolbar.render(s);
     stage.render(s);
@@ -117,6 +143,7 @@ function main() {
       exportMode: s.exportMode,
       periodicEnabled: s.periodic.enabled,
       periodicIntervalSec: s.periodic.intervalSec,
+      locale: s.locale,
       theme: s.theme,
       contrast: s.contrast,
     });
@@ -217,13 +244,14 @@ function main() {
       update((s) => Object.assign(s.storage, { usage: est.usage, quota: est.quota, secondsLeft }));
 
       const used = est.usage / est.quota;
-      const left = secondsLeft ? ` — about ${Math.round(secondsLeft / 60)} min of recording left` : '';
+      const remaining = secondsLeft ? t('app.storageTime', { minutes: Math.round(secondsLeft / 60) }) : '';
+      const percent = Math.round(used * 100);
       if (used > 0.92 && warned < 2) {
         warned = 2;
-        notifyLowStorage(`Storage is ${Math.round(used * 100)}% full${left}. Stop and export now.`, true);
+        notifyLowStorage(message('app.storageStop', { percent, remaining }), true);
       } else if (used > 0.8 && warned < 1) {
         warned = 1;
-        notifyLowStorage(`Storage is ${Math.round(used * 100)}% full${left}.`, false);
+        notifyLowStorage(message('app.lowStorage', { percent, remaining }), false);
       }
     }, 30000);
   }
@@ -268,7 +296,7 @@ function main() {
 
   // Per-stream speaker hotkeys: jump a video into speaker view from anywhere.
   window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
+    if (e.repeat || state.settingsOpen) return;
     const t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     if (document.body.dataset.hotkeyCapture) return; // a hotkey is being recorded

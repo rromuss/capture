@@ -6,6 +6,7 @@
 // (e.g. a removable drive is ejected) we warn and fall back to browser
 // downloads so nothing is lost.
 
+import { message } from './i18n.js';
 import { state, update, notify } from './state.js';
 import { kvGet, kvPut, kvDelete } from './util/idb.js';
 
@@ -76,7 +77,7 @@ export async function chooseDownloadDir() {
   const handle = await window.showDirectoryPicker({ mode: 'readwrite', id: 'capture-downloads' });
   const perm = await handle.requestPermission({ mode: 'readwrite' });
   if (perm !== 'granted') {
-    notify('Folder permission denied.', 'warn');
+    notify(message('download.denied'), 'warn');
     return;
   }
   dirHandle = handle;
@@ -87,7 +88,7 @@ export async function chooseDownloadDir() {
   }
   setDL({ mode: 'folder', name: handle.name, available: true, needsReconnect: false });
   startWatch();
-  notify(`Saving downloads to “${handle.name}”.`, 'info');
+  notify(message('download.saving', { name: handle.name }), 'info');
 }
 
 export async function reconnectDownloadDir() {
@@ -97,7 +98,7 @@ export async function reconnectDownloadDir() {
     setDL({ needsReconnect: false, available: true });
     startWatch();
   } else {
-    notify('Folder permission denied.', 'warn');
+    notify(message('download.denied'), 'warn');
   }
 }
 
@@ -130,7 +131,7 @@ export async function saveFile(blob, filename) {
       return;
     } catch {
       setDL({ available: false });
-      notify(`Couldn't save to “${d.name}” (drive removed?). Using browser downloads.`, 'warn', { sound: true });
+      notify(message('download.fallback', { name: d.name }), 'warn', { sound: true });
       // fall through to browser download so the file isn't lost
     }
   }
@@ -163,9 +164,9 @@ async function checkVolume() {
   }
   if (!ok && state.download.available) {
     setDL({ available: false });
-    notify(`Download folder “${state.download.name}” is unavailable — was the drive removed?`, 'warn', { sound: true });
+    notify(message('download.unavailable', { name: state.download.name }), 'warn', { sound: true });
   } else if (ok && !state.download.available) {
     setDL({ available: true });
-    notify(`Download folder “${state.download.name}” is back.`, 'info');
+    notify(message('download.restored', { name: state.download.name }), 'info');
   }
 }

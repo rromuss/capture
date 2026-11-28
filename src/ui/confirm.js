@@ -3,13 +3,14 @@
 // Usage:  if (await confirmAction({ title, message, confirmText })) { ... }
 // Resolves true on confirm, false on cancel / Esc / backdrop click.
 
+import { sourceLabel, t } from '../i18n.js';
 import { el } from '../util/dom.js';
 
 export function confirmAction({
-  title = 'Are you sure?',
+  title = t('confirm.title'),
   message = '',
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText = t('confirm.confirm'),
+  cancelText = t('confirm.cancel'),
   danger = true,
 } = {}) {
   return new Promise((resolve) => {
@@ -61,8 +62,8 @@ export function confirmRemoveSource(source) {
   const recording = source.rec && source.rec.status !== 'idle' &&
     (source.rec.status === 'recording' || source.rec.status === 'paused');
   const kept = source.rec && source.rec.hasData;
-  let message = `“${source.label}” will be removed from the session.`;
-  if (recording) message = `“${source.label}” is still recording. Removing it stops the recording.`;
-  if (kept) message += ' Its footage stays in Downloads until you delete it there.';
-  return confirmAction({ title: 'Remove this stream?', message, confirmText: 'Remove' });
+  let message = t('confirm.removeMessage', { name: sourceLabel(source) });
+  if (recording) message = t('confirm.removeActive', { name: sourceLabel(source) });
+  if (kept) message += t('confirm.keepFootage');
+  return confirmAction({ title: t('confirm.removeTitle'), message, confirmText: t('controls.remove') });
 }

@@ -1,5 +1,6 @@
 // Acquiring and managing capture sources (cameras, screens, mics, desktop audio).
 
+import { message, sourceLabel, t } from './i18n.js';
 import { state, update, notify } from './state.js';
 import { uid } from './util/dom.js';
 import { freshRec, stopRecording, continueRecording } from './recorder.js';
@@ -43,7 +44,10 @@ function trackSettings(track) {
 function applyStoredPrefs(source) {
   const p = getSourcePrefs(source);
   if (!p) return;
-  if (typeof p.label === 'string' && p.label) source.label = p.label;
+  if (typeof p.label === 'string' && p.label && !p.labelKey) {
+    source.label = p.label;
+    source.labelKey = null;
+  }
   if (typeof p.bitrate === 'number') source.bitrate = p.bitrate;
   if (source.mediaKind === 'video') {
     if (typeof p.mirror === 'boolean') source.mirror = p.mirror;
@@ -97,7 +101,7 @@ function attachTrackListeners(source, track) {
   track.addEventListener('ended', () => onTrackEnded(source));
   track.addEventListener('mute', () => {
     source.muted = true;
-    notify(`${source.label} muted — no signal is being captured.`, 'warn', { sound: true });
+    notify(message('capture.muted', { name: sourceLabel(source) }), 'warn', { sound: true });
     update();
   });
   track.addEventListener('unmute', () => {
@@ -106,13 +110,14 @@ function attachTrackListeners(source, track) {
   });
 }
 
-function registerVideoSource({ stream, kind, label, deviceId }) {
+function registerVideoSource({ stream, kind, label, labelKey, deviceId }) {
   const track = stream.getVideoTracks()[0];
   const source = {
     id: uid('vid'),
     mediaKind: 'video',
     kind, // 'camera' | 'display'
     label: label || (track && track.label) || (kind === 'camera' ? 'Camera' : 'Display'),
+    labelKey: labelKey ?? (label || track?.label ? null : `source.${kind}`),
     stream,
     deviceId: deviceId || (trackSettings(track).deviceId ?? null),
     settings: trackSettings(track),
@@ -150,13 +155,14 @@ function registerVideoSource({ stream, kind, label, deviceId }) {
   return source;
 }
 
-function registerAudioSource({ stream, kind, label, deviceId }) {
+function registerAudioSource({ stream, kind, label, labelKey, deviceId }) {
   const track = stream.getAudioTracks()[0];
   const source = {
     id: uid('aud'),
     mediaKind: 'audio',
     kind, // 'mic' | 'desktop'
     label: label || (track && track.label) || (kind === 'mic' ? 'Microphone' : 'Desktop audio'),
+    labelKey: labelKey ?? (label || track?.label ? null : kind === 'mic' ? 'source.microphone' : 'source.desktop'),
     stream,
     deviceId: deviceId || (trackSettings(track).deviceId ?? null),
     settings: trackSettings(track),
@@ -184,7 +190,7 @@ function onTrackEnded(source) {
   source._droppedWhileRecording = wasActive;
   if (wasActive) stopRecording(source); // finalize & preserve what we have
   notify(
-    `${source.label} stopped (source ended).${wasActive ? ' Footage preserved — use Re-capture to continue.' : ''}`,
+    message(wasActive ? 'capture.endedActive' : 'capture.ended', { name: sourceLabel(source) }),
     'warn',
     { sound: wasActive }
   );
@@ -211,7 +217,7 @@ export async function recaptureSource(source) {
     const cap = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
     const audioTracks = cap.getAudioTracks();
     cap.getVideoTracks().forEach((t) => t.stop());
-    if (!audioTracks.length) throw new Error('No audio shared — tick "Share audio" in the picker.');
+    if (!audioTracks.length) throw new Error(t('capture.noAudio'));
     stream = new MediaStream(audioTracks);
   } else {
     const audio = source.deviceId ? { deviceId: { exact: source.deviceId } } : true;
@@ -257,11 +263,13 @@ export async function addCamera(deviceId) {
  * avoids a second concurrent screen share, which on many systems tears down the
  * first capture (ending its track and stopping the recording).
  */
-function registerDisplayCapture(captured, videoLabel) {
+function registerDisplayCapture(captured, videoLabel, videoLabelKey) {
+  const videoTracks = captured.getVideoTracks();
   const videoSource = registerVideoSource({
-    stream: new MediaStream(captured.getVideoTracks()),
+    stream: new MediaStream(videoTracks),
     kind: 'display',
     label: videoLabel,
+    labelKey: videoLabelKey,
   });
   const audioTracks = captured.getAudioTracks();
   if (audioTracks.length) {
@@ -269,9 +277,10 @@ function registerDisplayCapture(captured, videoLabel) {
       stream: new MediaStream(audioTracks),
       kind: 'desktop',
       label: 'Desktop audio',
+      labelKey: trackSettings(videoTracks[0]).displaySurface === 'browser' ? 'source.tabAudio' : 'source.desktop',
     });
   } else {
-    notify('Screen added. To also capture desktop audio, re-share and tick "Share audio".', 'warn');
+    notify(message('capture.shareAudio'), 'warn');
   }
   return videoSource;
 }
@@ -280,7 +289,7 @@ export async function addDisplay() {
   // Always request audio; it's added as a separate track only if actually shared.
   getAudioContext(); // unlock metering within the user gesture
   const captured = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-  return registerDisplayCapture(captured, 'Screen');
+  return registerDisplayCapture(captured, 'Screen', 'source.screen');
 }
 
 export async function addMicrophone(deviceId) {
@@ -293,12 +302,12 @@ export async function addMicrophone(deviceId) {
 export async function quickStartDefault() {
   getAudioContext(); // unlock audio within the user gesture
   const display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-  registerDisplayCapture(display, 'Main display');
+  registerDisplayCapture(display, 'Main display', 'source.mainDisplay');
   try {
     const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-    registerAudioSource({ stream: mic, kind: 'mic', label: 'Microphone' });
+    registerAudioSource({ stream: mic, kind: 'mic', label: 'Microphone', labelKey: 'source.microphone' });
   } catch {
-    notify('Microphone was not added (permission denied or unavailable).', 'warn');
+    notify(message('capture.micDenied'), 'warn');
   }
 }
 
@@ -396,7 +405,7 @@ export async function applyVideoConstraints(source, { width, height, frameRate }
   try {
     await track.applyConstraints(c);
   } catch (e) {
-    notify('Could not apply that resolution/frame rate.', 'warn');
+    notify(message('capture.videoConstraint'), 'warn');
   }
   source.settings = trackSettings(track);
   update();
@@ -432,7 +441,7 @@ export async function applyAudioConstraints(source, constraints) {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
   } catch {
-    notify('Could not change that audio processing setting; the microphone was lost.', 'error', { sound: true });
+    notify(message('capture.micLost'), 'error', { sound: true });
     source.streamEnded = true;
     update();
     return;

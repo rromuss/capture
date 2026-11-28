@@ -1,4 +1,5 @@
 // Minimal ZIP writer — "store" method (no compression). Media files are already
+import { t } from '../i18n.js';
 // compressed, so storing them is fast and keeps the file playable. Pure JS, no
 // dependency. Produces a single Blob so "export all" is one download (avoids the
 // browser's multiple-download permission prompt).
@@ -25,15 +26,15 @@ export function zipCapacity(files) {
   for (const f of files) {
     const nameLen = enc.encode(f.name).length;
     if (f.blob.size > UINT32_MAX) {
-      return { ok: false, reason: `“${f.name}” is larger than 4 GiB`, total };
+      return { ok: false, reason: t('zip.largeFile', { name: f.name }), total };
     }
     total += LOCAL_HEADER + nameLen + f.blob.size + CENTRAL_HEADER + nameLen;
   }
   if (files.length > MAX_ENTRIES) {
-    return { ok: false, reason: `${files.length} files exceeds the 65535-entry limit`, total };
+    return { ok: false, reason: t('zip.tooMany', { count: files.length }), total };
   }
   if (total > UINT32_MAX) {
-    return { ok: false, reason: 'the archive would exceed 4 GiB', total };
+    return { ok: false, reason: t('zip.largeArchive'), total };
   }
   return { ok: true, reason: '', total };
 }

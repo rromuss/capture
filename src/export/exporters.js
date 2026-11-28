@@ -16,6 +16,7 @@
 //     boundaries (see partBudget / planParts), and WORKERFS removes the input
 //     half of that cost where it is available.
 
+import { message, sourceLabel, t } from '../i18n.js';
 import { state, update, notify } from '../state.js';
 import { safeName, extFromMime, formatBytes, formatDuration } from '../util/format.js';
 import { makeZip, zipCapacity } from '../util/zip.js';
@@ -73,11 +74,11 @@ async function assembleSegments(source, override) {
       for (const g of segments) map.set(g.seg, g.blobs);
       if (skipped) {
         partial = true;
-        partialReason = `${skipped} stored chunk${skipped === 1 ? '' : 's'} could not be read`;
+        partialReason = t('export.skippedChunks', { count: skipped });
       }
     } catch (e) {
       partial = true;
-      partialReason = `stored footage could not be read (${e.message || e})`;
+      partialReason = t('export.unreadableFootage', { reason: e.message || e });
     }
   }
   // Finalized segments held in memory (IDB unavailable / write failed) win.
@@ -211,7 +212,7 @@ async function alignTrackOrder(ff, segBlobs, ext, job) {
  * @returns {Promise<Blob>}
  */
 async function renderSegments(segBlobs, ext, onProgress, opts = {}) {
-  if (!segBlobs.length) throw new Error('no footage to render');
+  if (!segBlobs.length) throw new Error(t('export.noFootage'));
   // Output bound for a re-mux (muxVideoWithAudios) rather than for the user: the
   // mux applies faststart itself, so a single segment needs no pass at all here.
   const { forMux = false, noMount = false } = opts;
@@ -256,7 +257,9 @@ async function renderSegments(segBlobs, ext, onProgress, opts = {}) {
       } catch (e) {
         await cleanup();
         throw new Error(
-          `segment ${i + 1}/${blobs.length} (${formatBytes(blobs[i].size)}) could not be loaded: ${e.message || e}`
+          t('export.segmentRead', {
+            index: i + 1, total: blobs.length, size: formatBytes(blobs[i].size), reason: e.message || e,
+          })
         );
       }
       written.push(paths[i]);
@@ -291,7 +294,7 @@ async function renderSegments(segBlobs, ext, onProgress, opts = {}) {
     await cleanup();
     await cleanupFiles(ff, [out]);
   }
-  if (!data || !data.length) throw new Error('ffmpeg produced no output');
+  if (!data || !data.length) throw new Error(t('export.ffmpegEmpty'));
   return new Blob([data], { type: mime });
 }
 
@@ -411,7 +414,7 @@ function approxDuration(segs, allSegs, durationMs) {
 export async function renderTakeFiles(source, opts = {}) {
   const { onProgress, onStatus } = opts;
   const { segs, ext, partial, partialReason } = await segmentList(source, 0, opts);
-  if (!segs.length) throw new Error(`${source.label}: no readable data`);
+  if (!segs.length) throw new Error(t('export.noReadableTrack', { name: sourceLabel(source) }));
 
   const base = safeName(source.label);
   const degraded = [];
@@ -422,8 +425,7 @@ export async function renderTakeFiles(source, opts = {}) {
 
   if (multi) {
     notify(
-      `${source.label} is ${formatBytes(totalBytes(segs))} — exporting it as ${parts.length} parts ` +
-        `(a single file that size cannot be assembled in the browser).`,
+      message('export.splitParts', { name: sourceLabel(source), size: formatBytes(totalBytes(segs)), count: parts.length }),
       'info'
     );
   }
@@ -432,7 +434,7 @@ export async function renderTakeFiles(source, opts = {}) {
     const part = parts[i];
     const tag = multi ? `-part${String(i + 1).padStart(2, '0')}` : '';
     if (onStatus) {
-      onStatus(multi ? `Rendering ${source.label} part ${i + 1}/${parts.length}…` : `Rendering ${source.label}…`);
+      onStatus(multi ? message('export.renderPart', { name: sourceLabel(source), index: i + 1, total: parts.length }) : message('export.renderTrack', { name: sourceLabel(source) }));
     }
     try {
       const blob = await renderWithFallback(part.map((s) => s.blob), ext, onProgress);
@@ -441,8 +443,12 @@ export async function renderTakeFiles(source, opts = {}) {
       // Preserve the footage even though we can't repackage it.
       const span = approxDuration(part, segs, source.rec.durationMs);
       degraded.push(
-        `${source.label}${tag ? ` ${tag.slice(1)}` : ''}` +
-          `${span ? ` (~${span})` : ''}: ${e.message || e} — exported as raw segments`
+        t('export.rawSegments', {
+          name: sourceLabel(source),
+          part: tag ? t('export.partName', { part: String(i + 1) }) : '',
+          span: span ? ` (~${span})` : '',
+          reason: e.message || e,
+        })
       );
       part.forEach((s, j) => {
         files.push({ name: `${base}${tag}-raw${String(j + 1).padStart(2, '0')}.${ext}`, blob: s.blob });
@@ -458,7 +464,7 @@ export async function renderTakeFiles(source, opts = {}) {
     files.push({
       name: `${base}-parts.txt`,
       blob: new Blob(
-        [`# Rejoin losslessly:\n# ffmpeg -f concat -safe 0 -i "${base}-parts.txt" -c copy "${base}.${ext}"\n${list}\n`],
+        [`# ${t('export.rejoin')}\n# ffmpeg -f concat -safe 0 -i "${base}-parts.txt" -c copy "${base}.${ext}"\n${list}\n`],
         { type: 'text/plain' }
       ),
     });
@@ -499,9 +505,9 @@ async function resolveRecording(source, onProgress, opts = {}) {
   try {
     res = await getRecordingBlob(source, onProgress, opts);
   } catch (e) {
-    throw new Error(`${source.label}: ${e.message || 'could not be read'}`);
+    throw new Error(`${sourceLabel(source)}: ${e.message || t('export.couldNotRead')}`);
   }
-  if (!res || !res.blob.size) throw new Error(`${source.label}: no readable data`);
+  if (!res || !res.blob.size) throw new Error(t('export.noReadableTrack', { name: sourceLabel(source) }));
   return res;
 }
 
@@ -516,9 +522,10 @@ export async function exportRecovered(meta) {
     _recKey: meta.sourceId, // recovery metadata is already keyed by take
     mediaKind: meta.mediaKind,
     label: meta.label || 'recovered',
+    labelKey: meta.labelKey || (!meta.label ? 'source.recovered' : null),
     rec: { status: 'stopped', mimeType: meta.mimeType, ext: meta.ext, durationMs: 0 },
   };
-  setFF({ status: 'running', progress: 0, message: `Recovering ${pseudo.label}…` });
+  setFF({ status: 'running', progress: 0, message: message('export.recovering', { name: sourceLabel(pseudo) }) });
   try {
     const res = await renderTakeFiles(pseudo, {
       onProgress: (p) => setFF({ progress: p }),
@@ -532,11 +539,11 @@ export async function exportRecovered(meta) {
       status: bad ? 'error' : 'ready',
       progress: 1,
       message: bad
-        ? `Recovered with problems: ${[res.partialReason, ...res.degraded].filter(Boolean).join('; ')}`
-        : `Recovered ${res.files.length} file${res.files.length === 1 ? '' : 's'}.`,
+        ? message('export.recoveryProblems', { reason: [res.partialReason, ...res.degraded].filter(Boolean).join('; ') })
+        : message('export.recoveredFiles', { count: res.files.length }),
     });
   } catch (e) {
-    setFF({ status: 'error', message: e.message || String(e) });
+    setFF({ status: 'error', message: message('export.failedReason', { reason: e.message || String(e) }) });
     throw e;
   }
 }
@@ -567,12 +574,11 @@ async function saveBundle(files, zipName) {
     return;
   }
   notify(
-    `Export is ${formatBytes(cap.total)} — too large for a zip (${cap.reason}). ` +
-      `Saving ${files.length} files individually instead.`,
+    message('export.bundleTooLarge', { size: formatBytes(cap.total), reason: cap.reason, count: files.length }),
     'warn'
   );
   for (let i = 0; i < files.length; i += 1) {
-    setFF({ progress: (i + 1) / files.length, message: `Saving ${i + 1}/${files.length}: ${files[i].name}…` });
+    setFF({ progress: (i + 1) / files.length, message: message('export.saving', { index: i + 1, total: files.length, name: files[i].name }) });
     await saveFile(files[i].blob, files[i].name);
   }
 }
@@ -581,7 +587,7 @@ export async function exportAll() {
   const sources = [...state.videoSources, ...state.audioSources].filter(hasRecording);
   if (!sources.length) return { count: 0 };
 
-  setFF({ status: 'running', progress: 0, message: 'Preparing export…' });
+  setFF({ status: 'running', progress: 0, message: message('export.prepareAll') });
   const used = new Set();
   const files = [];
   const failed = [];
@@ -602,7 +608,7 @@ export async function exportAll() {
   try {
     for (let i = 0; i < sources.length; i += 1) {
       const src = sources[i];
-      setFF({ progress: 0, message: `Preparing ${i + 1}/${sources.length}: ${src.label}…` });
+      setFF({ progress: 0, message: message('export.prepareIndexed', { index: i + 1, total: sources.length, name: sourceLabel(src) }) });
       try {
         if (src.mediaKind === 'audio') {
           const res = await resolveRecording(src, (p) => setFF({ progress: p }));
@@ -617,7 +623,7 @@ export async function exportAll() {
         if (speed !== 1) {
           // A time-lapse re-encode shrinks the output enormously, so it stays a
           // single file; the input still goes in as one rendered blob.
-          setFF({ progress: 0, message: `Time-lapsing ${src.label}…` });
+          setFF({ progress: 0, message: message('export.renderTimelapse', { name: sourceLabel(src) }) });
           const res = await resolveRecording(src, (p) => setFF({ progress: p }), { forMux: true });
           if (res.partialReason) degraded.push(`${src.label}: ${res.partialReason}`);
           const out = await muxVideoWithAudios(res, [], { speed }, (p) => setFF({ progress: p }));
@@ -637,30 +643,35 @@ export async function exportAll() {
       }
     }
 
-    if (!files.length) throw new Error('No tracks could be read for export.');
+    if (!files.length) throw new Error(t('export.noTracks'));
 
-    setFF({ status: 'running', progress: 1, message: 'Packaging zip…' });
+    setFF({ status: 'running', progress: 1, message: message('export.packageZip') });
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
     await saveBundle(files, `capture-${stamp}.zip`);
 
-    finishNotice(`Exported ${files.length} file${files.length === 1 ? '' : 's'}`, failed, degraded);
+    finishNotice(message('export.bundleDone', { count: files.length }), failed, degraded);
   } catch (e) {
-    setFF({ status: 'error', message: e.message || String(e) });
+    setFF({ status: 'error', message: message('export.failedReason', { reason: e.message || String(e) }) });
     throw e;
   }
   return { count: files.length };
 }
 
 function finishNotice(base, failed, degraded = []) {
-  let msg = base;
-  if (degraded.length) msg += `. Problems: ${degraded.join('; ')}`;
-  if (failed.length) msg += `. Could not read: ${failed.join(', ')}`;
   const bad = failed.length || degraded.length;
-  setFF({ status: bad ? 'error' : 'ready', progress: 1, message: `${msg}.` });
+  setFF({
+    status: bad ? 'error' : 'ready',
+    progress: 1,
+    message: message('export.result', {
+      summary: base,
+      problems: degraded.length ? message('export.resultProblems', { reason: degraded.join('; ') }) : '',
+      failed: failed.length ? message('export.resultFailed', { tracks: failed.join(', ') }) : '',
+    }),
+  });
   if (failed.length) {
-    notify(`Some tracks could not be exported: ${failed.join(', ')}.`, 'error', { sound: true });
+    notify(message('export.failedTracks', { tracks: failed.join(', ') }), 'error', { sound: true });
   } else if (degraded.length) {
-    notify(`Export finished with problems: ${degraded.join('; ')}`, 'warn', { sound: true });
+    notify(message('export.finishedWithProblems', { reason: degraded.join('; ') }), 'warn', { sound: true });
   }
 }
 
@@ -803,7 +814,7 @@ export async function audioToMp3(blob, ext, onProgress) {
       }
     }
   }
-  if (!data || !data.length) throw new Error('MP3 conversion produced no output.');
+  if (!data || !data.length) throw new Error(t('export.mp3Empty'));
   return new Blob([data], { type: 'audio/mpeg' });
 }
 
@@ -817,7 +828,7 @@ export async function audioToMp3OrOriginal(blob, ext, onProgress) {
     const mp3 = await audioToMp3(blob, ext, onProgress);
     return { blob: mp3, ext: 'mp3', reason: '' };
   } catch (e) {
-    const reason = `couldn't convert to MP3 (${e.message || e}); exported the original .${ext}`;
+    const reason = t('export.mp3Fallback', { reason: e.message || e, ext });
     notify(`${reason}.`, 'warn');
     return { blob, ext, reason };
   }
@@ -838,42 +849,41 @@ async function assertMuxable(source) {
   const total = totalBytes(segs);
   if (total > (await partBudget())) {
     throw new Error(
-      `${source.label} is ${formatBytes(total)} — too large to combine into one file in the browser. ` +
-        `Use "Export all", which splits it into parts.`
+      t('export.tooLargeToMux', { name: sourceLabel(source), size: formatBytes(total) })
     );
   }
 }
 
 export async function singleExport() {
   const videos = state.videoSources.filter(hasRecording);
-  if (videos.length !== 1) throw new Error('Single export needs exactly one recorded video.');
+  if (videos.length !== 1) throw new Error(t('export.singleNeedsOne'));
   const video = videos[0];
 
-  setFF({ status: 'running', progress: 0, message: 'Reassembling…' });
+  setFF({ status: 'running', progress: 0, message: message('export.reassembling') });
   try {
     await assertMuxable(video);
     const videoRes = await resolveRecording(video, (p) => setFF({ progress: p }), { forMux: true });
     const audioResList = [];
     const failed = [];
     const degraded = [];
-    if (videoRes.partialReason) degraded.push(`${video.label}: ${videoRes.partialReason}`);
+    if (videoRes.partialReason) degraded.push(`${sourceLabel(video)}: ${videoRes.partialReason}`);
     for (const a of state.audioSources.filter(hasRecording)) {
       try {
         const res = await resolveRecording(a, (p) => setFF({ progress: p }), { forMux: true });
-        if (res.partialReason) degraded.push(`${a.label}: ${res.partialReason}`);
+        if (res.partialReason) degraded.push(`${sourceLabel(a)}: ${res.partialReason}`);
         audioResList.push(res);
       } catch (e) {
-        failed.push(`${a.label} (${e.message || e})`);
+        failed.push(`${sourceLabel(a)} (${e.message || e})`);
       }
     }
     const speed = timelapseSpeed(video);
-    setFF({ progress: 0, message: speed !== 1 ? 'Time-lapsing + muxing…' : 'Muxing video + audio…' });
+    setFF({ progress: 0, message: speed !== 1 ? message('export.muxingSpeed') : message('export.muxing') });
     const out = await muxVideoWithAudios(videoRes, audioResList, { speed }, (p) => setFF({ progress: p }));
     const suffix = speed !== 1 ? 'timelapse' : 'mixed';
     await saveFile(out.blob, `${safeName(video.label)}-${suffix}.${out.ext}`);
-    finishNotice('Exported combined file', failed, degraded);
+    finishNotice(message('export.combinedDone'), failed, degraded);
   } catch (e) {
-    setFF({ status: 'error', message: e.message || String(e) });
+    setFF({ status: 'error', message: message('export.failedReason', { reason: e.message || String(e) }) });
     throw e;
   }
 }
@@ -884,9 +894,9 @@ export async function singleExport() {
 
 export async function mergeExport() {
   const videos = state.videoSources.filter(hasRecording);
-  if (!videos.length) throw new Error('No recorded video to merge.');
+  if (!videos.length) throw new Error(t('export.noVideo'));
 
-  setFF({ status: 'running', progress: 0, message: 'Starting merge…' });
+  setFF({ status: 'running', progress: 0, message: message('export.startMerge') });
   try {
     const used = new Set();
     const files = [];
@@ -895,16 +905,16 @@ export async function mergeExport() {
 
     for (let i = 0; i < videos.length; i += 1) {
       const video = videos[i];
-      setFF({ progress: 0, message: `Merging ${i + 1}/${videos.length}: ${video.label}…` });
+      setFF({ progress: 0, message: message('export.merging', { index: i + 1, total: videos.length, name: sourceLabel(video) }) });
       let videoRes;
       try {
         await assertMuxable(video);
         videoRes = await resolveRecording(video, (p) => setFF({ progress: p }), { forMux: true });
       } catch (e) {
-        failed.push(`${video.label} (${e.message || e})`);
+        failed.push(`${sourceLabel(video)} (${e.message || e})`);
         continue;
       }
-      if (videoRes.partialReason) degraded.push(`${video.label}: ${videoRes.partialReason}`);
+      if (videoRes.partialReason) degraded.push(`${sourceLabel(video)}: ${videoRes.partialReason}`);
 
       const audioResList = [];
       const assigned = (state.mergeAssignments[video.id] || [])
@@ -913,10 +923,10 @@ export async function mergeExport() {
       for (const a of assigned) {
         try {
           const res = await resolveRecording(a, (p) => setFF({ progress: p }), { forMux: true });
-          if (res.partialReason) degraded.push(`${a.label}: ${res.partialReason}`);
+          if (res.partialReason) degraded.push(`${sourceLabel(a)}: ${res.partialReason}`);
           audioResList.push(res);
         } catch (e) {
-          failed.push(`${a.label} (${e.message || e})`);
+          failed.push(`${sourceLabel(a)} (${e.message || e})`);
         }
       }
 
@@ -930,18 +940,18 @@ export async function mergeExport() {
       files.push({ name, blob: out.blob });
     }
 
-    if (!files.length) throw new Error('No videos could be read for merge.');
+    if (!files.length) throw new Error(t('export.noReadableVideo'));
 
     if (files.length === 1) {
       await saveFile(files[0].blob, files[0].name);
     } else {
-      setFF({ progress: 1, message: 'Packaging zip…' });
+      setFF({ progress: 1, message: message('export.packageZip') });
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
       await saveBundle(files, `capture-merged-${stamp}.zip`);
     }
-    finishNotice(`Merged ${files.length} file${files.length === 1 ? '' : 's'}`, failed, degraded);
+    finishNotice(message('export.mergeDone', { count: files.length }), failed, degraded);
   } catch (e) {
-    setFF({ status: 'error', message: e.message || String(e) });
+    setFF({ status: 'error', message: message('export.failedReason', { reason: e.message || String(e) }) });
     throw e;
   }
 }

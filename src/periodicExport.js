@@ -5,6 +5,7 @@
 // durability, so "the current segment" is NOT the whole interval). Clips are
 // non-overlapping, so concatenating them in order reproduces the full session.
 
+import { message, sourceLabel, t } from './i18n.js';
 import { state, update, notify } from './state.js';
 import { rollSegment } from './recorder.js';
 import { makeZip } from './util/zip.js';
@@ -91,7 +92,7 @@ async function runTick() {
       } catch (e) {
         // Couldn't read this track's new footage — skip it (keep the watermark so
         // it's retried next tick) rather than failing the whole auto-export.
-        notify(`Auto-export skipped ${src.label}: ${e.message || e}`, 'warn');
+        notify(message('auto.skipped', { name: sourceLabel(src), reason: e.message || e }), 'warn');
         continue;
       }
       if (!res || !res.blob.size) continue;
@@ -118,12 +119,12 @@ async function runTick() {
         s.periodic.lastRunAt = Date.now();
       });
       notify(
-        `Auto-exported clip ${idx} (${files.length} track${files.length === 1 ? '' : 's'})${partialAny ? ' — some footage was unreadable and skipped' : ''}.`,
+        message('auto.exported', { number: idx, count: files.length, partial: partialAny ? t('auto.partial') : '' }),
         partialAny ? 'warn' : 'info'
       );
     }
   } catch (e) {
-    notify(`Auto-export failed: ${e.message || e}`, 'error');
+    notify(message('auto.failed', { reason: e.message || e }), 'error');
   } finally {
     inProgress = false;
     scheduleNext();

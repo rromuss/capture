@@ -53,7 +53,7 @@ export function getSourcePrefs(source) {
 }
 
 function snapshot(source) {
-  const p = { label: source.label, bitrate: source.bitrate };
+  const p = { label: source.label, labelKey: source.labelKey, bitrate: source.bitrate };
   if (source.mediaKind === 'video') {
     p.mirror = source.mirror;
     p.targetW = source.targetW;

@@ -1,4 +1,5 @@
 // Formatting helpers.
+import { t } from '../i18n.js';
 
 export function pad2(n) {
   return String(n).padStart(2, '0');
@@ -13,16 +14,19 @@ export function formatDuration(ms) {
   return h > 0 ? `${h}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`;
 }
 
+export function formatNumber(value, fractionDigits = 0) {
+  return value.toFixed(fractionDigits).replace('.', t('unit.decimalSeparator'));
+}
+
 export function formatBytes(n) {
-  if (!n) return '0 B';
-  const units = ['B', 'KB', 'MB', 'GB'];
+  const units = ['unit.bytes', 'unit.kilobytes', 'unit.megabytes', 'unit.gigabytes'];
   let i = 0;
-  let v = n;
+  let v = n || 0;
   while (v >= 1024 && i < units.length - 1) {
     v /= 1024;
     i += 1;
   }
-  return `${v.toFixed(i > 0 && v < 10 ? 1 : 0)} ${units[i]}`;
+  return `${formatNumber(v, i > 0 && v < 10 ? 1 : 0)} ${t(units[i])}`;
 }
 
 export function formatRes(w, h) {

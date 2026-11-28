@@ -7,6 +7,7 @@
 // can hand back a recorder that never fires ondataavailable, and every clock in
 // the UI is driven by performance.now(), so nothing else in the app can tell.
 
+import { message, sourceLabel } from './i18n.js';
 import { state, update, notify } from './state.js';
 import { rollSegment, restartSegment, stopRecording } from './recorder.js';
 import { recaptureSource } from './sources.js';
@@ -81,7 +82,7 @@ function reviveDeadRecorder(source) {
   source._deadRestarts = (source._deadRestarts || 0) + 1;
 
   if (source._deadRestarts <= MAX_DEAD_RESTARTS) {
-    notify(`${source.label} was not capturing — restarting its recorder.`, 'error', { sound: true });
+    notify(message('watch.restart', { name: sourceLabel(source) }), 'error', { sound: true });
     restartSegment(source); // re-arms _segStartedAt / _segHasData
     return;
   }
@@ -94,13 +95,13 @@ function reviveDeadRecorder(source) {
     // getUserMedia can be re-run without a user gesture. Finalize the current
     // segment first so continueRecording() picks up on the new stream preserving
     // cumulative time — that is what _droppedWhileRecording drives in sources.js.
-    notify(`${source.label} stopped capturing — reconnecting the device.`, 'error', { sound: true });
+    notify(message('watch.reconnect', { name: sourceLabel(source) }), 'error', { sound: true });
     source._droppedWhileRecording = true;
     stopRecording(source)
       .then(() => recaptureSource(source))
       .catch(() => {
         source._droppedWhileRecording = false;
-        notify(`Could not reconnect ${source.label}. Re-add it from the toolbar.`, 'error', { sound: true });
+        notify(message('watch.reconnectFailed', { name: sourceLabel(source) }), 'error', { sound: true });
       })
       .finally(() => {
         source._reviving = false;
@@ -115,7 +116,7 @@ function reviveDeadRecorder(source) {
   // in the background in case the source recovers on its own, but back off so we
   // aren't restarting and re-alerting on every tick.
   notify(
-    `${source.label} stopped capturing. Open its settings and re-capture the source.`,
+    message('watch.recapture', { name: sourceLabel(source) }),
     'error',
     { sound: true }
   );
@@ -198,8 +199,8 @@ export function startRecordWatch() {
       changed = true;
       notify(
         unhealthy
-          ? `${s.label} stopped producing data — it may be muted or disconnected.`
-          : `${s.label} stopped producing data even though its source looks live.`,
+          ? message('watch.stalledUnhealthy', { name: sourceLabel(s) })
+          : message('watch.stalledLive', { name: sourceLabel(s) }),
         'warn',
         { sound: true }
       );

@@ -1,5 +1,6 @@
 // Right panel: export settings — single / export all / merge.
 
+import { message, messageText, sourceLabel, t } from '../i18n.js';
 import { state, update, notify } from '../state.js';
 import { el, clear, fa } from '../util/dom.js';
 import { formatBytes, safeName } from '../util/format.js';
@@ -35,7 +36,7 @@ export function createExportPanel(root) {
     return el('button', {
       class: `seg ${s.exportMode === mode ? 'active' : ''}`,
       disabled,
-      title: disabled ? 'Not available for the current setup' : '',
+      title: disabled ? t('export.unavailable') : mode === 'all' ? t('export.allHelp') : '',
       text: label,
       onClick: () => update((st) => { st.exportMode = mode; }),
     });
@@ -45,7 +46,7 @@ export function createExportPanel(root) {
     const f = s.ffmpeg;
     if (f.status === 'idle') return null;
     const wrap = el('div', { class: `ff-status ${f.status}` });
-    wrap.appendChild(el('div', { class: 'ff-msg', text: f.message || f.status }));
+    wrap.appendChild(el('div', { class: 'ff-msg', text: f.message ? messageText(f.message) : t(`status.${f.status}`) }));
     if (f.status === 'running' || f.status === 'loading') {
       const bar = el('div', { class: 'progress' }, [
         el('div', { class: 'progress-fill', style: { width: `${Math.round((f.progress || 0) * 100)}%` } }),
@@ -59,7 +60,7 @@ export function createExportPanel(root) {
     try {
       await fn();
     } catch (e) {
-      notify(e.message || 'Export failed.', 'error');
+      notify(e.message ? message('export.failedReason', { reason: e.message }) : message('export.failed'), 'error');
     }
   }
 
@@ -69,30 +70,30 @@ export function createExportPanel(root) {
       await fn();
     } catch (e) {
       if (e && e.name === 'AbortError') return;
-      notify(e.message || 'Action failed.', 'error');
+      notify(e.message ? message('export.actionReason', { reason: e.message }) : message('export.actionFailed'), 'error');
     }
   }
 
   async function downloadOne(src, btn) {
     const setFF = (patch) => update((s) => Object.assign(s.ffmpeg, patch));
     try {
-      if (btn) { btn.disabled = true; btn.textContent = 'Preparing…'; }
-      setFF({ status: 'running', progress: 0, message: `Preparing ${src.label}…` });
+      if (btn) { btn.disabled = true; btn.textContent = t('export.preparing'); }
+      setFF({ status: 'running', progress: 0, message: message('export.prepareTrack', { name: sourceLabel(src) }) });
       if (src.mediaKind === 'audio') {
         const res = await getRecordingBlob(src, (p) => setFF({ progress: p }));
-        if (!res || !res.blob.size) throw new Error('No readable data for this track.');
-        if (btn) btn.textContent = 'Converting…';
-        setFF({ progress: 0, message: `Converting ${src.label}…` });
+        if (!res || !res.blob.size) throw new Error(t('export.noDataForTrack'));
+        if (btn) btn.textContent = t('export.converting');
+        setFF({ progress: 0, message: message('export.convertTrack', { name: sourceLabel(src) }) });
         const a = await audioToMp3OrOriginal(res.blob, res.ext, (p) => setFF({ progress: p }));
         await saveFile(a.blob, `${safeName(src.label)}.${a.ext}`);
-        setFF({ status: 'ready', progress: 1, message: `Saved ${src.label}.` });
-        if (res.partialReason) notify(`${src.label}: ${res.partialReason}.`, 'warn', { sound: true });
+        setFF({ status: 'ready', progress: 1, message: message('export.savedTrack', { name: sourceLabel(src) }) });
+        if (res.partialReason) notify(`${sourceLabel(src)}: ${res.partialReason}.`, 'warn', { sound: true });
         return;
       }
 
       // Video: may come back as several parts if the take is too large to
       // assemble into one file.
-      if (btn) btn.textContent = 'Rendering…';
+      if (btn) btn.textContent = t('export.rendering');
       const res = await renderTakeFiles(src, {
         onProgress: (p) => setFF({ progress: p }),
         onStatus: (m) => setFF({ progress: 0, message: m }),
@@ -103,21 +104,21 @@ export function createExportPanel(root) {
         status: problems.length ? 'error' : 'ready',
         progress: 1,
         message: problems.length
-          ? `Saved ${res.files.length} file(s) with problems: ${problems.join('; ')}`
-          : `Saved ${res.files.length} file${res.files.length === 1 ? '' : 's'}.`,
+          ? message('export.savedProblems', { count: res.files.length, reason: problems.join('; ') })
+          : message('export.savedFiles', { count: res.files.length }),
       });
-      if (problems.length) notify(`${src.label}: ${problems.join('; ')}`, 'warn', { sound: true });
+      if (problems.length) notify(`${sourceLabel(src)}: ${problems.join('; ')}`, 'warn', { sound: true });
     } catch (e) {
-      setFF({ status: 'error', message: e.message || String(e) });
-      notify(e.message || 'Download failed.', 'error', { sound: true });
+      setFF({ status: 'error', message: message('export.downloadReason', { reason: e.message || String(e) }) });
+      notify(e.message ? message('export.downloadReason', { reason: e.message }) : message('export.downloadFailed'), 'error', { sound: true });
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = 'Download'; }
+      if (btn) { btn.disabled = false; btn.textContent = t('export.download'); }
     }
   }
 
   function render(s) {
     clear(root);
-    root.appendChild(el('h2', { class: 'panel-title', text: 'Export' }));
+    root.appendChild(el('h2', { class: 'panel-title', text: t('export.title') }));
 
     if (s.recovery && s.recovery.length) root.appendChild(renderRecovery(s));
     if (s.removed && s.removed.length) root.appendChild(renderRemoved(s));
@@ -131,10 +132,10 @@ export function createExportPanel(root) {
     const singleDisabled = state.videoSources.length !== 1;
 
     root.appendChild(
-      el('div', { class: 'segmented' }, [
-        modeButton(s, 'single', 'Single', singleDisabled),
-        modeButton(s, 'all', 'Export all', false),
-        modeButton(s, 'merge', 'Merge', false),
+      el('div', { class: 'segmented export-modes' }, [
+        modeButton(s, 'single', t('export.single'), singleDisabled),
+        modeButton(s, 'all', t('export.all'), false),
+        modeButton(s, 'merge', t('export.merge'), false),
       ])
     );
 
@@ -157,8 +158,8 @@ export function createExportPanel(root) {
 
     root.appendChild(
       el('p', { class: 'muted tiny' }, [
-        `${totalRec} recorded track${totalRec === 1 ? '' : 's'} ready. `,
-        'Combined exports are muxed with ffmpeg.wasm (video stream-copied, audio mixed).',
+        t('export.readyTracks', { count: totalRec }) + ' ',
+        t('export.ffmpegHelp'),
       ])
     );
 
@@ -170,31 +171,31 @@ export function createExportPanel(root) {
     wrap.appendChild(
       el('div', { class: 'recovery-head' }, [
         el('span', { html: fa('triangle-exclamation') }),
-        el('strong', { text: `Recovered ${s.recovery.length} unfinished recording${s.recovery.length === 1 ? '' : 's'}` }),
+        el('strong', { text: t('export.recovered', { count: s.recovery.length }) }),
       ])
     );
     wrap.appendChild(
-      el('p', { class: 'muted tiny' }, 'From a previous session that ended unexpectedly.')
+      el('p', { class: 'muted tiny' }, t('export.recoveryHelp'))
     );
     for (const meta of s.recovery) {
       wrap.appendChild(
         el('div', { class: 'export-item' }, [
           el('div', { class: 'ei-info' }, [
-            el('span', { class: 'ei-name', text: meta.label || 'recording' }),
+            el('span', { class: 'ei-name', text: sourceLabel(meta) || t('source.recording') }),
             el('span', { class: 'ei-meta', text: `${meta.ext || '?'} · ${formatBytes(meta.bytes || 0)}` }),
           ]),
           el('div', { class: 'recovery-actions' }, [
             el('button', {
-              class: 'btn small', text: 'Export',
+              class: 'btn small', text: t('export.title'),
               onClick: () => runExport(() => exportRecovered(meta)),
             }),
             el('button', {
-              class: 'btn small danger', text: 'Discard',
+              class: 'btn small danger', text: t('export.discard'),
               onClick: async () => {
                 const ok = await confirmAction({
-                  title: 'Discard recording?',
-                  message: `Permanently delete the recovered “${meta.label || 'recording'}”? This can’t be undone.`,
-                  confirmText: 'Discard',
+                  title: t('export.discardTitle'),
+                  message: t('export.discardMessage', { name: sourceLabel(meta) || t('source.recording') }),
+                  confirmText: t('export.discard'),
                 });
                 if (!ok) return;
                 await discardRecovered(meta.sourceId);
@@ -215,11 +216,11 @@ export function createExportPanel(root) {
     wrap.appendChild(
       el('div', { class: 'removed-head' }, [
         el('span', { html: fa('trash-can-arrow-up') }),
-        el('strong', { text: `${s.removed.length} removed track${s.removed.length === 1 ? '' : 's'} kept for download` }),
+        el('strong', { text: t('export.removed', { count: s.removed.length }) }),
       ])
     );
     wrap.appendChild(
-      el('p', { class: 'muted tiny' }, 'These streams were deleted, but their recordings stay here until you delete them.')
+      el('p', { class: 'muted tiny' }, t('export.removedHelp'))
     );
     for (const src of s.removed) {
       const outExt = src.mediaKind === 'audio' ? 'mp3' : src.rec.ext;
@@ -227,23 +228,23 @@ export function createExportPanel(root) {
         el('div', { class: 'export-item removed' }, [
           el('div', { class: 'ei-info' }, [
             el('span', { class: 'ei-name' }, [
-              src.label,
-              el('span', { class: 'removed-badge', text: 'removed' }),
+              sourceLabel(src),
+              el('span', { class: 'removed-badge', text: t('export.removedBadge') }),
             ]),
             el('span', { class: 'ei-meta', text: `${outExt} · ${formatBytes(src.rec.bytes || src.rec.size)}` }),
           ]),
           el('div', { class: 'recovery-actions' }, [
             el('button', {
-              class: 'btn small', text: 'Download',
+              class: 'btn small', text: t('export.download'),
               onClick: (e) => downloadOne(src, e.target),
             }),
             el('button', {
-              class: 'btn small danger', text: 'Delete',
+              class: 'btn small danger', text: t('export.delete'),
               onClick: async () => {
                 const ok = await confirmAction({
-                  title: 'Delete recording?',
-                  message: `Permanently delete “${src.label}”? This can’t be undone.`,
-                  confirmText: 'Delete',
+                  title: t('export.deleteTitle'),
+                  message: t('export.deleteMessage', { name: sourceLabel(src) }),
+                  confirmText: t('export.delete'),
                 });
                 if (!ok) return;
                 await discardRecovered(src._recKey || src.id); // drop this take's durable data
@@ -260,12 +261,12 @@ export function createExportPanel(root) {
   function renderDownloadLocation(s) {
     const d = s.download;
     const wrap = el('div', { class: 'download-loc' });
-    wrap.appendChild(el('h3', { class: 'sub-title', text: 'Download location' }));
+    wrap.appendChild(el('h3', { class: 'sub-title', text: t('export.downloadLocation') }));
 
     if (!d.supported) {
       wrap.appendChild(
         el('p', { class: 'muted tiny' },
-          'Choosing a folder needs Chrome or Edge — files go to your browser’s Downloads.')
+          t('export.browserFolderHelp'))
       );
       return wrap;
     }
@@ -273,14 +274,14 @@ export function createExportPanel(root) {
     wrap.appendChild(
       el('div', { class: 'dl-row' }, [
         el('span', { class: 'dl-icon', html: fa(d.mode === 'folder' ? 'folder' : 'download') }),
-        el('span', { class: 'dl-name', text: d.mode === 'folder' ? d.name : 'Browser downloads' }),
+        el('span', { class: 'dl-name', text: d.mode === 'folder' ? d.name : t('export.browserDownloads') }),
       ])
     );
 
     if (d.mode === 'folder' && d.needsReconnect) {
       wrap.appendChild(
         el('button', {
-          class: 'btn small', html: `${fa('rotate-right')}<span>Reconnect folder</span>`,
+          class: 'btn small', html: `${fa('rotate-right')}<span>${t('export.reconnectFolder')}</span>`,
           onClick: () => safeAction(reconnectDownloadDir),
         })
       );
@@ -289,7 +290,7 @@ export function createExportPanel(root) {
       wrap.appendChild(
         el('p', { class: 'dl-warn' }, [
           el('span', { html: fa('triangle-exclamation') }),
-          el('span', { text: ` “${d.name}” is unavailable — drive removed? Exports fall back to browser downloads.` }),
+          el('span', { text: t('export.folderGone', { name: d.name }) }),
         ])
       );
     }
@@ -297,13 +298,13 @@ export function createExportPanel(root) {
     const actions = el('div', { class: 'dl-actions' }, [
       el('button', {
         class: 'btn small',
-        html: `${fa('folder-open')}<span>${d.mode === 'folder' ? 'Change folder' : 'Choose folder'}</span>`,
+        html: `${fa('folder-open')}<span>${d.mode === 'folder' ? t('export.changeFolder') : t('export.chooseFolder')}</span>`,
         onClick: () => safeAction(chooseDownloadDir),
       }),
     ]);
     if (d.mode === 'folder') {
       actions.appendChild(
-        el('button', { class: 'btn small', text: 'Use browser downloads', onClick: () => safeAction(useBrowserDownloads) })
+        el('button', { class: 'btn small', text: t('export.useBrowserDownloads'), onClick: () => safeAction(useBrowserDownloads) })
       );
     }
     wrap.appendChild(actions);
@@ -313,7 +314,7 @@ export function createExportPanel(root) {
   function renderPeriodic(s) {
     const p = s.periodic;
     const wrap = el('div', { class: 'auto-export' });
-    wrap.appendChild(el('h3', { class: 'sub-title', text: 'Auto-export' }));
+    wrap.appendChild(el('h3', { class: 'sub-title', text: t('auto.title') }));
 
     const enable = el('input', {
       type: 'checkbox',
@@ -323,7 +324,7 @@ export function createExportPanel(root) {
     wrap.appendChild(
       el('label', { class: 'check-row' }, [
         enable,
-        el('span', { html: `${fa('clock-rotate-left')} <span>Export a clip periodically</span>` }),
+        el('span', { html: `${fa('clock-rotate-left')} <span>${t('auto.enable')}</span>` }),
       ])
     );
 
@@ -336,7 +337,7 @@ export function createExportPanel(root) {
         min: '0.5',
         step: '0.5',
         value: String(+(p.intervalSec / 60).toFixed(2)),
-        title: 'Minutes between auto-exports',
+        title: t('auto.intervalLabel'),
         onChange: (e) => {
           const mins = parseFloat(e.target.value);
           if (!mins || mins <= 0) configurePeriodic({ enabled: false });
@@ -345,9 +346,9 @@ export function createExportPanel(root) {
       });
       wrap.appendChild(
         el('div', { class: 'auto-export-row' }, [
-          el('span', { class: 'auto-export-label', text: 'Every' }),
+          el('span', { class: 'auto-export-label', text: t('auto.every') }),
           minutes,
-          el('span', { class: 'auto-export-unit', text: 'min' }),
+          el('span', { class: 'auto-export-unit', text: t('auto.minutes') }),
         ])
       );
 
@@ -357,7 +358,7 @@ export function createExportPanel(root) {
 
     wrap.appendChild(
       el('p', { class: 'muted tiny' },
-        'Keeps recording running and downloads a zip clip each interval (audio as MP3). Final footage is in the next manual export.')
+        t('auto.help'))
     );
     return wrap;
   }
@@ -372,8 +373,8 @@ export function createExportPanel(root) {
     const recording = [...state.videoSources, ...state.audioSources].some(
       (x) => x.rec.status === 'recording'
     );
-    const left = recording ? `next clip in ${secs}s` : 'waiting for a recording to start';
-    el2.textContent = `${p.count} clip${p.count === 1 ? '' : 's'} exported · ${left}.`;
+    const left = recording ? t('auto.nextClip', { seconds: secs }) : t('auto.waiting');
+    el2.textContent = t('auto.clips', { count: p.count, next: left });
   }
 
   function renderSingle(s, auds) {
@@ -382,19 +383,19 @@ export function createExportPanel(root) {
     const ready = video && hasRecording(video);
     wrap.appendChild(
       el('p', { class: 'muted' },
-        'Combines the single video with all recorded audio tracks into one file.')
+        t('export.singleHelp'))
     );
     wrap.appendChild(
       el('div', { class: 'summary' }, [
-        el('div', {}, `Video: ${video ? video.label : '—'} ${ready ? '✓' : '(not recorded)'}`),
-        el('div', {}, `Audio tracks: ${auds.length}`),
+        el('div', {}, t('export.summaryVideo', { name: video ? sourceLabel(video) : '—', ready: ready ? '✓' : t('export.notRecorded') })),
+        el('div', {}, t('export.summaryAudio', { count: auds.length })),
       ])
     );
     wrap.appendChild(
       el('button', {
         class: 'btn primary block',
         disabled: !ready,
-        text: 'Export combined file',
+        text: t('export.combined'),
         onClick: () => runExport(singleExport),
       })
     );
@@ -407,7 +408,7 @@ export function createExportPanel(root) {
     const recs = all.filter(hasRecording);
 
     if (!recs.length) {
-      wrap.appendChild(el('p', { class: 'muted hint' }, 'Stop a recording to make it available for export.'));
+      wrap.appendChild(el('p', { class: 'muted hint' }, t('export.allEmpty')));
       return wrap;
     }
 
@@ -418,12 +419,12 @@ export function createExportPanel(root) {
       list.appendChild(
         el('div', { class: 'export-item' }, [
           el('div', { class: 'ei-info' }, [
-            el('span', { class: 'ei-name', text: src.label }),
+            el('span', { class: 'ei-name', text: sourceLabel(src) }),
             el('span', { class: 'ei-meta', text: `${outExt} · ${formatBytes(src.rec.bytes || src.rec.size)}` }),
           ]),
           el('button', {
             class: 'btn small',
-            text: 'Download',
+            text: t('export.download'),
             onClick: (e) => downloadOne(src, e.target),
           }),
         ])
@@ -433,7 +434,7 @@ export function createExportPanel(root) {
     wrap.appendChild(
       el('button', {
         class: 'btn primary block',
-        text: `Download all (${recs.length}) as .zip`,
+        text: t('export.downloadZip', { count: recs.length }),
         onClick: () => runExport(exportAll),
       })
     );
@@ -446,11 +447,11 @@ export function createExportPanel(root) {
     const auds = recordedAudios(s);
 
     wrap.appendChild(
-      el('p', { class: 'muted' }, 'Assign one or more audio tracks to each video, then export each as its own file.')
+      el('p', { class: 'muted' }, t('export.mergeHelp'))
     );
 
     if (!vids.length) {
-      wrap.appendChild(el('p', { class: 'muted hint' }, 'No recorded video yet.'));
+      wrap.appendChild(el('p', { class: 'muted hint' }, t('export.mergeEmpty')));
       return wrap;
     }
 
@@ -460,11 +461,11 @@ export function createExportPanel(root) {
       block.appendChild(
         el('div', { class: 'merge-video' }, [
           el('span', { class: 'mv-icon', html: fa('film') }),
-          el('span', { text: v.label }),
+          el('span', { text: sourceLabel(v) }),
         ])
       );
       if (!auds.length) {
-        block.appendChild(el('div', { class: 'muted tiny' }, 'No recorded audio to assign.'));
+        block.appendChild(el('div', { class: 'muted tiny' }, t('export.mergeNoAudio')));
       }
       for (const a of auds) {
         const cb = el('input', {
@@ -479,7 +480,7 @@ export function createExportPanel(root) {
             }),
         });
         block.appendChild(
-          el('label', { class: 'check-row tiny' }, [cb, el('span', { text: a.label })])
+          el('label', { class: 'check-row tiny' }, [cb, el('span', { text: sourceLabel(a) })])
         );
       }
       wrap.appendChild(block);
@@ -490,8 +491,8 @@ export function createExportPanel(root) {
         class: 'btn primary block',
         text:
           vids.length === 1
-            ? 'Export merged (1 file)'
-            : `Export merged (${vids.length} files as .zip)`,
+            ? t('export.mergeOne')
+            : t('export.mergeZip', { count: vids.length }),
         onClick: () => runExport(mergeExport),
       })
     );

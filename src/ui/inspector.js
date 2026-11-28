@@ -1,8 +1,9 @@
 // Left panel: detailed config + live stats for the selected track.
 
+import { sourceLabel, t } from '../i18n.js';
 import { state, update, findSource, notify } from '../state.js';
 import { el, clear, select, fa } from '../util/dom.js';
-import { formatDuration, formatBytes, formatRes } from '../util/format.js';
+import { formatDuration, formatBytes, formatNumber, formatRes } from '../util/format.js';
 import { elapsedMs } from '../recorder.js';
 import { readLevel } from '../audioMeter.js';
 import { timelapseSpeed } from '../export/exporters.js';
@@ -20,52 +21,52 @@ import { confirmAction, confirmRemoveSource } from './confirm.js';
 
 /** Human-readable status including drop/mute/stall/error flags. */
 export function statusText(source) {
-  if (source.streamEnded) return 'ended';
-  if (source.rec.errored) return 'error';
-  if (source.captureDead) return 'not capturing';
-  if (source.stalled) return 'stalled';
-  if (source.muted) return 'muted';
-  if (source.rec.status === 'recording' && source.timelapse?.mode !== 'off') return 'time lapse';
-  return source.rec.status;
+  if (source.streamEnded) return t('status.ended');
+  if (source.rec.errored) return t('status.error');
+  if (source.captureDead) return t('status.dead');
+  if (source.stalled) return t('status.stalled');
+  if (source.muted) return t('status.muted');
+  if (source.rec.status === 'recording' && source.timelapse?.mode !== 'off') return t('status.timelapse');
+  return t(`status.${source.rec.status}`);
 }
 
-const RES_PRESETS = [
-  { value: '', label: 'Auto' },
+const resPresets = () => [
+  { value: '', label: t('inspector.auto') },
   { value: '3840x2160', label: '2160p (4K)' },
   { value: '2560x1440', label: '1440p' },
   { value: '1920x1080', label: '1080p' },
   { value: '1280x720', label: '720p' },
   { value: '854x480', label: '480p' },
 ];
-const FPS_PRESETS = [
-  { value: '', label: 'Auto' },
-  { value: '240', label: '240 fps' },
-  { value: '120', label: '120 fps' },
-  { value: '60', label: '60 fps' },
-  { value: '30', label: '30 fps' },
-  { value: '24', label: '24 fps' },
+const fpsPresets = () => [
+  { value: '', label: t('inspector.auto') },
+  { value: '240', label: t('unit.fps', { value: 240 }) },
+  { value: '120', label: t('unit.fps', { value: 120 }) },
+  { value: '60', label: t('unit.fps', { value: 60 }) },
+  { value: '30', label: t('unit.fps', { value: 30 }) },
+  { value: '24', label: t('unit.fps', { value: 24 }) },
 ];
-const VBITRATE = [
-  { value: '0', label: 'Auto' },
-  { value: '40000000', label: '40 Mbps' },
-  { value: '20000000', label: '20 Mbps' },
-  { value: '12000000', label: '12 Mbps' },
-  { value: '8000000', label: '8 Mbps' },
-  { value: '5000000', label: '5 Mbps' },
-  { value: '2500000', label: '2.5 Mbps' },
-  { value: '1000000', label: '1 Mbps' },
+const videoBitrates = () => [
+  { value: '0', label: t('inspector.auto') },
+  { value: '40000000', label: t('unit.mbps', { value: formatNumber(40, 0) }) },
+  { value: '20000000', label: t('unit.mbps', { value: formatNumber(20, 0) }) },
+  { value: '12000000', label: t('unit.mbps', { value: formatNumber(12, 0) }) },
+  { value: '8000000', label: t('unit.mbps', { value: formatNumber(8, 0) }) },
+  { value: '5000000', label: t('unit.mbps', { value: formatNumber(5, 0) }) },
+  { value: '2500000', label: t('unit.mbps', { value: formatNumber(2.5, 1) }) },
+  { value: '1000000', label: t('unit.mbps', { value: formatNumber(1, 0) }) },
 ];
-const TL_UNITS = [
-  { value: 'hour', label: 'hours' },
-  { value: 'min', label: 'minutes' },
-  { value: 'sec', label: 'seconds' },
+const timeLapseUnits = () => [
+  { value: 'hour', label: t('timelapse.hours') },
+  { value: 'min', label: t('timelapse.minutes') },
+  { value: 'sec', label: t('timelapse.seconds') },
 ];
-const ABITRATE = [
-  { value: '0', label: 'Auto' },
-  { value: '320000', label: '320 kbps' },
-  { value: '192000', label: '192 kbps' },
-  { value: '128000', label: '128 kbps' },
-  { value: '96000', label: '96 kbps' },
+const audioBitrates = () => [
+  { value: '0', label: t('inspector.auto') },
+  { value: '320000', label: t('unit.kbps', { value: 320 }) },
+  { value: '192000', label: t('unit.kbps', { value: 192 }) },
+  { value: '128000', label: t('unit.kbps', { value: 128 }) },
+  { value: '96000', label: t('unit.kbps', { value: 96 }) },
 ];
 
 export function createInspector(root) {
@@ -90,11 +91,11 @@ export function createInspector(root) {
     clear(root);
 
     const source = findSource(s.selectedId);
-    root.appendChild(el('h2', { class: 'panel-title', text: 'Inspector' }));
+    root.appendChild(el('h2', { class: 'panel-title', text: t('inspector.title') }));
 
     if (!source) {
       root.appendChild(
-        el('p', { class: 'muted hint' }, 'Click a video or audio track to inspect and configure it.')
+        el('p', { class: 'muted hint' }, t('inspector.empty'))
       );
       return;
     }
@@ -103,13 +104,20 @@ export function createInspector(root) {
 
     // Name
     const nameInput = el('input', {
-      type: 'text', class: 'text-input', value: source.label,
-      onChange: (e) => update(() => { source.label = e.target.value || source.label; }),
+      type: 'text', class: 'text-input', value: sourceLabel(source),
+      onChange: (e) => {
+        if (!e.target.value) e.target.value = sourceLabel(source);
+        if (e.target.value === sourceLabel(source)) return;
+        update(() => {
+          source.label = e.target.value;
+          source.labelKey = null;
+        });
+      },
     });
-    root.appendChild(field('Name', nameInput));
+    root.appendChild(field(t('inspector.name'), nameInput));
 
     root.appendChild(
-      el('div', { class: 'kind-chip' }, `${source.mediaKind} · ${source.kind}`)
+      el('div', { class: 'kind-chip' }, `${t(`kind.${source.mediaKind}`)} · ${t(`kind.${source.kind}`)}`)
     );
 
     if (source.mediaKind === 'video') renderVideo(source, locked);
@@ -120,29 +128,29 @@ export function createInspector(root) {
     if (source.mediaKind === 'video') {
       const st = source.settings || {};
       stats.appendChild(
-        statRow('Resolution', st.width ? formatRes(st.width, st.height) : '—', 'resStat')
+        statRow(t('inspector.resolution'), st.width ? formatRes(st.width, st.height) : '—', 'resStat')
       );
       stats.appendChild(
-        statRow('Frame rate', st.frameRate ? `${Math.round(st.frameRate)} fps` : '—')
+        statRow(t('inspector.frameRate'), st.frameRate ? t('unit.fps', { value: Math.round(st.frameRate) }) : '—')
       );
     } else {
-      stats.appendChild(statRow('Sample rate', source.settings.sampleRate ? `${source.settings.sampleRate} Hz` : '—'));
+      stats.appendChild(statRow(t('inspector.sampleRate'), source.settings.sampleRate ? t('unit.hz', { value: source.settings.sampleRate }) : '—'));
       const levelFill = el('div', { class: 'meter-fill' });
       liveRefs.levelFill = levelFill;
       stats.appendChild(
         el('div', { class: 'stat-row' }, [
-          el('span', { class: 'stat-key', text: 'Level' }),
+          el('span', { class: 'stat-key', text: t('inspector.level') }),
           el('div', { class: 'meter meter-sm' }, [levelFill]),
         ])
       );
     }
-    stats.appendChild(statRow('Status', statusText(source), 'statusStat'));
-    stats.appendChild(statRow('Elapsed', formatDuration(elapsedMs(source)), 'timeStat'));
+    stats.appendChild(statRow(t('inspector.status'), statusText(source), 'statusStat'));
+    stats.appendChild(statRow(t('inspector.elapsed'), formatDuration(elapsedMs(source)), 'timeStat'));
     stats.appendChild(
-      statRow('Recorded', source.rec.hasData ? formatBytes(source.rec.bytes) : '—', 'sizeStat')
+      statRow(t('inspector.recorded'), source.rec.hasData ? formatBytes(source.rec.bytes) : '—', 'sizeStat')
     );
-    stats.appendChild(statRow('Codec', source.rec.mimeType || '—'));
-    root.appendChild(el('h3', { class: 'sub-title', text: 'Live stats' }));
+    stats.appendChild(statRow(t('inspector.codec'), source.rec.mimeType || '—'));
+    root.appendChild(el('h3', { class: 'sub-title', text: t('inspector.liveStats') }));
     root.appendChild(stats);
 
     // captureDead: the track still reports "live" but the recorder gets nothing,
@@ -152,12 +160,12 @@ export function createInspector(root) {
       root.appendChild(
         el('button', {
           class: 'btn primary block',
-          html: `${fa('rotate-right')}<span>Re-capture source</span>`,
+          html: `${fa('rotate-right')}<span>${t('inspector.recapture')}</span>`,
           onClick: (e) => {
             const btn = e.currentTarget;
             btn.disabled = true;
             recaptureSource(source)
-              .catch((err) => notify(err.message || 'Re-capture failed.', 'error'))
+              .catch((err) => notify(err.message || t('inspector.recaptureFailed'), 'error'))
               .finally(() => { btn.disabled = false; });
           },
         })
@@ -166,7 +174,7 @@ export function createInspector(root) {
 
     root.appendChild(
       el('button', {
-        class: 'btn danger block', text: 'Remove this track',
+        class: 'btn danger block', text: t('inspector.remove'),
         onClick: async () => { if (await confirmRemoveSource(source)) removeSource(source.id); },
       })
     );
@@ -179,8 +187,8 @@ export function createInspector(root) {
     if (source.kind === 'camera') {
       const cams = state.devices.cameras;
       const opts = cams.length
-        ? cams.map((d, i) => ({ value: d.deviceId, label: d.label || `Camera ${i + 1}` }))
-        : [{ value: source.deviceId || '', label: source.label }];
+        ? cams.map((d, i) => ({ value: d.deviceId, label: d.label || t('source.cameraNumber', { number: i + 1 }) }))
+        : [{ value: source.deviceId || '', label: sourceLabel(source) }];
       const sel = select(
         {
           class: 'select', disabled: locked,
@@ -189,11 +197,12 @@ export function createInspector(root) {
         opts,
         source.deviceId
       );
-      root.appendChild(field('Camera device', sel));
+      root.appendChild(field(t('inspector.cameraDevice'), sel));
     }
 
     // Pre-select from the user's chosen target, not the negotiated settings.
     const resVal = source.targetW && source.targetH ? `${source.targetW}x${source.targetH}` : '';
+    const resolutions = resPresets();
     const resSel = select(
       {
         class: 'select', disabled: locked,
@@ -204,10 +213,10 @@ export function createInspector(root) {
           applyVideoConstraints(source, { width: w, height: h });
         },
       },
-      RES_PRESETS,
-      RES_PRESETS.find((p) => p.value === resVal) ? resVal : ''
+      resolutions,
+      resolutions.some((p) => p.value === resVal) ? resVal : ''
     );
-    root.appendChild(field('Target resolution', resSel));
+    root.appendChild(field(t('inspector.targetResolution'), resSel));
 
     const fpsSel = select(
       {
@@ -217,16 +226,16 @@ export function createInspector(root) {
           applyVideoConstraints(source, { frameRate: source.targetFps });
         },
       },
-      FPS_PRESETS,
+      fpsPresets(),
       String(source.targetFps || '')
     );
-    root.appendChild(field('Frame rate', fpsSel));
+    root.appendChild(field(t('inspector.frameRate'), fpsSel));
 
     if (source.targetFps >= 120) {
       const tall = (source.settings.height || 0) > 1080 || (source.targetH || 0) > 1080;
       root.appendChild(
         el('p', { class: 'muted tiny' },
-          `High frame rates (up to 240 fps) need a resolution of 1080p or lower${tall ? ' — lower the resolution.' : ' and a capable device.'}`)
+          t(tall ? 'inspector.highFpsLowerRes' : 'inspector.highFpsDevice'))
       );
     }
 
@@ -235,17 +244,17 @@ export function createInspector(root) {
         class: 'select', disabled: locked,
         onChange: (e) => update(() => { source.bitrate = Number(e.target.value); }),
       },
-      VBITRATE,
+      videoBitrates(),
       String(source.bitrate || 0)
     );
-    root.appendChild(field('Recording bitrate', brSel));
+    root.appendChild(field(t('inspector.bitrate'), brSel));
 
     const mirror = el('input', {
       type: 'checkbox', checked: !!source.mirror,
       onChange: (e) => update(() => { source.mirror = e.target.checked; }),
     });
     root.appendChild(
-      el('label', { class: 'check-row' }, [mirror, el('span', { text: 'Mirror preview' })])
+      el('label', { class: 'check-row' }, [mirror, el('span', { text: t('inspector.mirror') })])
     );
 
     renderHotkey(source);
@@ -257,7 +266,7 @@ export function createInspector(root) {
     const btn = el('button', { type: 'button', class: 'btn small hotkey-btn' });
     const setIdle = () => {
       btn.classList.remove('listening');
-      btn.textContent = source.hotkey ? hotkeyLabel(source.hotkey) : 'Set hotkey…';
+      btn.textContent = source.hotkey ? hotkeyLabel(source.hotkey) : t('hotkey.set');
     };
 
     const onKey = async (e) => {
@@ -271,9 +280,9 @@ export function createInspector(root) {
       const owner = state.videoSources.find((v) => v !== source && sameBinding(v.hotkey, binding));
       if (owner) {
         const ok = await confirmAction({
-          title: 'Reassign hotkey?',
-          message: `${hotkeyLabel(binding)} is already assigned to “${owner.label}”. Reassign it to “${source.label}”?`,
-          confirmText: 'Reassign',
+          title: t('hotkey.reassignTitle'),
+          message: t('hotkey.reassignMessage', { hotkey: hotkeyLabel(binding), owner: sourceLabel(owner), name: sourceLabel(source) }),
+          confirmText: t('hotkey.reassign'),
         });
         if (!ok) return;
       }
@@ -287,7 +296,7 @@ export function createInspector(root) {
     btn.onclick = () => {
       if (btn.classList.contains('listening')) { stop(); return; }
       btn.classList.add('listening');
-      btn.textContent = 'Press a key…';
+      btn.textContent = t('hotkey.press');
       document.body.dataset.hotkeyCapture = '1';
       document.addEventListener('keydown', onKey, true);
     };
@@ -297,21 +306,21 @@ export function createInspector(root) {
     if (source.hotkey) {
       row.appendChild(
         el('button', {
-          type: 'button', class: 'btn small ghost hotkey-clear', title: 'Clear hotkey',
+          type: 'button', class: 'btn small ghost hotkey-clear', title: t('hotkey.clear'),
           html: fa('xmark'),
           onClick: () => assignHotkey(source, null),
         })
       );
     }
-    root.appendChild(field('Speaker hotkey', row));
+    root.appendChild(field(t('hotkey.title'), row));
     root.appendChild(
-      el('p', { class: 'muted tiny' }, 'Press this key anywhere to jump this stream into speaker view.')
+      el('p', { class: 'muted tiny' }, t('hotkey.help'))
     );
   }
 
   function renderTimelapse(source) {
     const tl = source.timelapse;
-    root.appendChild(el('h3', { class: 'sub-title', text: 'Time-lapse' }));
+    root.appendChild(el('h3', { class: 'sub-title', text: t('timelapse.title') }));
 
     const modeSel = select(
       {
@@ -319,13 +328,13 @@ export function createInspector(root) {
         onChange: (e) => update(() => { source.timelapse.mode = e.target.value; }),
       },
       [
-        { value: 'off', label: 'Off' },
-        { value: 'static', label: 'Static (constant speed)' },
-        { value: 'dynamic', label: 'Fit to length' },
+        { value: 'off', label: t('timelapse.off') },
+        { value: 'static', label: t('timelapse.static') },
+        { value: 'dynamic', label: t('timelapse.dynamic') },
       ],
       tl.mode
     );
-    root.appendChild(field('Mode', modeSel));
+    root.appendChild(field(t('timelapse.mode'), modeSel));
 
     const numInput = (val, onCommit) =>
       el('input', {
@@ -333,12 +342,12 @@ export function createInspector(root) {
         onChange: (e) => update(() => onCommit(parseFloat(e.target.value) || 0)),
       });
     const unitSel = (val, onCommit) =>
-      select({ class: 'select sel-inline', onChange: (e) => update(() => onCommit(e.target.value)) }, TL_UNITS, val);
+      select({ class: 'select sel-inline', onChange: (e) => update(() => onCommit(e.target.value)) }, timeLapseUnits(), val);
 
     if (tl.mode === 'static') {
       root.appendChild(
         el('div', { class: 'field' }, [
-          el('label', { text: 'Compress' }),
+          el('label', { text: t('timelapse.compress') }),
           el('div', { class: 'tl-row' }, [
             numInput(tl.fromVal, (v) => { source.timelapse.fromVal = v; }),
             unitSel(tl.fromUnit, (v) => { source.timelapse.fromUnit = v; }),
@@ -351,7 +360,7 @@ export function createInspector(root) {
     } else if (tl.mode === 'dynamic') {
       root.appendChild(
         el('div', { class: 'field' }, [
-          el('label', { text: 'Target length' }),
+          el('label', { text: t('timelapse.target') }),
           el('div', { class: 'tl-row' }, [
             numInput(tl.targetVal, (v) => { source.timelapse.targetVal = v; }),
             unitSel(tl.targetUnit, (v) => { source.timelapse.targetUnit = v; }),
@@ -362,11 +371,11 @@ export function createInspector(root) {
 
     if (tl.mode !== 'off') {
       const speed = timelapseSpeed(source, elapsedMs(source));
-      const speedTxt = speed > 1 ? `≈ ${speed >= 10 ? Math.round(speed) : speed.toFixed(1)}× faster` : speed < 1 ? `≈ ${(1 / speed).toFixed(1)}× slower` : '—';
+      const speedTxt = speed > 1 ? t('timelapse.faster', { speed: formatNumber(speed, speed >= 10 ? 0 : 1) }) : speed < 1 ? t('timelapse.slower', { speed: formatNumber(1 / speed, 1) }) : '—';
       const note =
         tl.mode === 'dynamic' && source.rec.status !== 'stopped'
-          ? 'Speed is computed from the final recorded length at export.'
-          : `${speedTxt} · audio sped to match · re-encoded on export (slower).`;
+          ? t('timelapse.speedAtExport')
+          : t('timelapse.speedNote', { speed: speedTxt });
       root.appendChild(el('p', { class: 'muted tiny', text: note }));
     }
   }
@@ -375,8 +384,8 @@ export function createInspector(root) {
     if (source.kind === 'mic') {
       const mics = state.devices.mics;
       const opts = mics.length
-        ? mics.map((d, i) => ({ value: d.deviceId, label: d.label || `Microphone ${i + 1}` }))
-        : [{ value: source.deviceId || '', label: source.label }];
+        ? mics.map((d, i) => ({ value: d.deviceId, label: d.label || t('source.micNumber', { number: i + 1 }) }))
+        : [{ value: source.deviceId || '', label: sourceLabel(source) }];
       const sel = select(
         {
           class: 'select', disabled: locked,
@@ -385,7 +394,7 @@ export function createInspector(root) {
         opts,
         source.deviceId
       );
-      root.appendChild(field('Microphone device', sel));
+      root.appendChild(field(t('inspector.micDevice'), sel));
     }
 
     // Echo cancellation / noise suppression / AGC are mic-only processing —
@@ -394,9 +403,9 @@ export function createInspector(root) {
     if (source.kind === 'mic') {
       const st = source.settings || {};
       const toggles = [
-        ['echoCancellation', 'Echo cancellation'],
-        ['noiseSuppression', 'Noise suppression'],
-        ['autoGainControl', 'Auto gain control'],
+        ['echoCancellation', t('inspector.echo')],
+        ['noiseSuppression', t('inspector.noise')],
+        ['autoGainControl', t('inspector.gain')],
       ];
       for (const [key, label] of toggles) {
         const cb = el('input', {
@@ -412,10 +421,10 @@ export function createInspector(root) {
         class: 'select', disabled: locked,
         onChange: (e) => update(() => { source.bitrate = Number(e.target.value); }),
       },
-      ABITRATE,
+      audioBitrates(),
       String(source.bitrate || 0)
     );
-    root.appendChild(field('Recording bitrate', brSel));
+    root.appendChild(field(t('inspector.bitrate'), brSel));
   }
 
   // Live numeric/meter updates without rebuilding the form.

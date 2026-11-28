@@ -1,4 +1,5 @@
 // Lazy loader for the locally-vendored ffmpeg.wasm (single-thread core).
+import { t } from '../i18n.js';
 //
 // The single-thread @ffmpeg/core does NOT require SharedArrayBuffer, so this
 // works on any plain static host (no COOP/COEP headers needed) — it just must
@@ -62,15 +63,17 @@ function withSilenceTimeout(instance, promise, silenceMs, ceilingMs) {
     const fail = (why) => {
       if (settled) return;
       settled = true;
-      reject(new Error(`ffmpeg timed out (${why}).`));
+      const error = new Error(t('ffmpeg.timeout', { reason: why }));
+      error.name = 'TimeoutError';
+      reject(error);
     };
     const arm = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => fail('no output for 2 minutes'), silenceMs);
+      timer = setTimeout(() => fail(t('ffmpeg.silent')), silenceMs);
     };
     instance.__onAlive = arm;
     arm();
-    ceiling = setTimeout(() => fail('exceeded the 60 minute ceiling'), ceilingMs);
+    ceiling = setTimeout(() => fail(t('ffmpeg.runtimeLimit')), ceilingMs);
   });
   return Promise.race([promise, watchdog]).finally(() => {
     settled = true;
@@ -96,7 +99,7 @@ function loadScript(src) {
       s.dataset.loaded = '1';
       resolve();
     });
-    s.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)));
+    s.addEventListener('error', () => reject(new Error(t('ffmpeg.loadFailed', { source: src }))));
     document.head.appendChild(s);
   });
 }
@@ -123,7 +126,7 @@ export async function getFFmpeg(onProgress) {
     await loadScript(`${base}ffmpeg.js`);
 
     if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) {
-      throw new Error('ffmpeg.wasm failed to load (vendor/ffmpeg).');
+      throw new Error(t('ffmpeg.wasmFailed'));
     }
     const { FFmpeg } = window.FFmpegWASM;
     const instance = new FFmpeg();
@@ -147,7 +150,7 @@ export async function getFFmpeg(onProgress) {
         wasmURL: `${base}core/ffmpeg-core.wasm`,
       }),
       LOAD_TIMEOUT_MS,
-      'ffmpeg.wasm took too long to load (slow or blocked network?).'
+      t('ffmpeg.wasmTimeout')
     );
     ff = instance;
     return ff;
@@ -182,11 +185,11 @@ export async function runExec(instance, args, opts = {}) {
   try {
     code = await withSilenceTimeout(instance, instance.exec(full), silenceMs, ceilingMs);
   } catch (e) {
-    if (/timed out/.test(e.message || '')) resetFFmpeg();
+    if (e.name === 'TimeoutError' || /timed out/.test(e.message || '')) resetFFmpeg();
     throw e;
   }
   if (code !== 0) {
-    throw new Error(`ffmpeg failed (exit ${code}): ${ffLogTail(6) || 'no output'}`);
+    throw new Error(t('ffmpeg.exit', { code, reason: ffLogTail(6) || t('ffmpeg.noOutput') }));
   }
   return code;
 }

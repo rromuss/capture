@@ -82,7 +82,9 @@ export function createToolbar(root) {
     return [...state.videoSources, ...state.audioSources];
   }
   function recordAll() {
-    allSources().forEach((s) => {
+    const sources = allSources();
+    if (sources.some((source) => source._applyingVideoConstraints)) return;
+    sources.forEach((s) => {
       if (s.rec.status === 'idle' || s.rec.status === 'stopped') startRecording(s);
     });
   }
@@ -98,10 +100,11 @@ export function createToolbar(root) {
   }
 
   function render(s) {
-    const anyActive = allSources().some(
+    const sources = allSources();
+    const anyActive = sources.some(
       (x) => x.rec.status === 'recording' || x.rec.status === 'paused'
     );
-    const anyRecording = allSources().some((x) => x.rec.status === 'recording');
+    const anyRecording = sources.some((x) => x.rec.status === 'recording');
 
     root.replaceChildren(
       el('div', { class: 'brand-lockup' }, [
@@ -125,17 +128,23 @@ export function createToolbar(root) {
             text: s.version ? `v${s.version}` : '',
           }),
         ]),
-        el('a', {
-          class: 'magma-link', href: 'https://magmalabs.dev',
-          target: '_blank', rel: 'noopener noreferrer', ariaLabel: t('toolbar.magma'),
-        }, [
-          el('img', {
-            class: 'magma-banner banner--dark', alt: t('toolbar.magma'),
-            src: '../media/imgs/By%20Magma%20Labs%20Dark.png',
-          }),
-          el('img', {
-            class: 'magma-banner banner--light', alt: t('toolbar.magma'),
-            src: '../media/imgs/By%20Magma%20Labs%20Light.png',
+        el('div', { class: 'brand-credits' }, [
+          el('a', {
+            class: 'magma-link', href: 'https://magmalabs.dev',
+            target: '_blank', rel: 'noopener noreferrer', ariaLabel: t('toolbar.magma'),
+          }, [
+            el('img', {
+              class: 'magma-banner banner--dark', alt: t('toolbar.magma'),
+              src: '../media/imgs/By%20Magma%20Labs%20Dark.png',
+            }),
+            el('img', {
+              class: 'magma-banner banner--light', alt: t('toolbar.magma'),
+              src: '../media/imgs/By%20Magma%20Labs%20Light.png',
+            }),
+          ]),
+          el('a', {
+            class: 'romus-link', href: 'https://github.com/rromuss',
+            target: '_blank', rel: 'noopener noreferrer', text: 'By RomuS',
           }),
         ]),
       ]),
@@ -169,7 +178,7 @@ export function createToolbar(root) {
 
       el('div', { class: 'tb-group' }, [
         el('button', {
-          class: 'btn rec', disabled: !allSources().length,
+          class: 'btn rec', disabled: !sources.length || sources.some((source) => source._applyingVideoConstraints),
           html: `${fa('circle')}<span>${t('toolbar.recordAll')}</span>`, onClick: recordAll,
         }),
         el('button', {

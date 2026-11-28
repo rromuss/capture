@@ -205,8 +205,9 @@ export function createInspector(root) {
     const stats = el('div', { class: 'stats' });
     if (source.mediaKind === 'video') {
       const st = source.settings || {};
+      const size = source.rec.videoSize || st;
       stats.appendChild(
-        statRow(t('inspector.resolution'), st.width ? formatRes(st.width, st.height) : '—', 'resStat')
+        statRow(t('inspector.resolution'), size.width ? formatRes(size.width, size.height) : '—', 'resStat')
       );
       stats.appendChild(
         statRow(t('inspector.frameRate'), st.frameRate ? t('unit.fps', { value: Math.round(st.frameRate) }) : '—')
@@ -484,8 +485,9 @@ export function createInspector(root) {
       timeStat.textContent = formatDuration(elapsedMs(source));
       statusStat.textContent = statusText(source);
       if (source.rec.hasData) sizeStat.textContent = formatBytes(source.rec.bytes);
-      if (resStat && source.settings?.width) {
-        resStat.textContent = formatRes(source.settings.width, source.settings.height);
+      const size = source.rec.videoSize || source.settings;
+      if (resStat && size?.width) {
+        resStat.textContent = formatRes(size.width, size.height);
       }
     }
   }

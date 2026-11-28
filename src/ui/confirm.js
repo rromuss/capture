@@ -4,7 +4,7 @@
 // Resolves true on confirm, false on cancel / Esc / backdrop click.
 
 import { sourceLabel, t } from '../i18n.js';
-import { el } from '../util/dom.js';
+import { el, uid } from '../util/dom.js';
 
 export function confirmAction({
   title = t('confirm.title'),
@@ -12,9 +12,11 @@ export function confirmAction({
   confirmText = t('confirm.confirm'),
   cancelText = t('confirm.cancel'),
   danger = true,
+  focusCancel = false,
 } = {}) {
   return new Promise((resolve) => {
     const prevFocus = document.activeElement;
+    const id = uid('confirm');
 
     const close = (val) => {
       document.removeEventListener('keydown', onKey, true);
@@ -28,7 +30,11 @@ export function confirmAction({
     // Capture keys so a stream hotkey / typing can't leak past the dialog.
     const onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); return; }
-      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(true); return; }
+      if (e.key === 'Enter' && !focusCancel) { e.preventDefault(); e.stopPropagation(); close(true); return; }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        (document.activeElement === cancelBtn ? confirmBtn : cancelBtn).focus();
+      }
       e.stopPropagation();
     };
 
@@ -40,9 +46,10 @@ export function confirmAction({
 
     const dialog = el('div', {
       class: 'confirm-dialog', role: 'alertdialog', 'aria-modal': 'true',
+      'aria-labelledby': id + '-title', 'aria-describedby': message ? id + '-message' : null,
     }, [
-      el('h3', { class: 'confirm-title', text: title }),
-      message ? el('p', { class: 'confirm-msg', text: message }) : null,
+      el('h3', { id: id + '-title', class: 'confirm-title', text: title }),
+      message ? el('p', { id: id + '-message', class: 'confirm-msg', text: message }) : null,
       el('div', { class: 'confirm-actions' }, [cancelBtn, confirmBtn]),
     ]);
 
@@ -53,17 +60,25 @@ export function confirmAction({
 
     document.body.appendChild(overlay);
     document.addEventListener('keydown', onKey, true);
-    confirmBtn.focus();
+    (focusCancel ? cancelBtn : confirmBtn).focus();
   });
 }
 
-/** Confirm removing a capture source; notes when its recording is kept. */
-export function confirmRemoveSource(source) {
-  const recording = source.rec && source.rec.status !== 'idle' &&
-    (source.rec.status === 'recording' || source.rec.status === 'paused');
-  const kept = source.rec && source.rec.hasData;
-  let message = t('confirm.removeMessage', { name: sourceLabel(source) });
-  if (recording) message = t('confirm.removeActive', { name: sourceLabel(source) });
+/** Confirm removing a source or its linked pair from the session. */
+export function confirmRemoveSource(source, linkedAudio) {
+  const tracks = linkedAudio ? [source, linkedAudio] : [source];
+  const recording = tracks.some(({ rec }) => rec?.status === 'recording' || rec?.status === 'paused');
+  const kept = tracks.some(({ rec }) => rec?.hasData);
+  if (linkedAudio) {
+    let message = t('confirm.removePairMessage', { video: sourceLabel(source), audio: sourceLabel(linkedAudio) });
+    if (recording) message += t('confirm.stopPair');
+    if (recording || kept) message += t('confirm.keepPairFootage');
+    return confirmAction({
+      title: t('confirm.removePairTitle'), message,
+      confirmText: t('confirm.removePair'), focusCancel: true,
+    });
+  }
+  let message = t(recording ? 'confirm.removeActive' : 'confirm.removeMessage', { name: sourceLabel(source) });
   if (kept) message += t('confirm.keepFootage');
   return confirmAction({ title: t('confirm.removeTitle'), message, confirmText: t('controls.remove') });
 }

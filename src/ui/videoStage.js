@@ -15,7 +15,7 @@ import {
   elapsedMs,
   captureLooksDead,
 } from '../recorder.js';
-import { removeSource } from '../sources.js';
+import { removeSources } from '../sources.js';
 import { confirmRemoveSource } from './confirm.js';
 
 export function createVideoStage(root) {
@@ -62,9 +62,23 @@ export function createVideoStage(root) {
       class: 'tbtn main', title: t('controls.promote'), html: fa('expand'),
       onClick: () => update((s) => { s.speakerMainId = source.id; }),
     });
+    let removing = false;
     const btnRemove = el('button', {
       class: 'tbtn remove', title: t('controls.removeSource'), html: fa('xmark'),
-      onClick: async () => { if (await confirmRemoveSource(source)) removeSource(source.id); },
+      onClick: async () => {
+        if (removing) return;
+        removing = true;
+        try {
+          const tracks = recordingSources(source);
+          if (!await confirmRemoveSource(...tracks)) return;
+          btnRemove.disabled = true;
+          await Promise.all(tracks.map(stopRecording));
+          removeSources(tracks.map((track) => track.id));
+        } finally {
+          removing = false;
+          btnRemove.disabled = false;
+        }
+      },
     });
 
     const controls = el('div', { class: 'tile-controls' }, [
@@ -118,6 +132,7 @@ export function createVideoStage(root) {
     const { els, wrapper, video } = tile;
     const r = source.rec;
     const st = source.settings || {};
+    const size = r.videoSize || st;
     const sources = recordingSources(source);
     const recording = sources.some((track) => track.rec.status === 'recording');
     const paused = !recording && sources.some((track) => track.rec.status === 'paused');
@@ -132,8 +147,8 @@ export function createVideoStage(root) {
     els.btnRemove.title = t('controls.removeSource');
     els.statusLabel.textContent = statusText(source);
     els.resLabel.textContent =
-      st.width && st.height
-        ? formatRes(st.width, st.height) +
+      size.width && size.height
+        ? formatRes(size.width, size.height) +
           (st.frameRate ? ` · ${t('unit.fps', { value: Math.round(st.frameRate) })}` : '')
         : '—';
     els.timeLabel.textContent = timeText(source);
@@ -150,7 +165,7 @@ export function createVideoStage(root) {
 
     video.style.transform = source.mirror ? 'scaleX(-1)' : '';
 
-    els.btnStart.disabled = source.streamEnded || active;
+    els.btnStart.disabled = source.streamEnded || active || Boolean(source._applyingVideoConstraints);
     els.btnPause.disabled = !active;
     els.btnPause.innerHTML = paused ? fa('play') : fa('pause');
     els.btnStop.disabled = !active;

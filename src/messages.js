@@ -208,6 +208,17 @@ export const messages = {
   ],
   'export.discard': ["Discard", "Удалить"],
   'export.discardTitle': ["Discard recording?", "Удалить восстановленную запись?"],
+  'export.discardAll': ["Delete all recovered recordings", "Удалить все восстановленные записи"],
+  'export.discardAllTitle': ["Delete all recovered recordings?", "Удалить все восстановленные записи?"],
+  'export.discardAllConfirm': ["Delete all", "Удалить все"],
+  'export.discardAllMessage': [
+    "All recordings in this recovery list will be permanently deleted.",
+    "Все записи из блока восстановления будут удалены без возможности вернуть их.",
+  ],
+  'export.discardFailed': [
+    "Some recovered recordings could not be deleted.",
+    "Не удалось удалить некоторые восстановленные записи.",
+  ],
   'export.removedHelp': [
     "These streams were deleted, but their recordings stay here until you delete them.",
     "Записи убранных дорожек доступны здесь до удаления.",
@@ -277,6 +288,17 @@ export const messages = {
   'confirm.removeActive': [
     "“{name}” is still recording. Removing it stops the recording.",
     "Запись дорожки «{name}» ещё идёт. Если убрать дорожку, запись остановится.",
+  ],
+  'confirm.removePairTitle': ["Remove video and linked audio?", "Убрать видео и связанное аудио?"],
+  'confirm.removePairMessage': [
+    "“{video}” and “{audio}” will be removed from the session.",
+    "Из сеанса будут убраны «{video}» и «{audio}».",
+  ],
+  'confirm.removePair': ["Remove both tracks", "Убрать обе дорожки"],
+  'confirm.stopPair': [" Any active recordings will stop.", " Идущая запись остановится."],
+  'confirm.keepPairFootage': [
+    " Recorded footage remains available in the Export panel.",
+    " Записанные фрагменты будут доступны в панели экспорта.",
   ],
 
   'inspector.highFpsLowerRes': [
@@ -434,6 +456,10 @@ export const messages = {
   'recorder.startFailed': [
     "Could not start recording {name}: {reason}",
     "Не удалось начать запись дорожки «{name}»: {reason}",
+  ],
+  'recorder.resizeFailed': [
+    "Could not scale the video for {name}. {reason}",
+    "Не удалось изменить разрешение видео «{name}». {reason}",
   ],
   'recorder.memoryFull': [
     "{name}: storage is unavailable and the in-memory buffer is full ({size}). Recording stopped — export now to keep this footage.",

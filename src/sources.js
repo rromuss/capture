@@ -240,6 +240,9 @@ export async function recaptureSource(source) {
   source.settings = trackSettings(track);
   if (source.mediaKind === 'audio') attachMeter(source);
   attachTrackListeners(source, track);
+  if (source.mediaKind === 'video' && (source.targetH || source.targetW || source.targetFps)) {
+    await applyVideoConstraints(source);
+  }
 
   if (source._droppedWhileRecording) {
     source._droppedWhileRecording = false;
@@ -331,42 +334,46 @@ export async function quickStartDefault() {
 /* ------------------------------------------------------------------ */
 
 export function removeSource(id) {
+  removeSources([id]);
+}
+
+export function removeSources(ids) {
+  const removedIds = new Set(ids);
   update((s) => {
     for (const list of [s.videoSources, s.audioSources]) {
-      const i = list.findIndex((x) => x.id === id);
-      if (i < 0) continue;
-      const src = list[i];
-      try {
-        if (src._mr && src._mr.state !== 'inactive') src._mr.stop();
-      } catch {
-        /* ignore */
-      }
-      detachMeter(src);
-      src.stream.getTracks().forEach((t) => t.stop());
-      list.splice(i, 1);
-      if (src.rec && src.rec.hasData) {
-        // Keep the footage downloadable — flag it removed instead of dropping it.
-        src.removed = true;
-        src.streamEnded = true;
-        s.removed.push(src);
-      } else {
-        // No footage worth keeping — drop this take's durable data. Earlier
-        // takes of the same source carry different keys and are already purged.
-        if (src._recKey) purgeRecording(src._recKey).catch(() => {});
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        const src = list[i];
+        if (!removedIds.has(src.id)) continue;
+        try {
+          if (src._mr && src._mr.state !== 'inactive') src._mr.stop();
+        } catch {
+          /* ignore */
+        }
+        detachMeter(src);
+        src.stream.getTracks().forEach((t) => t.stop());
+        list.splice(i, 1);
+        if (src.rec && src.rec.hasData) {
+          // Keep the footage downloadable — flag it removed instead of dropping it.
+          src.removed = true;
+          src.streamEnded = true;
+          s.removed.push(src);
+        } else if (src._recKey) {
+          purgeRecording(src._recKey).catch(() => {});
+        }
       }
     }
-    if (s.selectedId === id) {
+    if (removedIds.has(s.selectedId)) {
       s.selectedId = (s.videoSources[0] || s.audioSources[0] || {}).id || null;
     }
-    if (s.speakerMainId === id) {
+    if (removedIds.has(s.speakerMainId)) {
       s.speakerMainId = (s.videoSources[0] || {}).id || null;
     }
     for (const audio of s.audioSources) {
-      if (audio.linkedVideoId === id) audio.linkedVideoId = undefined;
+      if (removedIds.has(audio.linkedVideoId)) audio.linkedVideoId = undefined;
     }
-    delete s.mergeAssignments[id];
-    for (const k of Object.keys(s.mergeAssignments)) {
-      s.mergeAssignments[k] = s.mergeAssignments[k].filter((a) => a !== id);
+    for (const key of Object.keys(s.mergeAssignments)) {
+      if (removedIds.has(key)) delete s.mergeAssignments[key];
+      else s.mergeAssignments[key] = s.mergeAssignments[key].filter((id) => !removedIds.has(id));
     }
   });
 }
@@ -389,7 +396,8 @@ export async function setVideoDevice(source, deviceId) {
   source.deviceId = deviceId;
   source.settings = trackSettings(stream.getVideoTracks()[0]);
   stream.getVideoTracks()[0].addEventListener('ended', () => onTrackEnded(source));
-  update();
+  if (source.targetH || source.targetW || source.targetFps) await applyVideoConstraints(source);
+  else update();
 }
 
 export async function setAudioDevice(source, deviceId) {
@@ -414,21 +422,38 @@ export async function applyVideoConstraints(source) {
   // applyConstraints replaces the previous settings, so send both presets together.
   const { targetW: width, targetH: height, targetFps: frameRate } = source;
   const c = {};
-  if (width) c.width = { ideal: width };
-  if (height) c.height = { ideal: height };
+  if (source.kind === 'display') {
+    // Display presets are heights. Let Chrome scale the width to the source
+    // aspect ratio, with a required limit even when the requested FPS varies.
+    if (height) c.height = { ideal: height, max: height };
+  } else {
+    if (width) c.width = { ideal: width };
+    if (height) c.height = { ideal: height };
+  }
   if (frameRate) c.frameRate = { ideal: frameRate };
   // Cameras can pick a portrait sensor mode at high resolutions; pin a
   // landscape aspect ratio so they stay horizontal.
   if (source.kind === 'camera' && (width || height)) {
     c.aspectRatio = { ideal: width && height ? width / height : 16 / 9 };
   }
+  const pending = {};
+  source._applyingVideoConstraints = pending;
+  update();
+  let failed = false;
   try {
     await track.applyConstraints(c);
-  } catch (e) {
-    notify(message('capture.videoConstraint'), 'warn');
+  } catch {
+    failed = true;
   }
-  if (track !== source.stream.getVideoTracks()[0]) return;
-  source.settings = trackSettings(track);
+  if (source._applyingVideoConstraints !== pending) return;
+  source._applyingVideoConstraints = null;
+  if (track === source.stream.getVideoTracks()[0]) {
+    source.settings = trackSettings(track);
+    if (failed) {
+      notify(message('capture.videoConstraint'), 'warn');
+      return;
+    }
+  }
   update();
 }
 

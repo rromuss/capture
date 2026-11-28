@@ -26,6 +26,8 @@ import {
 import { confirmAction } from './confirm.js';
 
 export function createExportPanel(root) {
+  let deletingRecovery = false;
+
   function recordedVideos(s) {
     return s.videoSources.filter(hasRecording);
   }
@@ -170,18 +172,56 @@ export function createExportPanel(root) {
     root.appendChild(renderPeriodic(s));
   }
 
+  async function deleteRecoveredRecordings(recordings, options) {
+    if (deletingRecovery) return;
+    deletingRecovery = true;
+    let confirmed = false;
+    const deleted = new Set();
+    try {
+      confirmed = await confirmAction({ ...options, focusCancel: true });
+      if (!confirmed) return;
+      update();
+      for (const { sourceId } of recordings) {
+        try {
+          await discardRecovered(sourceId);
+          deleted.add(sourceId);
+        } catch {
+          // Leave takes that could not be marked visible for another attempt.
+        }
+      }
+    } finally {
+      deletingRecovery = false;
+      if (confirmed) {
+        update((s) => { s.recovery = s.recovery.filter((m) => !deleted.has(m.sourceId)); });
+      }
+    }
+    if (deleted.size < recordings.length) notify(message('export.discardFailed'), 'error');
+  }
+
   function renderRecovery(s) {
     const wrap = el('div', { class: 'recovery' });
+    const recordings = s.recovery;
+    const disabled = deletingRecovery || ['running', 'loading'].includes(s.ffmpeg.status);
+    const discardAll = t('export.discardAll');
     wrap.appendChild(
       el('div', { class: 'recovery-head' }, [
         el('span', { html: fa('triangle-exclamation') }),
-        el('strong', { text: t('export.recovered', { count: s.recovery.length }) }),
+        el('strong', { text: t('export.recovered', { count: recordings.length }) }),
+        el('button', {
+          type: 'button', class: 'btn small danger recovery-clear', disabled,
+          title: discardAll, 'aria-label': discardAll, html: fa('trash'),
+          onClick: () => deleteRecoveredRecordings(recordings, {
+            title: t('export.discardAllTitle'),
+            message: t('export.discardAllMessage'),
+            confirmText: t('export.discardAllConfirm'),
+          }),
+        }),
       ])
     );
     wrap.appendChild(
       el('p', { class: 'muted tiny' }, t('export.recoveryHelp'))
     );
-    for (const meta of s.recovery) {
+    for (const meta of recordings) {
       wrap.appendChild(
         el('div', { class: 'export-item' }, [
           el('div', { class: 'ei-info' }, [
@@ -190,21 +230,16 @@ export function createExportPanel(root) {
           ]),
           el('div', { class: 'recovery-actions' }, [
             el('button', {
-              class: 'btn small', text: t('export.title'),
+              class: 'btn small', text: t('export.title'), disabled,
               onClick: () => runExport(() => exportRecovered(meta)),
             }),
             el('button', {
-              class: 'btn small danger', text: t('export.discard'),
-              onClick: async () => {
-                const ok = await confirmAction({
-                  title: t('export.discardTitle'),
-                  message: t('export.discardMessage', { name: sourceLabel(meta) || t('source.recording') }),
-                  confirmText: t('export.discard'),
-                });
-                if (!ok) return;
-                await discardRecovered(meta.sourceId);
-                update((st) => { st.recovery = st.recovery.filter((m) => m.sourceId !== meta.sourceId); });
-              },
+              class: 'btn small danger', text: t('export.discard'), disabled,
+              onClick: () => deleteRecoveredRecordings([meta], {
+                title: t('export.discardTitle'),
+                message: t('export.discardMessage', { name: sourceLabel(meta) || t('source.recording') }),
+                confirmText: t('export.discard'),
+              }),
             }),
           ]),
         ])
@@ -251,7 +286,7 @@ export function createExportPanel(root) {
                   confirmText: t('export.delete'),
                 });
                 if (!ok) return;
-                await discardRecovered(src._recKey || src.id); // drop this take's durable data
+                await discardRecovered(src._recKey || src.id).catch(() => {});
                 update((st) => { st.removed = st.removed.filter((r) => r.id !== src.id); });
               },
             }),

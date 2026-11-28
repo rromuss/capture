@@ -7,6 +7,7 @@ import { formatBytes } from './util/format.js';
 import { state, update, notify } from './state.js';
 import { extFromMime } from './util/format.js';
 import { addChunk, putMeta, markDiscarded, purgeRecording, idbAvailable } from './util/idb.js';
+import { createScaledVideoInput } from './videoRecording.js';
 
 // Identifies this page session (for crash-recovery housekeeping).
 export const SESSION_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -53,6 +54,7 @@ export function freshRec() {
     blob: null,
     mimeType: '',
     ext: '',
+    videoSize: null,
     size: 0,
     hasData: false, // any captured data exists (durable in IDB)
     bytes: 0, // total captured bytes across segments
@@ -145,9 +147,37 @@ function pushMemSegment(source, seg, chunks) {
 
 const usingMemoryFallback = (source) => !idbAvailable() || source._idbFailed;
 
+function closeRecordingInput(source) {
+  source._recordingInput?.close();
+  source._recordingInput = null;
+}
+
+function prepareRecordingInput(source) {
+  if (source._applyingVideoConstraints) return false;
+  if (source.mediaKind !== 'video') return true;
+  const track = source.stream.getVideoTracks()[0];
+  if (!track) return true;
+  source.settings = track.getSettings();
+  if (!source.targetH) return true;
+  try {
+    const input = createScaledVideoInput(track, source.settings, source.targetW, source.targetH, (reason) => {
+      if (source._recordingInput !== input) return;
+      source.rec.errored = true;
+      notify(message('recorder.resizeFailed', { name: sourceLabel(source), reason }), 'error', { sound: true });
+      stopRecording(source);
+    });
+    source._recordingInput = input;
+  } catch (error) {
+    notify(message('recorder.startFailed', { name: sourceLabel(source), reason: error.message }), 'error', { sound: true });
+    return false;
+  }
+  return true;
+}
+
 /** Create a MediaRecorder and begin a fresh recording segment. */
 function beginSegment(source, baseMs) {
   const prev = source.rec || freshRec();
+  const stream = source._recordingInput?.stream || source.stream;
   const mime = pickMime(source.mediaKind);
   const opts = {};
   if (mime) opts.mimeType = mime;
@@ -158,10 +188,10 @@ function beginSegment(source, baseMs) {
 
   let mr;
   try {
-    mr = new MediaRecorder(source.stream, opts);
+    mr = new MediaRecorder(stream, opts);
   } catch {
     try {
-      mr = new MediaRecorder(source.stream);
+      mr = new MediaRecorder(stream);
     } catch (e) {
       console.error('MediaRecorder failed', e);
       return false;
@@ -187,6 +217,7 @@ function beginSegment(source, baseMs) {
   source.rec.segments = seg;
   source.rec.mimeType = mr.mimeType || mime || '';
   source.rec.ext = extFromMime(source.rec.mimeType);
+  source.rec.videoSize = source._recordingInput?.size ?? null;
   source.rec.status = 'recording';
   source.rec.resumedAt = performance.now();
   source._lastDataAt = performance.now();
@@ -222,6 +253,7 @@ function beginSegment(source, baseMs) {
     source.rec.blob = new Blob(chunks, { type });
     source.rec.size = source.rec.blob.size;
     source.rec.status = 'stopped';
+    closeRecordingInput(source);
     if (usingMemoryFallback(source)) pushMemSegment(source, seg, chunks);
     saveMeta(source, false);
     if (source._onStop) {
@@ -264,6 +296,7 @@ export function startRecording(source) {
   if (source.streamEnded) return;
   const st = source.rec.status;
   if (st === 'recording' || st === 'paused') return;
+  if (!prepareRecordingInput(source)) return;
 
   const prevKey = source._recKey;
   source._take = (source._take || 0) + 1;
@@ -279,8 +312,11 @@ export function startRecording(source) {
   source.rec = freshRec(); // a NEW take genuinely starts from zero
   source.rec.bitrate = state.advancedMode ? source.bitrate : 0;
 
-  const started = beginSegment(source, 0);
-  if (started) update();
+  if (!beginSegment(source, 0)) {
+    closeRecordingInput(source);
+    return;
+  }
+  update();
 
   // Retire the previous take: flag it first (so a crash mid-purge leaves a row
   // recovery skips and a later session finishes), then purge in the background.
@@ -314,7 +350,13 @@ export function restartSegment(source) {
     }
   }
   const ok = beginSegment(source, base);
-  if (ok) update();
+  if (!ok) {
+    closeRecordingInput(source);
+    source.rec.status = 'stopped';
+    source.rec.durationMs = base;
+    saveMeta(source, false);
+  }
+  update();
   return ok;
 }
 
@@ -326,12 +368,14 @@ export function restartSegment(source) {
 export function continueRecording(source) {
   if (source.streamEnded) return false;
   if (source.rec.status === 'recording' || source.rec.status === 'paused') return false;
+  if (!prepareRecordingInput(source)) return false;
   const base = source.rec.durationMs || source.rec.baseMs || 0;
   source._stopRequested = false;
   if (beginSegment(source, base)) {
     update();
     return true;
   }
+  closeRecordingInput(source);
   return false;
 }
 
@@ -367,14 +411,18 @@ export function rollSegment(source) {
         source.rec.size = blob.size;
         source.rec.durationMs = newBase;
         source.rec.status = 'stopped';
+        closeRecordingInput(source);
         saveMeta(source, false);
         if (source._onStop) {
           const cb = source._onStop;
           source._onStop = null;
           cb();
         }
-      } else {
-        beginSegment(source, newBase); // keep recording, preserving cumulative time
+      } else if (!beginSegment(source, newBase)) {
+        closeRecordingInput(source);
+        source.rec.status = 'stopped';
+        source.rec.durationMs = newBase;
+        saveMeta(source, false);
       }
       source._rolling = false;
       update();
@@ -415,12 +463,10 @@ export function resumeRecording(source) {
 
 /** Stop and finalize. Resolves once the blob is ready. */
 export function stopRecording(source) {
-  return new Promise((resolve) => {
-    const r = source.rec;
-    if (r.status !== 'recording' && r.status !== 'paused') {
-      resolve();
-      return;
-    }
+  if (source._stopPromise) return source._stopPromise;
+  const r = source.rec;
+  if (r.status !== 'recording' && r.status !== 'paused') return Promise.resolve();
+  const stopped = new Promise((resolve) => {
     // Claim the stop before touching the recorder: a roll may already be in its
     // stop→onstop window, and its handler has to know not to restart capture.
     source._stopRequested = true;
@@ -437,6 +483,9 @@ export function stopRecording(source) {
       resolve();
     }
   });
+  source._stopPromise = stopped;
+  stopped.then(() => { source._stopPromise = null; });
+  return stopped;
 }
 
 export function togglePause(source) {

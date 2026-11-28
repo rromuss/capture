@@ -20,7 +20,7 @@ import { message, sourceLabel, t } from '../i18n.js';
 import { state, update, notify, linkedAudioForVideo } from '../state.js';
 import { safeName, recordingFileStem, extFromMime, formatBytes, formatDuration } from '../util/format.js';
 import { makeZip, zipCapacity } from '../util/zip.js';
-import { getSegmentsBlobs, idbAvailable, purgeRecording } from '../util/idb.js';
+import { getSegmentsBlobs, idbAvailable, markDiscarded, purgeRecording } from '../util/idb.js';
 import { getFFmpeg, runExec, mountBlobs, unmountBlobs, workerFsAvailable } from './ffmpeg.js';
 import { recKey } from '../recorder.js';
 import { saveFile } from '../download.js';
@@ -549,10 +549,11 @@ export async function exportRecovered(meta) {
 }
 
 export async function discardRecovered(sourceId) {
+  await markDiscarded(sourceId);
   try {
     await purgeRecording(sourceId);
   } catch {
-    /* ignore */
+    /* purgeOrphans() finishes deleting the marked take on the next load */
   }
 }
 

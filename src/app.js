@@ -312,12 +312,13 @@ function main() {
     update((s) => { s.speakerMainId = match.id; s.view = 'speaker'; });
   });
 
-  // Warn before leaving with an active recording.
+  // Warn before leaving with an active recording or export.
   window.addEventListener('beforeunload', (e) => {
     const active = [...state.videoSources, ...state.audioSources].some(
       (s) => s.rec.status === 'recording' || s.rec.status === 'paused'
     );
-    if (active) {
+    const exporting = state.ffmpeg.status === 'running' || state.ffmpeg.status === 'loading';
+    if (active || exporting) {
       e.preventDefault();
       e.returnValue = '';
     }

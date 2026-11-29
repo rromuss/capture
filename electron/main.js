@@ -1,12 +1,10 @@
-// Electron entry point. Serves the existing static app over a private `app://`
-// origin (so ES modules, workers, WASM, IndexedDB and the File System Access
-// API all behave exactly as in a browser) inside a bundled Chromium — no system
-// webview, no network dependency.
+// Installed macOS builds launch Capture in Chrome. Development and the other
+// desktop builds serve the recorder over a private app:// origin in Electron.
 
 const { app, BrowserWindow, session, protocol, desktopCapturer, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
-const { pathToFileURL } = require('node:url');
+const { contentType } = require('./launcher/local-server');
 
 // Project root inside both dev and the packaged asar (electron/ sits at root).
 const APP_ROOT = path.join(__dirname, '..');
@@ -21,15 +19,6 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
 ]);
 
-const MIME = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm',
-  '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
-  '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webm': 'video/webm', '.ico': 'image/x-icon',
-  '.map': 'application/json', '.txt': 'text/plain',
-};
-
 function serveFromAppRoot() {
   protocol.handle('app', async (request) => {
     try {
@@ -40,7 +29,7 @@ function serveFromAppRoot() {
       const filePath = path.normalize(path.join(APP_ROOT, rel));
       if (!filePath.startsWith(APP_ROOT)) return new Response('Forbidden', { status: 403 });
       const data = await fs.readFile(filePath);
-      const type = MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+      const type = contentType(filePath);
       return new Response(data, { headers: { 'content-type': type, 'cache-control': 'no-store' } });
     } catch (e) {
       return new Response('Not found', { status: 404 });
@@ -99,11 +88,14 @@ function createWindow() {
   return win;
 }
 
-app.whenReady().then(() => {
-  serveFromAppRoot();
-  wireSession();
-  createWindow();
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
-});
-
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+if (process.platform === 'darwin' && app.isPackaged) {
+  require('./launcher').startLauncher(APP_ROOT);
+} else {
+  app.whenReady().then(() => {
+    serveFromAppRoot();
+    wireSession();
+    createWindow();
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  });
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+}

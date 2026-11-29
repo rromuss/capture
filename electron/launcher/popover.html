@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capture</title>
+  <style>
+    :root { color-scheme: light dark; font: 13px system-ui, sans-serif; }
+    body { box-sizing: border-box; display: flex; flex-direction: column; margin: 0; padding: 16px; height: 100vh; background: Canvas; color: CanvasText; }
+    [hidden] { display: none !important; }
+    section { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    .status { display: flex; gap: 8px; align-items: center; font-weight: 650; margin: 0; }
+    .dot { inline-size: 8px; block-size: 8px; border-radius: 50%; flex: none; background: GrayText; }
+    [data-phase="running"] .dot { background: #20864f; }
+    [data-phase="failed"] .dot { background: #c14536; }
+    #detail, #version, #update-message, #release-platform, #release-message { margin: 6px 0 0; line-height: 1.35; color: GrayText; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; }
+    .controls { margin-top: auto; }
+    #check-updates { width: 100%; margin-top: 8px; }
+    #release-title { margin: 0; font-size: 15px; }
+    #release-notes { flex: 1; min-height: 0; margin-top: 12px; padding-right: 5px; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; line-height: 1.45; }
+    button { min-height: 32px; padding: 5px 8px; border-radius: 7px; font: inherit; cursor: pointer; }
+    button:first-child { font-weight: 650; }
+    button:disabled { cursor: default; }
+    button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  </style>
+  <script src="popover.js" defer></script>
+</head>
+<body>
+  <section id="recorder">
+    <p class="status" role="status"><span class="dot" aria-hidden="true"></span><span id="status"></span></p>
+    <p id="version"></p>
+    <p id="detail" aria-live="polite" hidden></p>
+    <div class="controls">
+      <div class="actions">
+        <button id="open" type="button"></button>
+        <button id="finish" type="button"></button>
+      </div>
+      <button id="check-updates" type="button"></button>
+      <p id="update-message" role="status" hidden></p>
+    </div>
+  </section>
+  <section id="release" aria-labelledby="release-title" hidden>
+    <h1 id="release-title"></h1>
+    <p id="release-platform"></p>
+    <div id="release-notes" role="region" tabindex="0"></div>
+    <p id="release-message" role="status" hidden></p>
+    <div class="actions">
+      <button id="download" type="button"></button>
+      <button id="back" type="button"></button>
+    </div>
+  </section>
+</body>
+</html>

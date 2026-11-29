@@ -26,12 +26,42 @@ permissions. [Open Capture](http://127.0.0.1:8000/app/)
 The web app also runs on a static HTTPS host. Use **Settings → Language** to
 choose English or Russian in the app.
 
+### Install on macOS
+
+Download the DMG for your Mac. Open it, drag `Capture.app` to **Applications**,
+and launch it. [Apple Silicon](https://github.com/rromuss/capture/releases/latest/download/Capture-mac-arm64.dmg) · [Intel](https://github.com/rromuss/capture/releases/latest/download/Capture-mac-x64.dmg)
+
+Use macOS 13 or later for current Chrome. Follow Apple's instructions if macOS
+asks you to confirm the first launch. [Chrome system requirements](https://support.google.com/chrome/a/answer/7100626) · [Opening downloaded apps on macOS](https://support.apple.com/en-us/102445)
+
+Capture starts its local server and opens the recorder in Google Chrome at
+`http://127.0.0.1:8000/app/`. Approve the macOS Automation request when Capture
+first asks to control Chrome. If port `8000` is in use, finish and save any
+recordings before stopping the previous Capture server, then select **Retry**.
+Use the same Chrome profile and address to access existing settings and recordings.
+
+Click Capture in the macOS menu bar to see the server status. **Open** selects
+the existing recorder tab or creates one. **Finish** closes that tab and stops
+the server. If you cancel a Chrome warning during recording or export, Capture
+keeps running. You can also quit from the Capture menu or press **⌘Q** while
+Capture is active.
+
+Choose **Check for Updates** in the menu bar to see the latest stable version
+and its changes. **Download DMG** opens the download for your Mac in the browser.
+To install it, finish recording and exporting, quit Capture, then replace
+`Capture.app` in **Applications** with the app from the new image.
+[Release history](https://github.com/rromuss/capture/releases) · [Changelog](CHANGELOG.md)
+
+To load the bundled extension, choose **Chrome Extension** from Capture’s Dock
+menu, open its folder in Finder, and follow the Chrome steps below using that
+folder. [Build the macOS images](BUILD.md)
+
 ### Name sources from Chrome tabs
 
 The extension requires **Chrome 116+** and connects to the local recorder at
 `localhost` or `127.0.0.1` on port `8000` or `8001`.
 
-1. Open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** to select [`chrome-extension/`](chrome-extension/).
+1. Open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** to select the [`chrome-extension/`](chrome-extension/) folder from the repository or the installed app.
 2. Open or reload Capture at `http://127.0.0.1:8000/app/`.
 3. On each tab you want to record, click **Capture — Chrome Tabs** in Chrome’s extensions menu. Enter a name and select **Add**. Use the copy icon for the full tab title, or select part of the title to copy it. Capture uses the name for both tracks and puts the track type first.
 

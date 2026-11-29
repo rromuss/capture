@@ -52,6 +52,8 @@ async function computeVersion() {
  * simply hide the label rather than show a broken value.
  */
 export async function getVersion() {
+  const launcherVersion = globalThis.document?.querySelector('meta[name="capture-version"]')?.content;
+  if (launcherVersion) return launcherVersion;
   // Baked in at build time (desktop app) — avoids any network dependency.
   if (typeof globalThis !== 'undefined' && globalThis.__CAPTURE_VERSION__) {
     return globalThis.__CAPTURE_VERSION__;

@@ -11,6 +11,8 @@
     "start": "npm run gen-version && electron .",
     "dist": "npm run gen-version && electron-builder",
     "dist:mac": "npm run gen-version && electron-builder --mac",
+    "dist:mac:local": "npm run gen-version && electron-builder --mac dmg --universal --publish never -c.mac.identity=- -c.mac.notarize=false",
+    "dist:mac:release": "npm run gen-version && electron-builder --mac dmg --arm64 --x64 --publish never -c.mac.identity=- -c.mac.notarize=false -c.dmg.artifactName='Capture-mac-${arch}.${ext}'",
     "dist:win": "npm run gen-version && electron-builder --win",
     "dist:linux": "npm run gen-version && electron-builder --linux"
   },
@@ -39,13 +41,22 @@
       "icon": "build/icon.png",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
-      "entitlements": "build/entitlements.mac.plist",
+      "entitlements": "build/entitlements.launcher.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
+      "extraResources": [
+        { "from": "chrome-extension", "to": "chrome-extension" },
+        { "from": "build/icon.png", "to": "capture-icon.png" },
+        { "from": "LICENSE", "to": "LICENSE" }
+      ],
       "extendInfo": {
+        "NSAppleEventsUsageDescription": "Capture needs to open, switch to, and close its local recorder tab in Google Chrome.",
         "NSCameraUsageDescription": "Capture records from your camera.",
         "NSMicrophoneUsageDescription": "Capture records from your microphone.",
         "NSScreenCaptureUsageDescription": "Capture records your screen."
       }
+    },
+    "dmg": {
+      "artifactName": "Capture-${version}-${arch}.${ext}"
     },
     "win": {
       "target": [ "nsis", "portable" ],

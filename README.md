@@ -52,16 +52,30 @@ To install it, finish recording and exporting, quit Capture, then replace
 `Capture.app` in **Applications** with the app from the new image.
 [Release history](https://github.com/rromuss/capture/releases) · [Changelog](CHANGELOG.md)
 
-To load the bundled extension, choose **Chrome Extension** from Capture’s Dock
-menu, open its folder in Finder, and follow the Chrome steps below using that
-folder. [Build the macOS images](BUILD.md)
+#### Install the bundled Chrome extension
+
+1. Right-click the **Capture** icon in the Dock and choose **Chrome Extension**.
+2. Copy the path shown in the Capture window, then click **Open Extensions**.
+3. In Chrome, turn on **Developer mode** and click **Load unpacked**.
+4. In the folder picker, press **⌘⇧G**, paste the path, and select the folder.
+
+Capture prepares the extension in `~/Library/Application Support/Capture/chrome-extension`.
+**Open Folder** shows that copy in Finder. Keep the folder in place so Chrome
+can load the extension from it. [Build the macOS images](BUILD.md)
+
+If Chrome already uses a copy from a different folder, disable that copy and
+load this folder once.
+
+For later updates, replace Capture and choose **Chrome Extension** again
+to refresh the files. Click the reload icon on Capture’s extension card in Chrome
+and reload the recorder tab. [Reloading a Chrome extension](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#reload-the-extension)
 
 ### Name sources from Chrome tabs
 
 The extension requires **Chrome 116+** and connects to the local recorder at
 `localhost` or `127.0.0.1` on port `8000` or `8001`.
 
-1. Open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** to select the [`chrome-extension/`](chrome-extension/) folder from the repository or the installed app.
+1. Open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** to select the folder prepared by the macOS app or [`chrome-extension/`](chrome-extension/) from the repository.
 2. Open or reload Capture at `http://127.0.0.1:8000/app/`.
 3. On each tab you want to record, click **Capture — Chrome Tabs** in Chrome’s extensions menu. Enter a name and select **Add**. Use the copy icon for the full tab title, or select part of the title to copy it. Capture uses the name for both tracks and puts the track type first.
 

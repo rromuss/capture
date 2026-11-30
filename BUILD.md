@@ -21,7 +21,7 @@ npm start          # generates the version, launches Electron
 Each command writes artifacts to `dist/`:
 
 ```bash
-npm run dist:mac:local # → dist/Capture-1.0.0-universal.dmg (Apple Silicon and Intel)
+npm run dist:mac:local # → dist/Capture-<version>-universal.dmg (Apple Silicon and Intel)
 npm run dist:mac:release # → dist/Capture-mac-arm64.dmg and dist/Capture-mac-x64.dmg
 npm run dist:mac     # → dist/*.dmg, *.zip            (run on macOS)
 npm run dist:win     # → dist/*.exe (NSIS + portable)  (run on Windows)
@@ -30,9 +30,9 @@ npm run dist         # build for the current OS
 ```
 
 The local macOS command builds the universal DMG with an ad hoc signature. Copy
-`Capture.app` from the image to **Applications** before loading the bundled
-Chrome extension. The extension is a regular folder inside the application's
-resources. [Installation instructions](README.md#install-on-macos)
+`Capture.app` from the image to **Applications**. The **Chrome Extension** menu
+command prepares the bundled extension in `~/Library/Application Support/Capture/chrome-extension`.
+[Installation instructions](README.md#install-on-macos)
 
 The release command builds two separate DMGs from the same checkout. Use the
 `package.json` version in the release tag (for example `v1.0.0`). Check both

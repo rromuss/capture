@@ -5,7 +5,8 @@ const {
 } = require('electron');
 const path = require('node:path');
 const { CAPTURE_URL, startLocalServer, stopLocalServer } = require('./local-server');
-const { openCaptureTab, closeCaptureTab } = require('./chrome');
+const { openCaptureTab, closeCaptureTab, openChromeExtensions } = require('./chrome');
+const { prepareExtension } = require('./extension-files');
 const { checkForUpdates, macArchitecture } = require('./updates');
 
 const WIDTH = 300;
@@ -28,10 +29,22 @@ const COPY = {
     finish: 'Завершить',
     retry: 'Повторить',
     quit: 'Выйти из Capture',
+    edit: 'Правка',
     extension: 'Расширение Chrome',
-    extensionHelp: 'Открой chrome://extensions. Включи «Режим разработчика» и выбери «Загрузить распакованное расширение». Укажи папку chrome-extension внутри установленного Capture.',
+    extensionSteps: [
+      'Открой страницу расширений Chrome.',
+      'Включи «Режим разработчика».',
+      'Нажми «Загрузить распакованное расширение».',
+      'Скопируй путь ниже. В окне выбора нажми ⌘⇧G, вставь путь и выбери папку.',
+    ],
+    extensionPath: 'Путь к папке расширения',
+    openExtensions: 'Открыть расширения',
     openFolder: 'Открыть папку',
     folderError: 'Не удалось открыть папку расширения.',
+    extensionPageError: 'Не удалось открыть страницу. Введи chrome://extensions/ в адресной строке Chrome.',
+    extensionCopyError: 'Не удалось подготовить папку расширения.',
+    extensionCopyHelp: 'Проверь доступ к папке и повтори попытку.',
+    extensionConflict: 'В этой папке есть сторонние или изменённые файлы. Перемести папку и повтори попытку.',
     close: 'Закрыть',
     cancel: 'Отмена',
     copyAddress: 'Скопировать адрес',
@@ -71,10 +84,22 @@ const COPY = {
     finish: 'Finish',
     retry: 'Retry',
     quit: 'Quit Capture',
+    edit: 'Edit',
     extension: 'Chrome Extension',
-    extensionHelp: 'Open chrome://extensions. Enable Developer mode and choose Load unpacked. Select the chrome-extension folder inside the installed Capture app.',
+    extensionSteps: [
+      'Open the Chrome extensions page.',
+      'Turn on Developer mode.',
+      'Click Load unpacked.',
+      'Copy the path below. In the folder picker, press ⌘⇧G, paste it, and select the folder.',
+    ],
+    extensionPath: 'Extension folder path',
+    openExtensions: 'Open Extensions',
     openFolder: 'Open Folder',
     folderError: 'Could not open the extension folder.',
+    extensionPageError: 'Could not open the page. Enter chrome://extensions/ in the Chrome address bar.',
+    extensionCopyError: 'Could not prepare the extension folder.',
+    extensionCopyHelp: 'Check access to the folder and try again.',
+    extensionConflict: 'This folder has custom or modified files. Move the folder and try again.',
     close: 'Close',
     cancel: 'Cancel',
     copyAddress: 'Copy Address',
@@ -117,6 +142,8 @@ function startLauncher(root) {
   let lang;
   let tray;
   let popup;
+  let extensionSetup;
+  let preparingExtension = false;
   let server;
   let tabId;
   let chromeFailed = false;
@@ -284,15 +311,94 @@ function startLauncher(root) {
     }
   }
 
-  async function setupExtension() {
-    const copy = COPY[lang];
-    const response = await dialog.showMessageBox({
-      type: 'info', title: 'Capture', message: copy.extension, detail: copy.extensionHelp,
-      buttons: [copy.openFolder, copy.close], cancelId: 1,
+  function displayPath(folder) {
+    const homeDirectory = app.getPath('home');
+    return folder.startsWith(homeDirectory + path.sep) ? '~' + folder.slice(homeDirectory.length) : folder;
+  }
+
+  async function showExtensionSetup(folder) {
+    const win = new BrowserWindow({
+      width: 520, height: 328, useContentSize: true, show: false,
+      resizable: false, minimizable: false, maximizable: false, fullscreenable: false,
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
     });
-    if (response.response === 0 && await shell.openPath(chromeFolder)) {
-      await dialog.showMessageBox({ type: 'warning', title: 'Capture', message: copy.folderError });
+    extensionSetup = { win, folder };
+    win.on('closed', () => { extensionSetup = undefined; });
+    win.webContents.on('will-navigate', (event) => event.preventDefault());
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    win.webContents.on('before-input-event', (event, input) => {
+      if (input.type === 'keyDown' && input.key === 'Escape') {
+        event.preventDefault();
+        win.close();
+      }
+    });
+    try {
+      await win.loadFile(path.join(__dirname, 'extension-setup.html'));
+      if (!win.isDestroyed()) win.show();
+    } catch (error) {
+      if (!win.isDestroyed()) win.destroy();
+      throw error;
     }
+  }
+
+  ipcMain.handle(CHANNEL + 'extension:get', (event) => {
+    if (event.sender !== extensionSetup?.win.webContents) return;
+    const copy = COPY[lang];
+    return {
+      lang, title: copy.extension, steps: copy.extensionSteps,
+      folder: displayPath(extensionSetup.folder), folderLabel: copy.extensionPath,
+      close: copy.close, extensions: copy.openExtensions, openFolder: copy.openFolder,
+      extensionsError: copy.extensionPageError, folderError: copy.folderError,
+    };
+  });
+
+  ipcMain.handle(CHANNEL + 'extension:action', async (event, action) => {
+    const setup = extensionSetup;
+    if (event.sender !== setup?.win.webContents) return;
+    const copy = COPY[lang];
+    if (action === 'close') setup.win.close();
+    if (action === 'extensions') {
+      try {
+        await openChromeExtensions(tabId);
+      } catch {
+        return copy.extensionPageError;
+      }
+    }
+    if (action === 'folder') {
+      try {
+        if (await shell.openPath(setup.folder)) return copy.folderError;
+      } catch {
+        return copy.folderError;
+      }
+    }
+  });
+
+  async function setupExtension() {
+    if (extensionSetup) {
+      extensionSetup.win.focus();
+      return;
+    }
+    if (preparingExtension) return;
+    preparingExtension = true;
+    const copy = COPY[lang];
+    const destination = path.join(app.getPath('appData'), 'Capture', 'chrome-extension');
+    let retry = false;
+    try {
+      const folder = await prepareExtension(chromeFolder, destination);
+      await showExtensionSetup(folder);
+    } catch (error) {
+      const hasConflict = error.code === 'EXTENSION_FOLDER_CONFLICT';
+      const response = await dialog.showMessageBox({
+        type: 'warning', title: 'Capture', message: copy.extensionCopyError,
+        detail: (hasConflict ? copy.extensionConflict : copy.extensionCopyHelp) + '\n\n' +
+          displayPath(hasConflict ? error.path : destination),
+        buttons: [copy.retry, copy.close], cancelId: 1,
+      });
+      retry = response.response === 0;
+    } finally {
+      preparingExtension = false;
+    }
+    if (retry) void setupExtension();
   }
 
   function positionPopup() {
@@ -375,6 +481,7 @@ function startLauncher(root) {
         { type: 'separator' },
         { label: copy.quit, role: 'quit' },
       ] },
+      { label: copy.edit, role: 'editMenu' },
     ]));
     void start();
   });

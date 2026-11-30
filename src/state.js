@@ -17,6 +17,7 @@ export const state = {
   // Appearance
   locale: 'en', // 'en' | 'ru'
   advancedMode: false,
+  lowHardware: false,
   theme: 'dark', // 'dark' | 'light'
   contrast: 'normal', // 'normal' | 'high'
   settingsOpen: false,

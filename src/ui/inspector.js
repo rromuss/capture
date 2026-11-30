@@ -10,7 +10,8 @@ import { timelapseSpeed } from '../export/exporters.js';
 import {
   setVideoDevice,
   setAudioDevice,
-  applyVideoConstraints,
+  setVideoQuality,
+  videoQualityLocked,
   applyAudioConstraints,
   recaptureSource,
   removeSource,
@@ -254,14 +255,13 @@ export function createInspector(root) {
     // Pre-select from the user's chosen target, not the negotiated settings.
     const resVal = source.targetW && source.targetH ? `${source.targetW}x${source.targetH}` : '';
     const resolutions = resPresets();
+    const qualityLocked = videoQualityLocked(source);
     const resSel = select(
       {
-        class: 'select', disabled: locked,
+        class: 'select', disabled: qualityLocked,
         onChange: (e) => {
           const [w, h] = e.target.value.split('x').map(Number);
-          source.targetW = w || 0;
-          source.targetH = h || 0;
-          applyVideoConstraints(source);
+          setVideoQuality(source, { targetW: w || 0, targetH: h || 0 });
         },
       },
       resolutions,
@@ -271,10 +271,9 @@ export function createInspector(root) {
 
     const fpsSel = select(
       {
-        class: 'select', disabled: locked,
+        class: 'select', disabled: qualityLocked,
         onChange: (e) => {
-          source.targetFps = Number(e.target.value) || 0;
-          applyVideoConstraints(source);
+          setVideoQuality(source, { targetFps: Number(e.target.value) || 0 });
         },
       },
       fpsPresets(),

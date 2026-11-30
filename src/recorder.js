@@ -148,7 +148,7 @@ function pushMemSegment(source, seg, chunks) {
 const usingMemoryFallback = (source) => !idbAvailable() || source._idbFailed;
 
 function closeRecordingInput(source) {
-  source._recordingInput?.close();
+  source._recordingInput?.close?.();
   source._recordingInput = null;
 }
 
@@ -159,6 +159,13 @@ function prepareRecordingInput(source) {
   if (!track) return true;
   source.settings = track.getSettings();
   if (!source.targetH) return true;
+  const size = source._nativeFrame;
+  if (state.lowHardware && source.tabCapture?.height && source.tabCapture.height <= source.targetH &&
+      size && size.width === source.settings.width && size.height === source.settings.height &&
+      size.height <= source.targetH && (!source.targetFps || source.settings.frameRate <= source.targetFps)) {
+    source._recordingInput = { stream: source.stream, size };
+    return true;
+  }
   try {
     const input = createScaledVideoInput(track, source.settings, source.targetW, source.targetH, (reason) => {
       if (source._recordingInput !== input) return;

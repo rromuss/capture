@@ -17,6 +17,7 @@ import {
 } from '../recorder.js';
 import { removeSources } from '../sources.js';
 import { confirmRemoveSource } from './confirm.js';
+import { readLevel } from '../audioMeter.js';
 
 export function createVideoStage(root) {
   const tiles = new Map(); // id -> { wrapper, video, els }
@@ -34,7 +35,6 @@ export function createVideoStage(root) {
       playsInline: true,
       class: 'tile-video',
     });
-    video.srcObject = source.stream;
 
     const recDot = el('span', { class: 'rec-dot' });
     const statusLabel = el('span', { class: 'tile-status' });
@@ -84,9 +84,21 @@ export function createVideoStage(root) {
     const controls = el('div', { class: 'tile-controls' }, [
       btnStart, btnPause, btnStop, btnMain, btnRemove,
     ]);
+    const meterFill = el('span', { class: 'meter-fill' });
+    const meter = el('span', { class: 'tile-meter meter', hidden: true }, [meterFill]);
+    const previewText = el('span');
+    const previewButton = el('button', {
+      type: 'button', class: 'tile-preview-button', hidden: true,
+      onClick: (event) => {
+        event.stopPropagation();
+        const tile = tiles.get(source.id);
+        tile.showPreview = !tile.showPreview;
+        updateTile(source);
+      },
+    }, [el('span', { html: fa('eye') }), previewText]);
     const top = el('div', { class: 'tile-top' }, [
-      el('div', { class: 'tile-badges' }, [recDot, statusLabel]),
-      nameLabel,
+      el('div', { class: 'tile-badges' }, [recDot, statusLabel, meter]),
+      nameLabel, previewButton,
     ]);
     const bottom = el('div', { class: 'tile-bottom' }, [resLabel, timeLabel]);
     const overlayText = el('span', { class: 'overlay-text', text: t('video.paused') });
@@ -112,7 +124,8 @@ export function createVideoStage(root) {
     return {
       wrapper,
       video,
-      els: { recDot, statusLabel, nameLabel, resLabel, timeLabel, overlayText, btnStart, btnPause, btnStop, btnMain, btnRemove },
+      showPreview: false,
+      els: { recDot, statusLabel, nameLabel, resLabel, timeLabel, overlayText, btnStart, btnPause, btnStop, btnMain, btnRemove, previewButton, previewText, meter, meterFill },
     };
   }
 
@@ -122,7 +135,6 @@ export function createVideoStage(root) {
       t = buildTile(source);
       tiles.set(source.id, t);
     }
-    if (t.video.srcObject !== source.stream) t.video.srcObject = source.stream;
     return t;
   }
 
@@ -137,6 +149,21 @@ export function createVideoStage(root) {
     const recording = sources.some((track) => track.rec.status === 'recording');
     const paused = !recording && sources.some((track) => track.rec.status === 'paused');
     const active = recording || paused;
+    const manualPreview = state.lowHardware && (r.status === 'recording' || r.status === 'paused');
+    if (!manualPreview) tile.showPreview = false;
+    const previewStream = manualPreview && !tile.showPreview ? null : source.stream;
+    if (video.srcObject !== previewStream) video.srcObject = previewStream;
+    els.previewButton.hidden = !manualPreview;
+    wrapper.classList.toggle('manual-preview', manualPreview);
+    if (manualPreview) {
+      const label = t(tile.showPreview ? 'video.hidePreview' : 'video.showPreview');
+      els.previewText.textContent = label;
+      els.previewButton.title = label;
+      els.previewButton.setAttribute('aria-label', label);
+      els.previewButton.setAttribute('aria-pressed', String(tile.showPreview));
+    }
+    els.meter.hidden = !manualPreview || sources.length < 2;
+    els.meter.title = t('inspector.level');
 
     els.nameLabel.textContent = sourceLabel(source);
     els.nameLabel.title = els.nameLabel.textContent;
@@ -267,6 +294,10 @@ export function createVideoStage(root) {
       const tile = tiles.get(v.id);
       if (!tile) continue;
       tile.els.timeLabel.textContent = timeText(v);
+      if (!tile.els.meter.hidden) {
+        const audio = linkedAudioForVideo(v.id);
+        if (audio) tile.els.meterFill.style.width = Math.round(readLevel(audio) * 100) + '%';
+      }
       const dead = captureLooksDead(v);
       tile.wrapper.classList.toggle('is-nodata', dead);
       if (dead) tile.els.overlayText.textContent = t('video.noData');

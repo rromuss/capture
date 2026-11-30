@@ -92,7 +92,7 @@ export function createAudioBar(root) {
     wrapper.classList.toggle('is-stalled', !!source.stalled && !source.streamEnded);
     wrapper.classList.toggle('is-muted', !!source.muted && !source.streamEnded);
 
-    els.btnStart.disabled = source.streamEnded || r.status === 'recording' || r.status === 'paused';
+    els.btnStart.disabled = source.streamEnded || Boolean(source._applyingVideoConstraints) || r.status === 'recording' || r.status === 'paused';
     els.btnPause.disabled = !(r.status === 'recording' || r.status === 'paused');
     els.btnPause.innerHTML = r.status === 'paused' ? fa('play') : fa('pause');
     els.btnStop.disabled = !(r.status === 'recording' || r.status === 'paused');

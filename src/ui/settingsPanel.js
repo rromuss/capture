@@ -26,7 +26,7 @@ export function createSettingsPanel(root) {
   }
 
   function render(s) {
-    const key = s.settingsOpen ? `${s.locale}/${s.advancedMode}/${s.theme}/${s.contrast}` : '';
+    const key = s.settingsOpen ? `${s.locale}/${s.advancedMode}/${s.lowHardware}/${s.theme}/${s.contrast}` : '';
     if (key === renderedKey) return;
     const wasOpen = Boolean(renderedKey);
     const focused = root.contains(document.activeElement) ? document.activeElement.id : '';
@@ -104,6 +104,12 @@ export function createSettingsPanel(root) {
           el('span', { id: 'settings-mode-label', class: 'field-caption', text: t('settings.interfaceMode') }),
           interfaceMode,
         ]),
+        el('label', { class: 'check-row' }, [
+          el('input', { id: 'settings-low-hardware', type: 'checkbox', checked: s.lowHardware,
+            onChange: (e) => update((st) => { st.lowHardware = e.target.checked; }) }),
+          el('span', { text: t('settings.lowHardware') }),
+        ]),
+        el('p', { class: 'muted tiny' }, t('settings.lowHardwareHelp')),
         el('div', { class: 'field' }, [el('label', { text: t('settings.appearance') }), themeSeg(s)]),
         el('label', { class: 'check-row' }, [
           hc,

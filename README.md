@@ -127,6 +127,12 @@ the next recording.
 The cross on a linked video removes both tracks from the session after
 confirmation. Footage already recorded is available in the Export panel.
 
+In **Settings → Low-end hardware**, new tabs added with Capture — Chrome Tabs
+1.3.0 start at 480p and 30 fps. You can change either setting per tab before
+recording. While recording, click **Show preview** on a tile to check the picture.
+Changing this mode during a take updates the previews immediately. The capture
+settings take effect for the next recording.
+
 ### Reliability (long sessions)
 
 - **Durable storage** — chunks stream to **IndexedDB** as they're captured.

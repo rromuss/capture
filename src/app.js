@@ -2,7 +2,7 @@
 
 import { state, subscribe, update } from './state.js';
 import { message, messageText, resolveLocale, t } from './i18n.js';
-import { refreshDevices } from './sources.js';
+import { refreshDevices, syncTabCaptureMode } from './sources.js';
 import { SESSION_ID } from './recorder.js';
 import { startRecordWatch } from './recordWatch.js';
 import { listRecordings, purgeOrphans, storageEstimate } from './util/idb.js';
@@ -72,6 +72,7 @@ function restoreGlobalSettings() {
   const g = getGlobal();
   state.locale = resolveLocale(g.locale, navigator.language);
   state.advancedMode = g.advancedMode === true;
+  state.lowHardware = g.lowHardware === true;
   if (g.view === 'grid' || g.view === 'speaker') state.view = g.view;
   if (['single', 'all', 'merge'].includes(g.exportMode)) state.exportMode = g.exportMode;
   if (g.periodicIntervalSec) state.periodic.intervalSec = g.periodicIntervalSec;
@@ -139,6 +140,7 @@ function main() {
     settingsPanel.render(s);
   };
   subscribe(renderAll);
+  subscribe(syncTabCaptureMode);
 
   // Persist session settings on any change (writes are de-duped in settings.js).
   subscribe((s) => {
@@ -149,6 +151,7 @@ function main() {
       periodicIntervalSec: s.periodic.intervalSec,
       locale: s.locale,
       advancedMode: s.advancedMode,
+      lowHardware: s.lowHardware,
       theme: s.theme,
       contrast: s.contrast,
     });

@@ -58,9 +58,10 @@ function snapshot(source) {
   const p = { label: naming?.label, labelKey: naming?.labelKey, bitrate: source.bitrate };
   if (source.mediaKind === 'video') {
     p.mirror = source.mirror;
-    p.targetW = source.targetW;
-    p.targetH = source.targetH;
-    p.targetFps = source.targetFps;
+    const quality = source.tabCapture?.lowDefaults ? naming : source;
+    p.targetW = quality?.targetW;
+    p.targetH = quality?.targetH;
+    p.targetFps = quality?.targetFps;
     p.timelapse = source.timelapse;
     p.hotkey = source.hotkey;
   } else if (source.kind === 'mic') {

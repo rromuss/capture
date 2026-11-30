@@ -18,7 +18,7 @@ chrome.runtime.onConnect.addListener((port) => {
   const receiver = {
     localPort,
     tabId: sender.tab.id,
-    send(streamId, title, linkTracks) {
+    send(streamId, title, linkTracks, targetTabId) {
       return new Promise((resolve) => {
         const id = crypto.randomUUID();
         const finish = (ok) => {
@@ -29,7 +29,7 @@ chrome.runtime.onConnect.addListener((port) => {
         const timeout = setTimeout(() => finish(false), 12000);
         pending.set(id, finish);
         try {
-          port.postMessage({ type: 'add', id, streamId, title, linkTracks });
+          port.postMessage({ type: 'add', id, streamId, title, linkTracks, canRefresh: true, targetTabId });
         } catch {
           finish(false);
         }
@@ -39,6 +39,21 @@ chrome.runtime.onConnect.addListener((port) => {
   receivers.add(receiver);
   port.onMessage.addListener((reply) => {
     if (reply?.type === 'result') pending.get(reply.id)?.(reply.ok === true);
+    if (reply?.type === 'refresh' && Number.isInteger(reply.targetTabId)) {
+      const { targetTabId } = reply;
+      // Chrome can take a moment to release the previous capture of this tab.
+      (async () => {
+        for (let i = 0; i < 25; i++) {
+          const tabs = await chrome.tabCapture.getCapturedTabs();
+          if (!tabs.some(tab => tab.tabId === targetTabId && ['active', 'pending'].includes(tab.status))) break;
+          await new Promise(resolve => setTimeout(resolve, 80));
+        }
+        if (!receivers.has(receiver)) return;
+        return chrome.tabCapture.getMediaStreamId({ targetTabId, consumerTabId: receiver.tabId });
+      })().catch(() => undefined).then(streamId => {
+        if (receivers.has(receiver)) port.postMessage({ type: 'refreshed', requestId: reply.requestId, streamId });
+      });
+    }
   });
   port.onDisconnect.addListener(() => {
     receivers.delete(receiver);
@@ -65,7 +80,7 @@ async function addTab(tabId, name, linkTracks) {
     return { ok: false, error: 'cannotCapture' };
   }
 
-  const ok = await receiver.send(streamId, name, linkTracks);
+  const ok = await receiver.send(streamId, name, linkTracks, tabId);
   if (!ok) return { ok: false, error: 'failed' };
   await showStatus(tabId, '✓', 'added');
   return { ok: true };

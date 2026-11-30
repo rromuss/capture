@@ -291,12 +291,21 @@ html, body {
 .overlay-text { font-family: var(--font-mono); font-size: 20px; font-weight: 700; letter-spacing: 4px; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
 
 .tile-top {
+  container-type: inline-size;
   position: absolute; top: 0; left: 0; right: 0;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 8px 10px;
   background: rgba(0, 0, 0, .5);
 }
 .tile-badges { display: flex; align-items: center; gap: 6px; }
+.tile.manual-preview { color: #fff; }
+.tile-top .tile-meter { width: 30px; height: 5px; }
+.tile-meter > span { display: block; }
+.tile-preview-button { display: inline-flex; align-items: center; gap: 5px; flex: none; border: 1px solid #777; border-radius: 6px; padding: 3px 7px; background: #20222d; color: white; font: inherit; font-size: 12px; cursor: pointer; }
+.tile-preview-button:focus-visible { outline: 2px solid white; }
+.tile-preview-button:hover { border-color: var(--accent-400); }
+.tile-top [hidden] { display: none; }
+@container (max-width: 420px) { .tile-preview-button > span:last-child { display: none; } }
 .tile-name { font-size: 12.5px; font-weight: 700; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px #000; }
 .tile-status { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #d9dce6; text-shadow: 0 1px 3px #000; }
 
@@ -582,7 +591,7 @@ html, body {
 :root[data-contrast="high"] .input-num::placeholder { color: var(--bg); opacity: 0.7; }
 :root[data-contrast="high"] .check-row input { accent-color: var(--text); }
 /* Media-control buttons live on black video tiles → keep them white-on-black. */
-:root[data-contrast="high"] .tbtn { background: #fff; color: #000; border-color: #fff; }
+:root[data-contrast="high"] :is(.tbtn, .tile-preview-button) { background: #fff; color: #000; border-color: #fff; }
 :root[data-contrast="high"] .tbtn:hover:not(:disabled) { background: #cbd5e1; border-color: #cbd5e1; }
 :root[data-contrast="high"] .tile.is-selected,
 :root[data-contrast="high"] .aud-tile.is-selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--text); }

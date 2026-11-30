@@ -5,6 +5,7 @@ import { state, update, notify } from './state.js';
 import { uid } from './util/dom.js';
 import { trackName } from './util/format.js';
 import { freshRec, stopRecording, continueRecording } from './recorder.js';
+import { sampleVideoSize } from './videoRecording.js';
 import { attachMeter, detachMeter, getAudioContext } from './audioMeter.js';
 import { purgeRecording } from './util/idb.js';
 import { getSourcePrefs, sourceKey, clearStoredHotkey } from './settings.js';
@@ -111,7 +112,7 @@ function attachTrackListeners(source, track) {
   });
 }
 
-function registerVideoSource({ stream, kind, label, labelKey, deviceId, tabTitle }) {
+function registerVideoSource({ stream, kind, label, labelKey, deviceId, tabTitle, tabCapture }) {
   const track = stream.getVideoTracks()[0];
   const source = {
     id: uid('vid'),
@@ -120,6 +121,7 @@ function registerVideoSource({ stream, kind, label, labelKey, deviceId, tabTitle
     label: label || (track && track.label) || (kind === 'camera' ? 'Camera' : 'Display'),
     labelKey: labelKey ?? (label || track?.label ? null : `source.${kind}`),
     tabTitle,
+    tabCapture,
     stream,
     deviceId: deviceId || (trackSettings(track).deviceId ?? null),
     settings: trackSettings(track),
@@ -146,6 +148,11 @@ function registerVideoSource({ stream, kind, label, labelKey, deviceId, tabTitle
     rec: freshRec(),
   };
   applyStoredPrefs(source);
+  if (tabCapture?.lowDefaults) {
+    source.targetW = 854;
+    source.targetH = 480;
+    source.targetFps = 30;
+  }
   attachTrackListeners(source, track);
   update((s) => {
     s.videoSources.push(source);
@@ -153,7 +160,8 @@ function registerVideoSource({ stream, kind, label, labelKey, deviceId, tabTitle
     if (!s.speakerMainId) s.speakerMainId = source.id;
   });
   refreshDevices();
-  restoreHardware(source);
+  if (tabCapture?.lowDefaults) void applyVideoConstraints(source);
+  else restoreHardware(source);
   return source;
 }
 
@@ -230,6 +238,10 @@ export async function recaptureSource(source) {
   }
 
   detachMeter(source);
+  if (source.tabCapture) {
+    source.tabCapture.access?.release();
+    source.tabCapture = null;
+  }
   source.stream.getTracks().forEach((t) => t.stop());
   source.stream = stream;
   source.streamEnded = false;
@@ -271,14 +283,14 @@ export async function addCamera(deviceId) {
  * avoids a second concurrent screen share, which on many systems tears down the
  * first capture (ending its track and stopping the recording).
  */
-function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle, linkTracks = false) {
+function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle, linkTracks = false, tabCapture) {
   const videoTracks = captured.getVideoTracks();
   const videoSource = registerVideoSource({
     stream: new MediaStream(videoTracks),
     kind: 'display',
     label: tabTitle ? trackName(t('source.namedVideo', { title: tabTitle })) : videoLabel,
     labelKey: tabTitle ? null : videoLabelKey,
-    tabTitle,
+    tabTitle, tabCapture,
   });
   const audioTracks = captured.getAudioTracks();
   if (audioTracks.length) {
@@ -296,11 +308,23 @@ function registerDisplayCapture(captured, videoLabel, videoLabelKey, tabTitle, l
   return videoSource;
 }
 
+function captureTabStream(streamId, height, fps, audio = true) {
+  const tab = { chromeMediaSource: 'tab', chromeMediaSourceId: streamId };
+  const video = { ...tab };
+  if (height) video.maxHeight = height;
+  if (fps) video.maxFrameRate = fps;
+  return navigator.mediaDevices.getUserMedia({ video: { mandatory: video }, audio: audio && { mandatory: tab } });
+}
+
 /** Consume the single-use stream ID scoped to this recorder tab by Chrome. */
-export async function addChromeTab(streamId, title, linkTracks = false) {
-  const constraints = { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } };
-  const captured = await navigator.mediaDevices.getUserMedia({ video: constraints, audio: constraints });
-  return registerDisplayCapture(captured, 'Screen', 'source.screen', title || t('source.untitledTab'), linkTracks);
+export async function addChromeTab(streamId, title, linkTracks = false, access = null) {
+  const lowDefaults = state.lowHardware;
+  // Older extensions can't renew a capped stream for a higher quality selection.
+  const height = lowDefaults && access ? 480 : 0;
+  const fps = lowDefaults && access ? 30 : 0;
+  const captured = await captureTabStream(streamId, height, fps);
+  const tabCapture = { lowDefaults, lowHardware: lowDefaults, access, height, fps, audioTrack: captured.getAudioTracks()[0] };
+  return registerDisplayCapture(captured, 'Screen', 'source.screen', title || t('source.untitledTab'), linkTracks, tabCapture);
 }
 
 export async function addDisplay() {
@@ -350,6 +374,7 @@ export function removeSources(ids) {
           /* ignore */
         }
         detachMeter(src);
+        src.tabCapture?.access?.release();
         src.stream.getTracks().forEach((t) => t.stop());
         list.splice(i, 1);
         if (src.rec && src.rec.hasData) {
@@ -416,8 +441,89 @@ export async function setAudioDevice(source, deviceId) {
   update();
 }
 
-export async function applyVideoConstraints(source) {
-  const track = source.stream.getVideoTracks()[0];
+function tabAudioSource(source) {
+  const track = source.tabCapture?.audioTrack;
+  return track && state.audioSources.find(audio => audio.stream.getAudioTracks()[0] === track);
+}
+
+export function videoQualityLocked(source) {
+  if (busy(source)) return true;
+  const tab = source.tabCapture;
+  if (!tab?.access || !(state.lowHardware || tab.height || tab.fps)) return false;
+  const audio = tabAudioSource(source);
+  return Boolean(source._applyingVideoConstraints || (audio && busy(audio)));
+}
+
+// Wait for both recorders to stop before renegotiating an existing capture.
+export function syncTabCaptureMode() {
+  for (const source of state.videoSources) {
+    const tab = source.tabCapture;
+    if (!tab || tab.lowHardware === state.lowHardware || source._applyingVideoConstraints ||
+        source.streamEnded || busy(source)) continue;
+    const audio = tabAudioSource(source);
+    if (audio && busy(audio)) continue;
+    tab.lowHardware = state.lowHardware;
+    if (state.lowHardware && (source.targetH || source.targetFps)) void applyVideoConstraints(source);
+  }
+}
+
+async function renewTabStream(source, height, fps, pending) {
+  const tab = source.tabCapture;
+  const audio = tabAudioSource(source);
+  const previousAudioTrack = tab.audioTrack;
+  if (audio && busy(audio)) throw new Error('Audio is recording');
+  if (audio) {
+    audio._applyingVideoConstraints = pending;
+    update();
+  }
+  try {
+    source.stream.getTracks().forEach(track => track.stop());
+    tab.audioTrack?.stop();
+    const streamId = await tab.access.refresh();
+    if (!state.videoSources.includes(source) || source.tabCapture !== tab) throw new Error('Tab removed');
+    const stream = await captureTabStream(streamId, height, fps, Boolean(audio));
+    if (!state.videoSources.includes(source) || source.tabCapture !== tab) {
+      stream.getTracks().forEach(track => track.stop());
+      throw new Error('Tab removed');
+    }
+    const videoTrack = stream.getVideoTracks()[0];
+    source.stream = new MediaStream([videoTrack]);
+    source.streamEnded = source.muted = source.stalled = false;
+    attachTrackListeners(source, videoTrack);
+    tab.height = height;
+    tab.fps = fps;
+    tab.audioTrack = stream.getAudioTracks()[0];
+    const ownsAudio = audio && state.audioSources.includes(audio) && audio.stream.getAudioTracks()[0] === previousAudioTrack;
+    if (ownsAudio && tab.audioTrack) {
+      detachMeter(audio);
+      audio.stream = new MediaStream([tab.audioTrack]);
+      audio.settings = trackSettings(tab.audioTrack);
+      audio.streamEnded = audio.muted = audio.stalled = false;
+      attachTrackListeners(audio, tab.audioTrack);
+      attachMeter(audio);
+    } else {
+      tab.audioTrack?.stop();
+      if (ownsAudio) audio.streamEnded = true;
+    }
+    return videoTrack;
+  } catch (error) {
+    if (source.tabCapture === tab) source.streamEnded = true;
+    if (audio && audio.stream.getAudioTracks()[0] === previousAudioTrack) audio.streamEnded = true;
+    throw error;
+  } finally {
+    if (audio) audio._applyingVideoConstraints = null;
+  }
+}
+
+export function setVideoQuality(source, quality) {
+  if (videoQualityLocked(source)) return;
+  const { targetW, targetH, targetFps } = source;
+  Object.assign(source, quality);
+  return applyVideoConstraints(source, { targetW, targetH, targetFps });
+}
+
+export async function applyVideoConstraints(source, previousQuality) {
+  let track = source.stream.getVideoTracks()[0];
   if (!track) return;
   // applyConstraints replaces the previous settings, so send both presets together.
   const { targetW: width, targetH: height, targetFps: frameRate } = source;
@@ -430,7 +536,8 @@ export async function applyVideoConstraints(source) {
     if (width) c.width = { ideal: width };
     if (height) c.height = { ideal: height };
   }
-  if (frameRate) c.frameRate = { ideal: frameRate };
+  if (frameRate) c.frameRate = state.lowHardware && source.tabCapture
+    ? { ideal: frameRate, max: frameRate } : { ideal: frameRate };
   // Cameras can pick a portrait sensor mode at high resolutions; pin a
   // landscape aspect ratio so they stay horizontal.
   if (source.kind === 'camera' && (width || height)) {
@@ -438,10 +545,31 @@ export async function applyVideoConstraints(source) {
   }
   const pending = {};
   source._applyingVideoConstraints = pending;
+  source._nativeFrame = null;
   update();
   let failed = false;
   try {
+    const tab = source.tabCapture;
+    if (tab?.access) {
+      const needsNewSize = state.lowHardware ? tab.height !== height : tab.height && (!height || height > tab.height);
+      const needsNewRate = state.lowHardware ? tab.fps !== frameRate : tab.fps && (!frameRate || frameRate > tab.fps);
+      if (needsNewSize || needsNewRate || track.readyState === 'ended') {
+        try {
+          track = await renewTabStream(source, height, frameRate, pending);
+        } catch (error) {
+          if (source.streamEnded && state.videoSources.includes(source) && source.tabCapture === tab) {
+            track = await renewTabStream(source, tab.height, tab.fps, pending);
+            if (previousQuality) Object.assign(source, previousQuality);
+          }
+          throw error;
+        }
+      }
+    }
     await track.applyConstraints(c);
+    if (tab?.height && tab.height <= height && track === source.stream.getVideoTracks()[0]) {
+      const size = await sampleVideoSize(track);
+      if (source._applyingVideoConstraints === pending) source._nativeFrame = size;
+    }
   } catch {
     failed = true;
   }
@@ -450,7 +578,7 @@ export async function applyVideoConstraints(source) {
   if (track === source.stream.getVideoTracks()[0]) {
     source.settings = trackSettings(track);
     if (failed) {
-      notify(message('capture.videoConstraint'), 'warn');
+      notify(message(source.streamEnded && source.tabCapture ? 'capture.tabReconnectFailed' : 'capture.videoConstraint'), 'warn');
       return;
     }
   }

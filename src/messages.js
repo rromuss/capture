@@ -62,6 +62,13 @@ export const messages = {
   'settings.dark': ["Dark", "Тёмная"],
   'settings.close': ["Close", "Закрыть"],
   'settings.appearance': ["Appearance", "Оформление"],
+  'settings.lowHardware': ['Low-end hardware', 'Слабое железо'],
+  'capture.tabReconnectFailed': ['Could not reconnect. Add the tab again using the Capture extension.',
+    'Не удалось переподключить вкладку. Добавь её снова через расширение Capture.'],
+  'settings.lowHardwareHelp': ['New Chrome tabs start at 480p and 30 fps. During recording, turn on previews as needed.',
+    'Новые вкладки Chrome добавляются в 480p при 30 кадр/с. Во время записи предпросмотр можно включить вручную.'],
+  'video.showPreview': ['Show preview', 'Показать предпросмотр'],
+  'video.hidePreview': ['Hide preview', 'Скрыть предпросмотр'],
   'settings.highContrast': [
     "High contrast (invert buttons & inputs)",
     "Высокий контраст (инверсия кнопок и полей)",

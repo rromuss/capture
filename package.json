@@ -1,7 +1,7 @@
 {
   "name": "capture-recorder",
   "productName": "Capture",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Capture — multi-stream screen, camera and mic recorder. Fully offline desktop build.",
   "author": "Magma Labs",
   "license": "SEE LICENSE IN LICENSE",
